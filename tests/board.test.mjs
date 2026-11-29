@@ -192,6 +192,16 @@ test('目次: 大会情報とグループ（ラベル・決勝の有無・団体
   assert.equal(ix.v, 1);
 });
 
+test('目次: 決勝試技順が割り当てられた選手がいるグループだけ hasFinalists、メンバーのいないチームは hasTeam にしない', () => {
+  const ix = buildIndex(TOUR, ATH, TEAMS);
+  // Aクラス女子だけ決勝試技順あり。Bクラスは決勝なしのルールなので、試技順があっても出さない
+  assert.deepEqual(ix.groups.map(g => g.hasFinalists), [false, true, false, false]);
+  const withB = buildIndex(TOUR, ATH.map(a => a.id === 'b1' ? { ...a, finalOrder: 1 } : a), TEAMS);
+  assert.equal(withB.groups[2].hasFinalists, false);
+  const emptyTeam = buildIndex(TOUR, ATH, [{ id: 't2', class: 'Aクラス', gender: '男子', teamName: '空', memberIds: [] }]);
+  assert.equal(emptyTeam.groups[0].hasTeam, false);
+});
+
 test('名簿: 氏名・所属・決勝試技順。決勝試技順は別管理の値が優先。チームは個人グループに入る', () => {
   const g = listGroups(TOUR, ATH)[0];
   const m = buildMeta(TOUR, ATH, TEAMS, g, { a2: { finalOrder: 5 } });

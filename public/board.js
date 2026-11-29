@@ -239,10 +239,14 @@ export function buildIndex(tour, athletes, teams) {
   const tb = teamsByClassGender(teams);
   const groups = listGroups(tour, athletes).map((g, i) => {
     const rule = publicRule(tour, g.type, g.cls);
+    const members = athletes.filter(a => athleteType(a) === g.type && athleteClass(a) === g.cls && (a.gender || '') === g.gender);
     return {
       key: g.key, type: g.type, cls: g.cls, gender: g.gender, label: groupLabel(g.type, g.cls, g.gender), order: i,
       hasFinal: rule.hasFinal, finalOnly: rule.finalOnly,
-      hasTeam: g.type === 'individual' && tb.has(`${g.cls}\u0000${g.gender}`),
+      // 決勝試技順が割り当てられた選手がいるか（いなければ、リアルタイムスコアに決勝の選択肢を出さない）
+      hasFinalists: rule.hasFinal && members.some(a => a.finalOrder != null),
+      // 選手が登録されたチームがあるか（チームはあっても、メンバーが空なら出さない）
+      hasTeam: g.type === 'individual' && (tb.get(`${g.cls}\u0000${g.gender}`) || []).some(t => t.members.length > 0),
     };
   });
   return {
