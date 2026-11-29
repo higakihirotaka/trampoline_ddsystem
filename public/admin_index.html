@@ -26,6 +26,17 @@
         .btn-duplicate:hover:not(:disabled) { transform: translateY(-2px); background: #3f51b5; }
         .btn-duplicate:disabled { background: #b0bec5; cursor: not-allowed; }
         .divider { border: none; border-top: 1px solid #e1e7eb; margin: 5px 0 20px; }
+        /* 大会一覧の読み込み状況（読込中・タイムアウト・エラー） */
+        .load-status { margin: 10px 0 0 3px; font-size: 0.82rem; line-height: 1.5; font-weight: 600; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .load-status[hidden] { display: none; }
+        .load-status.loading { color: #546e7a; }
+        .load-status.timeout { color: #b45309; }
+        .load-status.error { color: #c62828; }
+        .load-status .spin { width: 12px; height: 12px; border: 2px solid #cfd8dc; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .load-status .msg { flex: 1; min-width: 0; }
+        .btn-retry { padding: 6px 14px; border-radius: 8px; border: 2px solid currentColor; background: #fff; color: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+        .btn-retry:hover { background: #fff8e1; }
     </style>
 </head>
 <body>
@@ -35,6 +46,7 @@
     <div class="form-group">
         <label>Select Tournament</label>
         <select id="tour-select"><option value="">Loading events...</option></select>
+        <div id="load-status" class="load-status loading" role="status" aria-live="polite"><span class="spin"></span><span class="msg">読み込み中…</span></div>
         <label style="display:flex; align-items:center; gap:7px; margin:12px 0 0 3px; font-size:0.82rem; font-weight:600; color:#546e7a; text-transform:none; letter-spacing:0; cursor:pointer;">
             <input type="checkbox" id="show-test" style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;">
             テスト大会も表示する
@@ -74,9 +86,67 @@
         return (tour.name || '').includes('テスト');
     }
 
+    // ---- 読み込み状況の表示（読込中 → 完了 / タイムアウト / エラー） ----
+    // 読み込みは 2段階: ①管理者の確認（ログイン・admins の確認） ②大会一覧の読み込み。
+    // どちらも、TIMEOUT_SEC 秒たっても終わらなければ「タイムアウト」と「もう一度」を出す
+    // （止めはしないので、あとから読めたら、そのまま一覧を出す）。
+    const TIMEOUT_SEC = 15;
+    const STAGE_LABEL = { admin: '管理者の確認', tours: '大会一覧の読み込み' };
+    let stage = null, stageStart = 0, ticker = null, attempt = 0;
+    const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function showStatus(kind, msgHtml, withRetry) {
+        const el = document.getElementById('load-status');
+        el.hidden = false;
+        el.className = `load-status ${kind}`;
+        el.innerHTML = (kind === 'loading' ? '<span class="spin"></span>' : '')
+            + `<span class="msg">${msgHtml}</span>`
+            + (withRetry ? '<button type="button" class="btn-retry" id="btn-retry">もう一度</button>' : '');
+        if (withRetry) document.getElementById('btn-retry').onclick = retry;
+    }
+    function setSelectPlaceholder(text) {
+        const select = document.getElementById('tour-select');
+        if (!_allTours.length) select.innerHTML = `<option value="">${escHtml(text)}</option>`;
+    }
+    function tick() {
+        const sec = Math.floor((Date.now() - stageStart) / 1000);
+        if (sec >= TIMEOUT_SEC) {
+            clearInterval(ticker);
+            showStatus('timeout', `⏱ タイムアウトしました。${STAGE_LABEL[stage]}が ${TIMEOUT_SEC}秒たっても終わりません。通信状況を確認して、もう一度お試しください。`, true);
+            setSelectPlaceholder('読み込めませんでした（タイムアウト）');
+            return;
+        }
+        showStatus('loading', `読み込み中…（${STAGE_LABEL[stage]}）${sec}秒`, false);
+    }
+    function startStage(s) {
+        stage = s; stageStart = Date.now();
+        clearInterval(ticker); tick(); ticker = setInterval(tick, 500);
+    }
+    function showError(e) {
+        clearInterval(ticker);
+        showStatus('error', `⚠ 読み込めませんでした（${STAGE_LABEL[stage] || '読み込み'}）: ${escHtml(e?.message || e)}`, true);
+        setSelectPlaceholder('読み込めませんでした（エラー）');
+    }
+    function finishLoading() {
+        clearInterval(ticker); stage = null;
+        document.getElementById('load-status').hidden = true;
+    }
+    // ①の管理者の確認は、ログインの部品（auth.js）の中で行われ、失敗してもこの画面には知らされないため、ここで拾う
+    window.addEventListener('unhandledrejection', e => { if (stage === 'admin') showError(e.reason); });
+    // もう一度: ページを読み直す。Firestore は一度「オフライン」になると、通信が戻ってもすぐにはつなぎ直さないため、
+    // 大会一覧だけ読み直しても、また止まることがある（試した結果）。読み直せば、つなぎ直しから始まる
+    function retry() { location.reload(); }
+
     async function populateTournaments() {
-        _allTours = await getTournaments();
-        renderTournaments();
+        const my = ++attempt;
+        startStage('tours');
+        try {
+            const list = await getTournaments();
+            _allTours = list;
+            renderTournaments();
+            finishLoading();   // タイムアウトのあとで読めた場合も、そのまま一覧を出す
+        } catch (e) {
+            if (my === attempt) showError(e);
+        }
     }
 
     function renderTournaments() {
@@ -210,6 +280,7 @@
     // テスト大会の表示/非表示チェックを切り替えたら再描画（再フェッチはしない）
     document.getElementById('show-test').addEventListener('change', renderTournaments);
 
+    startStage('admin');
     ensureAdmin(user => {
         document.getElementById('welcome-message').textContent = `ようこそ、${user.displayName || user.email}さん`;
         populateTournaments();

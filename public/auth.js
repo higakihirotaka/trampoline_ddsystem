@@ -70,6 +70,9 @@ export function checkIfAdmin(callback) {
 
 export async function getTournaments() {
     const snap = await getDocs(collection(db, "tournaments"));
+    // サーバーにつながらないと、Firestore は手元のキャッシュ（このページでは空）を返す。
+    // そのまま「大会がありません」と出さないよう、エラーにする
+    if (snap.metadata?.fromCache) throw new Error('サーバーにつながりませんでした（オフライン扱い）');
     return snap.docs
         .map(doc => ({ id: doc.id, ...doc.data() }))
         .sort((a, b) => {
