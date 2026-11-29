@@ -192,6 +192,8 @@ export function publicRule(tour, type, cls) {
     hasFinal: r.hasFinal !== false,
     finalOnly: r.finalOnly === true,
     useOnlineCard: r.useOnlineCard !== false,
+    // タイブレークの順番（クラスごとの設定。null は既定 = 2本合計→T→H→D。項目は shared.js の TB_KEYS と同じ）
+    tbOrder: Array.isArray(r.tbOrder) ? [...new Set(r.tbOrder.filter(k => ['sum', 'tof', 'hd', 'diff'].includes(k)))] : null,
   };
 }
 function classOrder(tour, type) {
@@ -473,6 +475,7 @@ export function rankGroup(doc, phase, S) {
     const r = roster[id];
     return {
       id, ...r, p1, p2, fin, qualScore, qualPart, tbSum, tb, isDns, adopted,
+      tbOrder: Array.isArray(rule.tbOrder) ? rule.tbOrder : undefined,   // タイブレークの順番（無ければ既定）
       showQ: phase === 'qual' && rule.hasFinal !== false && rule.finalOnly !== true && r.fo != null,
     };
   });

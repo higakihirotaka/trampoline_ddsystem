@@ -270,7 +270,7 @@
 <script type="module">
   import { getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
   import { db } from "./firebase-config.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks } from "./shared.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
@@ -537,7 +537,7 @@
         return false;
       })();
       if (isDns) qualScore = null; // null にすることで compareRankEntries が最下位へ
-      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb };
+      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb, tbOrder: tbOrderOf(rule) };   // tbOrder: タイブレークの順番（クラスごとの設定）
     }).sort(compareRankEntries);
 
     assignRanks(rows);

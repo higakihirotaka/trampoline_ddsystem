@@ -166,7 +166,9 @@ test('groupKey: 区切りは __、/ は置き換える', () => {
 });
 
 test('ルール: 新旧の classRules の形式を読み、公開に必要な設定だけにする', () => {
-  assert.deepEqual(publicRule(TOUR, 'individual', 'Aクラス'), { numPre: 2, scoreMode: 'total', finalScoreMode: 'combined', hasFinal: true, finalOnly: false, useOnlineCard: true });
+  assert.deepEqual(publicRule(TOUR, 'individual', 'Aクラス'), { numPre: 2, scoreMode: 'total', finalScoreMode: 'combined', hasFinal: true, finalOnly: false, useOnlineCard: true, tbOrder: null });
+  // タイブレークの順番: 設定があれば、知らない項目・重複を除いて写す
+  assert.deepEqual(publicRule({ classRules: { individual: { X: { tbOrder: ['hd', 'xx', 'tof', 'hd'] } } } }, 'individual', 'X').tbOrder, ['hd', 'tof']);
   assert.equal(publicRule(TOUR, 'individual', 'Bクラス').useOnlineCard, false);
   assert.equal(publicRule(TOUR, 'synchro', 'Aクラス').finalOnly, true);
   const old = { classRules: { Aクラス: { qualifyingRoutines: 1 } } };
