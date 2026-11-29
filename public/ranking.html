@@ -85,13 +85,13 @@
     }
     .score-table td.left { text-align:left; }
 
-    /* 選手ブロック */
+    /* 選手ブロック（1人ぶんを1つの tbody にまとめる。印刷で、同じ選手の演技がページをまたがないように） */
     tr.ath-row-1 td { border-top:2px solid #aaa; }
-    tr.ath-row-1:nth-child(4n+1) td { background:#fafafa; }
     tr.ath-row-2 td { border-bottom:2px solid #aaa; }
-    tr.ath-row-2:nth-child(4n+2) td { background:#fafafa; }
+    tbody.ath-block.blk-alt td { background:#fafafa; }
+    tbody.ath-block { break-inside:avoid; page-break-inside:avoid; }
     /* 最終行：次の選手がいないため通常セルに底線を補完 */
-    .score-table tbody tr:last-child td { border-bottom:2px solid #aaa; }
+    .score-table tbody:last-child tr:last-child td { border-bottom:2px solid #aaa; }
 
     .rank-num { font-size:1.2rem; font-weight:900; color:var(--accent); }
 
@@ -155,7 +155,10 @@
       .group-label { break-after: avoid; page-break-after: avoid; }
       .score-table { font-size:var(--print-font-size); }
       .score-table th { font-size:calc(var(--print-font-size) * 0.9); padding:3px 2px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-      .score-table td { padding:3px 2px; }
+      /* 行の上下の余白は 2px（予選2本の大会で、A4横1枚に12人が入るように） */
+      .score-table td { padding:2px 2px; }
+      /* 選手ブロックはページ内で分割しない */
+      tbody.ath-block { break-inside: avoid; page-break-inside: avoid; }
       .ath-name { font-size:var(--print-font-size); }
       .ath-club { font-size:calc(var(--print-font-size) * 0.85); }
       .rank-num { font-size:calc(var(--print-font-size) * 1.1); }
@@ -662,6 +665,8 @@
       const qmark = r.isDns ? '' : isQual ? '<span class="q-mark">Q</span>' : isResv ? '<span class="r-mark">R</span>' : '';
       const medal = '';
 
+      let blk = '';   // この選手の行（1人ぶんを1つの tbody にまとめる）
+
       // rowspanセルは最終選手かつ複数ラウンド時のみ底線を直接付与（CSSのlast-childでは届かない）
       const rsStyle = (isLast && showRounds.length > 1) ? ' style="border-bottom:2px solid #aaa"' : '';
 
@@ -693,7 +698,7 @@
             ? `<td class="total-val" rowspan="${showRounds.length}"${rsStyle}><span class="dns-badge">DNS</span></td>`
             : '';
           const emptySkills = Array(11).fill('<td></td>').join('');
-          tbodyHtml += `<tr class="${rowCls}">
+          blk += `<tr class="${rowCls}">
             ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="dns-badge">DNS</span></td>` : ''}
             ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
             ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
@@ -734,7 +739,7 @@
 
         const cell = v => v != null ? v : '<span class="score-na">−</span>';
 
-        tbodyHtml += `<tr class="${rowCls}">
+        blk += `<tr class="${rowCls}">
           ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="rank-num">${rank}</span>${qmark}</td>` : ''}
           ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
           ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
@@ -748,6 +753,7 @@
           ${isFirst && showTotalCol ? totalCell : ''}
         </tr>`;
       });
+      tbodyHtml += `<tbody class="ath-block${idx % 2 === 0 ? ' blk-alt' : ''}">${blk}</tbody>`;
     });
 
     const groupParts = [];
@@ -759,7 +765,7 @@
 
     return `<div class="group-label">${groupText}</div>
       <div style="overflow-x:auto">
-        <table class="score-table">${colgroup}${thead}<tbody>${tbodyHtml}</tbody></table>
+        <table class="score-table">${colgroup}${thead}${tbodyHtml}</table>
       </div>`;
   }
 
