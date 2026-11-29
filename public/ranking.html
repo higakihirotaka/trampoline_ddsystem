@@ -61,11 +61,6 @@
     .event-name { font-size:1.4rem; font-weight:900; color:var(--accent); margin:0 0 5px; line-height:1.2; }
     .sheet-meta { font-size:.9rem; font-weight:700; color:#333; margin:0; }
     .sheet-divider { border:none; border-top:3px solid var(--accent); margin:8px 0 6px; }
-    .sheet-credit { position:absolute; top:0; right:0; display:flex; align-items:center; gap:8px; }
-    .sheet-credit img { height:44px; width:auto; }
-    .sheet-credit .sys-text { text-align:right; line-height:1.5; }
-    .sheet-credit .sys-name { font-size:.8rem; font-weight:900; color:var(--accent); display:block; }
-    .sheet-credit .sys-dev  { font-size:.65rem; color:#888; display:block; }
 
     /* ---- グループラベル（表の直上・左） ---- */
     .group-label { font-size:.95rem; font-weight:900; color:#222; margin:0 0 5px; }
@@ -937,11 +932,6 @@
             <div class="event-name">${tourData.name || ''}</div>
             ${venue  ? `<div class="sheet-meta">${venue}</div>`   : ''}
             ${dateStr ? `<div class="sheet-meta">${dateStr}</div>` : ''}
-          </div>
-          <div class="sheet-credit">
-            <div class="sys-text">
-              <span class="sys-dev">Dev. Hirotaka.H</span>
-            </div>
           </div>
         </div>
         <hr class="sheet-divider">
