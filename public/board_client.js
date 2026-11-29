@@ -43,7 +43,7 @@ export function enqueue(label, fn, timeoutMs = 15000) {
       try { return await withTimeout(fn(), timeoutMs); } catch (e) { last = e; }
     }
     console.warn('[board]', label, last);
-    notice(`公開スコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`);
+    notice(`リアルタイムスコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`);
   };
   chain = chain.then(run, run);
   return chain;
@@ -192,7 +192,7 @@ export async function regenerateBoard(eventId, onProgress = () => {}) {
 }
 
 // 公開スコアボードへの書込は、本来の処理（確定・削除など）の邪魔をしない。同期的な例外も、ここで止める
-const safe = (fn, label) => p => { try { return fn(p); } catch (e) { console.warn('[board]', label, e); notice(`公開スコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`); return Promise.resolve(); } };
+const safe = (fn, label) => p => { try { return fn(p); } catch (e) { console.warn('[board]', label, e); notice(`リアルタイムスコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`); return Promise.resolve(); } };
 export const boardPublish = safe(_boardPublish, '得点の公開');
 export const boardDns = safe(_boardDns, '棄権の公開');
 export const boardRemove = safe(_boardRemove, '公開データの削除');

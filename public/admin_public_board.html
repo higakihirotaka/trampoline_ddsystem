@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>公開スコアページ - Trampoline System</title>
+    <title>リアルタイムスコア - Trampoline System</title>
     <style>
         :root { --primary-blue: #1a73e8; --bg-gray: #f0f2f5; --text-dark: #202124; --text-gray: #5f6368; --text-sub: #546e7a; --ok: #1e8e3e; --warn: #b45309; --err: #c62828; }
         body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif; padding: 20px; background: var(--bg-gray); margin: 0; color: var(--text-dark); }
@@ -50,7 +50,7 @@
         </div>
     </div>
     <h1 id="event-title">読み込み中...</h1>
-    <div class="sub">観客・コーチ向けの公開スコアページ（ログイン不要）</div>
+    <div class="sub">観客・コーチ向けのリアルタイムスコア（ログイン不要）</div>
 
     <h2>公開ページのURL</h2>
     <div class="box">
@@ -182,8 +182,8 @@
         try {
             const t = await getDoc(doc(db, 'tournaments', eventId));
             if (!t.exists()) throw new Error('none');
-            $('event-title').textContent = t.data().name || '公開スコアページ';
-            document.title = `${t.data().name || ''} - 公開スコアページ`;
+            $('event-title').textContent = t.data().name || 'リアルタイムスコア';
+            document.title = `${t.data().name || ''} - リアルタイムスコア`;
         } catch { $('event-title').textContent = '大会が見つかりません'; return; }
         drawQr();
         showNow();
