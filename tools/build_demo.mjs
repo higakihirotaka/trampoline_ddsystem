@@ -219,14 +219,11 @@ fs.writeFileSync(path.join(OUT, 'd_calc.html'), patch(read('d_calc.html'), {
   back: [["`admin_menu.html?event=${eventId}`", "'index.html'"]],
 }));
 
-// ---------- 検討用: 決勝モード（study_final_mode.html から、study_final_display.html を枠の中に開く） ----------
-// 本物の得点表示に「決勝モード」を入れる前に、見た目と動きを確かめるためのページ。デモ一覧からはリンクしない。
+// ---------- 検討用: 決勝モード・上山杯パターン（study_final_mode.html から、study_final_display.html を枠の中に開く） ----------
+// 本物の会場ディスプレイ（display.html）の「決勝モード」と「上山杯パターン（墨と金）」を、ダミーデータで確かめるページ。デモ一覧からはリンクしない。
+// 決勝モード・色テーマは、本物と同じく大会の displaySettings（finalMode / colorTheme）で切り替える（このページの URL の fm / logo）。
 // 最後の選手（中山）の前の7人までが確定している。ページを開いて数秒後に、中山選手の結果を公開にする（CJP の「確定&表示」と同じ）。
-// 決勝モードの動き（このページだけ。本物の display.html は変えない）:
-//   ・決勝の個人スコア画面に、順位（RANK）を出さない（slot=center: 得点を中央に大きく / next: 順位の欄に「STANDINGS NEXT」/
-//     mask: 「?」で伏せる / hide: 枠ごと消す）
-//   ・順位はそのあとの順位表で初めて出る（reveal=countdown: 全員終わった決勝の順位表を、下位から1人ずつ出す /
-//     reveal=insert: 確定した選手が、直前の順位表に、画面の外から割り込む。抜かれた選手は1つずつ下がる）
+// 決勝モードが ON のとき: 決勝の個人スコア画面は、順位を出さず得点を中央に大きく → 順位表で、確定した選手が画面の外から割り込む。
 const lastAth = finalists[finalists.length - 1];
 if (!lastAth.name1.includes('中山')) throw new Error('決勝の最後の選手が中山選手ではありません: ' + lastAth.name1);
 const lastResultId = `${EVENT}_${lastAth.id}_final`;
@@ -248,27 +245,17 @@ const studyDocs = () => {
   if (!docs[`results/${lastResultId}`]) throw new Error('中山選手の決勝の結果が見つかりません: ' + lastResultId);
   return docs;
 };
-fs.writeFileSync(path.join(OUT, 'study-data-final.js'), `// 自動生成（tools/build_demo.mjs）。決勝モードの検討用のダミーデータ（日本語のみ）。
+fs.writeFileSync(path.join(OUT, 'study-data-final.js'), `// 自動生成（tools/build_demo.mjs）。決勝モード・上山杯パターンの検討用のダミーデータ（日本語のみ）。
 import { seed, db, doc, updateDoc, Timestamp } from "./fake-firestore.js";
 const p = new URLSearchParams(location.search);
-// 決勝モードの設定（本番では、画面コントロールの設定になる想定）
-window.STUDY = {
-  fm: p.get('fm') === '1',
-  slot: ['next', 'mask', 'hide'].includes(p.get('slot')) ? p.get('slot') : 'center',
-  reveal: ['countdown', 'insert'].includes(p.get('reveal')) ? p.get('reveal') : 'all',
-  // 上山杯ロゴの出し方（検討）: none / mark（背景に透かし）/ header（大会名の帯）/ total（得点の後ろに筆）/ sumi（墨と金）
-  logo: ['mark', 'header', 'total', 'sumi'].includes(p.get('logo')) ? p.get('logo') : 'none',
-};
 const docs = ${JSON.stringify(strip(studyDocs()))};
 const ds = docs["tournaments/${EVENT}"].displaySettings = { ...(docs["tournaments/${EVENT}"].displaySettings || {}) };
+// 本物と同じ設定項目で切り替える（画面コントロールの「決勝モード」「会場ディスプレイの配色」）
+ds.finalMode = p.get('fm') === '1';
+ds.colorTheme = p.get('logo') === 'ueyama' ? 'ueyama' : 'blue';
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
-// 得点画面で止める（ロゴの見た目を、ゆっくり見るため）
+// 得点画面で止める（見た目を、ゆっくり見るため）
 if (p.get('speed') === 'hold') { ds.holdSec = 3600; }
-// 上山杯ロゴ: 色テーマを上山杯パターンにして、出し方の印を html に付ける（見た目は study_final_display.html の CSS）
-if (window.STUDY.logo !== 'none') { ds.colorTheme = 'ueyama'; document.documentElement.classList.add('st-logo-' + window.STUDY.logo); }
-else { ds.colorTheme = 'blue'; }
-// 下位から1人ずつ出すときは、出し終わる前に順位表が描き直されないよう、ページ送りの間隔を長くする
-if (window.STUDY.reveal === 'countdown') ds.rankingPageSec = Math.max(ds.rankingPageSec || 8, 20);
 seed(docs);
 // 中山選手の確定（CJP の「確定&表示」と同じく、結果を公開にする）
 const at = Number(p.get('at') ?? 3);
@@ -280,138 +267,14 @@ setTimeout(() => {
 fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display.html'), {
   params: { event: EVENT }, dataFile: 'study-data-final.js', showBadge: false,
   edits: [
-    // 最初は、直前の選手（美田）の得点ではなく、そのあとの順位表から始める
-    ["        if (_initialResultDoc && screen === 'score' && currentMode === 'idle') {\n          enqueueResult(_initialResultDoc);\n        }",
-     "        if (_initialResultDoc && screen === 'score' && currentMode === 'idle') {\n          // 検討用: 直前の選手の得点は出さず、そのあとの順位表から始める\n          lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};\n          window.STUDY._revealedFor = lastShownResData.athleteId;   // 最初の順位表では、割り込みなどの演出をしない\n          startRankingLoop();\n        }"],
-    // 決勝モード（slot=center）: 下の段は、得点だけを中央に大きく出す（左の FINAL は、決勝では TOTAL と同じ値なので出さない）
-    ['      <div class="result-section">\n        <div class="routine-totals">${routineTotalsHTML}</div>',
-     '      ${window.STUDY?.fm && resData.round === \'final\' && window.STUDY.slot === \'center\' ? `<div class="result-section st-center">\n' +
-     '        <div class="st-line"></div>\n' +
-     '        <div class="st-score"><label>${isPublished ? \'TOTAL\' : \'TOTAL*\'}</label><div class="total-val num">${fmt2(totalScore)}</div></div>\n' +
-     '        <div class="st-line"></div>\n' +
-     '      </div>` : \'\'}\n' +
-     '      <div class="result-section"${window.STUDY?.fm && resData.round === \'final\' && window.STUDY.slot === \'center\' ? \' style="display:none"\' : \'\'}>\n' +
-     '        <div class="routine-totals">${routineTotalsHTML}</div>'],
-    // 決勝モード: 決勝の個人スコア画面に、順位を出さない（next: 「順位はこのあと」/ mask: 「?」/ hide: 枠ごと消す）
-    ['          <div class="score-unit">\n            <label>RANK</label>\n            <div class="rank-val num">${rank !== null ? rank : \'--\'}</div>\n          </div>',
-     '          ${window.STUDY?.fm && resData.round === \'final\'\n' +
-     '            ? (window.STUDY.slot === \'mask\' ? `<div class="score-unit"><label>RANK</label><div class="rank-val num rank-mask">?</div></div>`\n' +
-     '              : window.STUDY.slot === \'next\' ? `<div class="score-unit"><label>RANK</label><div class="st-next"><span>STANDINGS</span><b>NEXT ▶&#xFE0E;</b></div></div>` : \'\')\n' +
-     '            : `<div class="score-unit">\n            <label>RANK</label>\n            <div class="rank-val num">${rank !== null ? rank : \'--\'}</div>\n          </div>`}'],
-    // 決勝モード: 全員が終わった決勝の順位表を、下位から1人ずつ出す（1位は少し間をあけて、最後に）
-    ["<div class=\"rk-footer\">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>`;\n    overlay.classList.add('visible');",
-     "<div class=\"rk-footer\">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>`;\n    overlay.classList.add('visible');\n" +
-     "    if (window.STUDY?.fm && window.STUDY.reveal === 'countdown' && isFinal && currentMode === 'ranking'\n" +
-     "        && entries.every(e => !e || e.final !== null) && window.STUDY._revealedFor !== lastShownResData?.athleteId) {\n" +
-     "      window.STUDY._revealedFor = lastShownResData?.athleteId;\n" +
-     "      const rows = [...overlay.querySelectorAll('.rk-row')].filter(r => r.style.visibility !== 'hidden');\n" +
-     "      rows.forEach(r => r.classList.add('st-wait'));\n" +
-     "      const FIRST = 1200, STEP_MS = 1000, CHAMP_PAUSE = 2200;\n" +
-     "      rows.slice().reverse().forEach((r, k) => {\n" +
-     "        const champ = k === rows.length - 1;\n" +
-     "        const t = FIRST + k * STEP_MS + (champ ? CHAMP_PAUSE - STEP_MS : 0);\n" +
-     "        setTimeout(() => { r.classList.add('st-in'); if (champ) r.classList.add('st-champ'); }, t);\n" +
-     "      });\n" +
-     "    }\n" +
-     // 決勝モード（reveal=insert）: 確定した選手が、直前の順位表に割り込む。
-     // ① 直前の順位表（その選手の行はまだない）を出す → ② その選手が入る順位から下の選手が1つずつ下がり、すき間ができる →
-     // ③ その選手の行が、画面の外（右）から、すき間に滑り込む → ④ 順位の数字が新しくなる（1位なら金色）
-     "    if (window.STUDY?.fm && window.STUDY.reveal === 'insert' && isFinal && currentMode === 'ranking' && curAthId\n" +
-     "        && window.STUDY._revealedFor !== curAthId) {\n" +
-     "      window.STUDY._revealedFor = curAthId;\n" +
-     "      const rowEls = [...overlay.querySelectorAll('.rk-row')];\n" +
-     "      const curIdx = entries.findIndex(e => e && e.id === curAthId);\n" +
-     "      if (curIdx >= 0) {\n" +
-     "        const prev = entries.filter(e => e && e.id !== curAthId).map(e => ({ ...e }));\n" +
-     "        assignRanks(prev);\n" +
-     "        const prevIdx = new Map(prev.map((e, j) => [e.id, j]));\n" +
-     "        const curRow = rowEls[curIdx];\n" +
-     "        const newRank = new Map();\n" +
-     "        const EASE = 'cubic-bezier(.65,0,.25,1)';\n" +
-     "        entries.forEach((e, i) => {\n" +
-     "          if (!e || e.id === curAthId) return;\n" +
-     "          const r = rowEls[i], j = prevIdx.get(e.id), rk = r.querySelector('.rk-rank');\n" +
-     "          newRank.set(rk, rk.textContent);\n" +
-     "          if (rk.textContent !== '-') rk.textContent = prev[j].rank;\n" +
-     "          if (j !== i) r.style.transform = `translateY(${rowEls[j].offsetTop - rowEls[i].offsetTop}px)`;\n" +
-     "        });\n" +
-     "        const curRk = curRow.querySelector('.rk-rank');\n" +
-     "        newRank.set(curRk, curRk.textContent);\n" +
-     "        curRk.textContent = '';\n" +
-     "        const outX = curRow.getBoundingClientRect().left;\n" +
-     "        curRow.style.transform = `translateX(${document.documentElement.clientWidth - outX + 20}px)`;\n" +
-     "        curRow.classList.add('st-ins-lift');\n" +
-     "        setTimeout(() => {\n" +
-     "          rowEls.forEach(r => { if (r !== curRow && r.style.transform) { r.style.transition = `transform 800ms ${EASE}`; r.style.transform = 'translateY(0)'; } });\n" +
-     // 順位表が出たら（フェードイン 0.7秒）すぐにすき間を空け始める
-     "        }, 700);\n" +
-     "        setTimeout(() => {\n" +
-     "          curRow.style.transition = 'transform 900ms cubic-bezier(.2,.9,.25,1)';\n" +
-     "          curRow.style.transform = 'translateX(0)';\n" +
-     "        }, 1500);\n" +
-     "        setTimeout(() => {\n" +
-     "          newRank.forEach((txt, rk) => { rk.textContent = txt; });\n" +
-     "          curRow.classList.add('st-ins-pop');\n" +
-     "        }, 2500);\n" +
-     "        setTimeout(() => {\n" +
-     "          curRow.classList.remove('st-ins-lift');\n" +
-     "          if (entries[curIdx].rank === 1) curRow.classList.add('st-champ');\n" +
-     "        }, 3500);\n" +
-     "      }\n" +
-     "    }"],
-    ['  </style>',
-     '    /* 検討用: 決勝モード */\n' +
-     '    .rank-mask{ opacity:.3; }\n' +
-     '    .result-section.st-center{ display:flex; align-items:center; gap:3cqw; }\n' +
-     '    .st-center .st-line{ flex:1; height:0.25cqw; min-height:2px; background:linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.9)); }\n' +
-     '    .st-center .st-line:last-child{ background:linear-gradient(90deg, rgba(var(--gold-rgb),0.9), transparent); }\n' +
-     '    .st-center .st-score{ display:flex; flex-direction:column; align-items:center; }\n' +
-     '    .st-center .st-score label{ font-size:1.3cqw; font-weight:900; color:var(--accent-gold); letter-spacing:0.6cqw; margin-bottom:0.3cqw; }\n' +
-     '    .st-center .total-val{ font-size:10cqw; letter-spacing:-3px; text-shadow:0 0 3cqw rgba(var(--gold-rgb),0.25); }\n' +
-     '    .st-next{ display:flex; flex-direction:column; justify-content:center; align-items:center; height:8.5cqw; padding:0 2.4cqw; border:2px solid rgba(var(--gold-rgb),0.55); border-radius:1cqw; color:var(--accent-gold); background:rgba(var(--gold-rgb),0.06); }\n' +
-     '    .st-next span{ font-size:1.2cqw; font-weight:800; letter-spacing:0.5cqw; opacity:0.75; }\n' +
-     '    .st-next b{ font-size:3.4cqw; font-weight:900; line-height:1.1; animation:stPulse 1.8s ease-in-out infinite; }\n' +
-     '    @keyframes stPulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.45; } }\n' +
-     '    .rk-row.st-ins-pop .rk-tot{ animation:stPop 700ms ease-out; }\n' +
-     '    @keyframes stPop{ 0%{ transform:scale(1.5); color:var(--accent-gold); } 100%{ transform:scale(1); } }\n' +
-     '    .rk-row.st-ins-lift{ position:relative; z-index:2; background:rgba(var(--gold-rgb),0.22) !important; border-color:rgba(var(--gold-rgb),0.95) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.45); }\n' +
-     '    .rk-row.st-wait{ opacity:0; transform:translateX(-3cqw); }\n' +
-     '    .rk-row.st-in{ opacity:1; transform:none; transition:opacity 500ms ease-out, transform 500ms ease-out; }\n' +
-     '    .rk-row.st-champ{ background:rgba(var(--gold-rgb),0.18) !important; border-color:rgba(var(--gold-rgb),0.9) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.35); }\n' +
-     '    .rk-row.st-champ .rk-rank, .rk-row.st-champ .rk-tot{ color:var(--accent-gold); }\n' +
-     // 上山杯ロゴ（検討）。色テーマが上山杯パターンで、出し方の印（html.st-logo-*）があるときだけ効く。
-     // ロゴは黒い筆文字の PNG なので、mask にして好きな色で塗る（白・金）
-     '    /* 検討用: 上山杯ロゴ */\n' +
-     '    :root{ --st-logo: url(../logo_ueyama.png); }\n' +
-     '    .st-logo-mark .monitor-frame, .st-logo-sumi .monitor-frame{ isolation:isolate; }\n' +
-     // ① 背景に透かし: 右側に大きく、少し傾けて、うっすら白く
-     '    :root[data-theme="ueyama"].st-logo-mark .monitor-frame::before,\n' +
-     '    :root[data-theme="ueyama"].st-logo-mark #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
-     '      right:-4cqw; top:16%; width:66cqw; aspect-ratio:1200/489; background:#fff; opacity:.07; transform:rotate(-7deg);\n' +
-     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
-     // ② 大会名の帯: 大会名の左に、白い筆文字のロゴ
-     '    :root[data-theme="ueyama"].st-logo-header .convention-header::before,\n' +
-     '    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ content:""; flex-shrink:0; height:2.7cqw; aspect-ratio:1200/489; margin-right:1.4cqw;\n' +
-     '      background:#fff; -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
-     // ③ 得点の後ろに筆: TOTAL の後ろに金色のロゴを、得点が出るときに筆で書くように左から現す
-     '    :root[data-theme="ueyama"].st-logo-total .result-section{ position:relative; isolation:isolate; }\n' +
-     '    :root[data-theme="ueyama"].st-logo-total .result-section::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
-     '      right:-1cqw; top:52%; width:38cqw; aspect-ratio:1200/489; transform:translateY(-50%) rotate(-5deg);\n' +
-     '      background:var(--accent-gold); opacity:.18;\n' +
-     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat;\n' +
-     '      animation: stBrush 1.6s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--anim-stagger, 1400ms) * 4 + 300ms); }\n' +
-     '    :root[data-theme="ueyama"].st-logo-total .result-section.st-center::before{ right:auto; left:50%; transform:translate(-50%,-50%) rotate(-5deg); }\n' +
-     '    :root[data-theme="ueyama"].st-logo-total .monitor-frame.no-anim .result-section::before{ animation:none; }\n' +
-     '    @keyframes stBrush{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }\n' +
-     // ④ 墨と金: 背景を墨色、強調色を金にして、左下に大きく金の透かし＋大会名の帯にもロゴ（②と同じ）
-     '    :root[data-theme="ueyama"].st-logo-sumi{ --bg-grad-1:#2b2519; --bg-grad-alt-1:#231e14; --bg-grad-2:#050403; --bg-logo-1:#1b170f; --bg-logo-2:#050403;\n' +
-     '      --accent-cyan:#f1e4c3; --accent-rgb:241,228,195; --accent-gold:#d9b25f; --gold-rgb:217,178,95; --text-muted:#d9cfb8; --border-ui:rgba(217,178,95,0.35); }\n' +
-     '    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ background:var(--accent-gold); }\n' +
-     '    :root[data-theme="ueyama"].st-logo-sumi .monitor-frame::before,\n' +
-     '    :root[data-theme="ueyama"].st-logo-sumi #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
-     '      left:50%; top:50%; width:112cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);\n' +
-     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
-     '  </style>'],
+    // 最初は、直前の選手（美田）の得点ではなく、そのあとの順位表から始める（割り込みの演出はしない）
+    ['          fmRevealedFor = _initialResultDoc.data()?.athleteId ?? null;\n          enqueueResult(_initialResultDoc);',
+     '          fmRevealedFor = _initialResultDoc.data()?.athleteId ?? null;\n' +
+     '          // 検討用: 直前の選手の得点は出さず、そのあとの順位表から始める\n' +
+     '          lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};\n' +
+     '          startRankingLoop();'],
+    // デモの置き場所（/demo/）から、上山杯のロゴ（/logo_ueyama.png）を読む
+    ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); }\n  </style>'],
   ],
 }));
 

@@ -39,22 +39,39 @@
       --col-gap: 0.6cqw;
       --frame-pad-x: 3cqw;
     }
-    /* ---- 色テーマ: 上山杯パターン（大会画面コントロールから選択） ----
-       今の色は青パターンの複製。上山杯の色を変えるときは、このブロックを直す（青パターンには影響しない）。 */
+    /* ---- 色テーマ: 上山杯パターン「墨と金」（大会画面コントロールから選択） ----
+       背景を墨色、強調色を金にして、上山杯の筆文字ロゴを、大会名の帯（左）と、背景いっぱいの透かしに使う。
+       ロゴは黒い筆文字の PNG なので、mask にして金色で塗る。ほかのパターンには影響しない。 */
+    :root{ --ueyama-logo: url("logo_ueyama.png"); }
     :root[data-theme="ueyama"]{
-      --accent-cyan: #00f2ff;
-      --accent-rgb: 0,242,255;
-      --accent-gold: #ffd700;
-      --gold-rgb: 255,215,0;
-      --bg-grad-1: #001e3d;
-      --bg-grad-alt-1: #001430;
-      --bg-grad-2: #000810;
-      --bg-logo-1: #07111f;
-      --bg-logo-2: #020810;
-      --text-muted: #cbd5e0;
+      --accent-cyan: #f1e4c3;
+      --accent-rgb: 241,228,195;
+      --accent-gold: #d9b25f;
+      --gold-rgb: 217,178,95;
+      --bg-grad-1: #2b2519;
+      --bg-grad-alt-1: #231e14;
+      --bg-grad-2: #050403;
+      --bg-logo-1: #1b170f;
+      --bg-logo-2: #050403;
+      --text-muted: #d9cfb8;
       --dns-color: #e040fb;
       --alert-red: #ff3d3d;
-      --border-ui: rgba(var(--accent-rgb),0.2);
+      --border-ui: rgba(217,178,95,0.35);
+    }
+    /* 大会名の帯: 大会名の左に、金の筆文字ロゴ */
+    :root[data-theme="ueyama"] .convention-header::before{
+      content:""; flex-shrink:0; height:2.7cqw; aspect-ratio:1200/489; margin-right:1.4cqw;
+      background:var(--accent-gold);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    /* 背景いっぱいの透かし（得点表示と順位表）: 真ん中に少し傾けて、うっすら金色 */
+    :root[data-theme="ueyama"] .monitor-frame{ isolation:isolate; }
+    :root[data-theme="ueyama"] .monitor-frame::before,
+    :root[data-theme="ueyama"] #ranking-overlay::before{
+      content:""; position:absolute; z-index:-1; pointer-events:none;
+      left:50%; top:50%; width:112cqw; aspect-ratio:1200/489;
+      background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
     /* ---- 色テーマ: 赤パターン（大会画面コントロールから選択） ---- */
     /* 大会ロゴ(#E7354F)に合わせたフラット背景。グラデーションは使わず、全背景変数を同色にする。
@@ -478,6 +495,20 @@
     }
     .total-val{ font-size: 8.5cqw; font-weight:900; line-height:1; letter-spacing:-2px; }
     .rank-val{ font-size: 10.5cqw; font-weight:900; color: var(--accent-gold); line-height:1; }
+    /* ===== 決勝モード（大会画面コントロールで ON。決勝の個人スコア画面に順位を出さない） ===== */
+    /* 下の段は、得点だけを中央に大きく（両側に金の線） */
+    .result-section.fm-center{ display:flex; align-items:center; gap:3cqw; }
+    .fm-center .fm-line{ flex:1; height:0.25cqw; min-height:2px; background:linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.9)); }
+    .fm-center .fm-line:last-child{ background:linear-gradient(90deg, rgba(var(--gold-rgb),0.9), transparent); }
+    .fm-center .fm-score{ display:flex; flex-direction:column; align-items:center; }
+    .fm-center .fm-score label{ font-size:1.3cqw; font-weight:900; color:var(--accent-gold); letter-spacing:0.6cqw; margin-bottom:0.3cqw; }
+    .fm-center .total-val{ font-size:10cqw; letter-spacing:-3px; text-shadow:0 0 3cqw rgba(var(--gold-rgb),0.25); }
+    /* 順位表の割り込み: 確定した選手の行を光らせ、得点を弾ませ、1位なら金色で残す */
+    .rk-row.fm-ins-lift{ position:relative; z-index:2; background:rgba(var(--gold-rgb),0.22) !important; border-color:rgba(var(--gold-rgb),0.95) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.45); }
+    .rk-row.fm-ins-pop .rk-tot{ animation:fmPop 700ms ease-out; }
+    @keyframes fmPop{ 0%{ transform:scale(1.5); color:var(--accent-gold); } 100%{ transform:scale(1); } }
+    .rk-row.fm-champ{ background:rgba(var(--gold-rgb),0.18) !important; border-color:rgba(var(--gold-rgb),0.9) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.35); }
+    .rk-row.fm-champ .rk-rank, .rk-row.fm-champ .rk-tot{ color:var(--accent-gold); }
     /* ===== 6. クレジット ===== */
     .footer-credits{
       display:flex;
@@ -1850,7 +1881,11 @@
         ${penCellHTML}
       </div>
 
-      <div class="result-section">
+      ${isFinalModeFor(resData) ? `<div class="result-section fm-center">
+        <div class="fm-line"></div>
+        <div class="fm-score"><label>${isPublished ? 'TOTAL' : 'TOTAL*'}</label><div class="total-val num">${fmt2(totalScore)}</div></div>
+        <div class="fm-line"></div>
+      </div>` : `<div class="result-section">
         <div class="routine-totals">${routineTotalsHTML}</div>
         <div class="final-results">
           <div class="score-unit">
@@ -1867,7 +1902,7 @@
             <div class="rank-val num">${rank !== null ? rank : '--'}</div>
           </div>
         </div>
-      </div>
+      </div>`}
 
       <footer class="footer-credits">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</footer>`;
 
@@ -1909,7 +1944,12 @@
     rankingRows:   12,   // 順位表の1ページあたりの表示人数
     rankingPageSec: 8,   // 順位表ページ送りの間隔（秒）
     colorTheme: 'blue',  // 会場ディスプレイの色テーマ（'blue' | 'red' | 'ueyama'=上山杯）
+    finalMode: false,    // 決勝モード: 決勝の個人スコア画面に順位を出さず（得点を中央に大きく）、順位表で割り込みの演出をする
   };
+  // 決勝モードで表示する結果か（決勝モードが ON で、決勝の結果）。OFF のときは、これまでと同じ表示
+  const isFinalModeFor = resData => displaySettings.finalMode === true && resData?.round === 'final';
+  // 割り込みの演出を、すでに行った選手（同じ選手の順位表のページ送りで、繰り返さないため）
+  let fmRevealedFor = null;
 
   // 色テーマをhtml要素のdata-theme属性に反映する（CSS側の :root[data-theme="red"] などが実際の色を差し替える）
   function applyColorTheme() {
@@ -2387,6 +2427,56 @@
       <div class="rk-table">${rowsHTML}</div>
       <div class="rk-footer">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>`;
     overlay.classList.add('visible');
+    if (isFinal && currentMode === 'ranking' && curAthId && isFinalModeFor(lastShownResData) && fmRevealedFor !== curAthId) {
+      fmRevealedFor = curAthId;
+      playFinalInsert(overlay, entries, curAthId, startOffset);
+    }
+  }
+
+  // 決勝モードの順位表: 確定した選手が、直前の順位表に割り込む（1人の選手につき1回だけ）。
+  //   ① 直前の順位表（その選手の行はまだない）を出す → ② その選手が入る順位から下の選手が1つずつ下がり、すき間ができる →
+  //   ③ その選手の行が、画面の外（右）から、すき間に滑り込む → ④ 順位の数字が新しくなる（1位なら金色で残す）
+  // 順位表の表示（行の中身）はそのままで、行の位置と順位の数字だけを、一時的に動かす。
+  function playFinalInsert(overlay, entries, curAthId, startOffset) {
+    const rowEls = [...overlay.querySelectorAll('.rk-row')];
+    const curIdx = entries.findIndex(e => e && e.id === curAthId);
+    if (curIdx < 0 || !rowEls[curIdx]) return;   // その選手が、このページにいない
+    // 直前の順位: その選手を除いて、付け直す（このページの中で。2ページ目以降は、前のページの人数を足す）
+    const prev = entries.filter(e => e && e.id !== curAthId).map(e => ({ ...e }));
+    assignRanks(prev);
+    const prevIdx = new Map(prev.map((e, j) => [e.id, j]));
+    const curRow = rowEls[curIdx];
+    const newRank = new Map();
+    const EASE = 'cubic-bezier(.65,0,.25,1)';
+    entries.forEach((e, i) => {
+      if (!e || e.id === curAthId || !rowEls[i]) return;
+      const r = rowEls[i], j = prevIdx.get(e.id), rk = r.querySelector('.rk-rank');
+      newRank.set(rk, rk.textContent);
+      if (rk.textContent !== '-') rk.textContent = prev[j].rank + (startOffset || 0);
+      if (j !== i && rowEls[j]) r.style.transform = `translateY(${rowEls[j].offsetTop - rowEls[i].offsetTop}px)`;
+    });
+    const curRk = curRow.querySelector('.rk-rank');
+    newRank.set(curRk, curRk.textContent);
+    curRk.textContent = '';
+    const outX = curRow.getBoundingClientRect().left;
+    curRow.style.transform = `translateX(${document.documentElement.clientWidth - outX + 20}px)`;
+    curRow.classList.add('fm-ins-lift');
+    // 順位表が出たら（フェードイン 0.7秒）すぐにすき間を空け始める
+    setTimeout(() => {
+      rowEls.forEach(r => { if (r !== curRow && r.style.transform) { r.style.transition = `transform 800ms ${EASE}`; r.style.transform = 'translateY(0)'; } });
+    }, 700);
+    setTimeout(() => {
+      curRow.style.transition = 'transform 900ms cubic-bezier(.2,.9,.25,1)';
+      curRow.style.transform = 'translateX(0)';
+    }, 1500);
+    setTimeout(() => {
+      newRank.forEach((txt, rk) => { rk.textContent = txt; });
+      curRow.classList.add('fm-ins-pop');
+    }, 2500);
+    setTimeout(() => {
+      curRow.classList.remove('fm-ins-lift');
+      if (entries[curIdx].rank === 1) curRow.classList.add('fm-champ');
+    }, 3500);
   }
 
   // ---- 順位表 巡回モード ----
@@ -3203,6 +3293,8 @@
         _restoreTriggered = true;
         const screen = sceneTour(tournamentData || {}).venueScreen ?? 'score';
         if (_initialResultDoc && screen === 'score' && currentMode === 'idle') {
+          // ページを開き直したときは、最後の得点をもう一度出すが、決勝モードの割り込みの演出はしない
+          fmRevealedFor = _initialResultDoc.data()?.athleteId ?? null;
           enqueueResult(_initialResultDoc);
         }
       }

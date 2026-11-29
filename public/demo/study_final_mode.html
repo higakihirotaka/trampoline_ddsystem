@@ -84,16 +84,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1><span class="tag">検討用</span>会場ディスプレイ「決勝モード」</h1>
-  <p class="lead">第61回全日本学生選手権 個人Aクラス男子 決勝（ダミーデータ）。最後の選手（8番 中山選手）が確定するときの動きを再現します。本番の画面・データには影響しません。</p>
+  <h1><span class="tag">検討用</span>会場ディスプレイ「決勝モード」・上山杯パターン</h1>
+  <p class="lead">第61回全日本学生選手権 個人Aクラス男子 決勝（ダミーデータ）。最後の選手（8番 中山選手）が確定するときの動きを再現します。枠の中は本物の会場ディスプレイと同じ作りで、画面コントロールの設定（決勝モード・配色）だけを、ここで切り替えます。本番の画面・データには影響しません。</p>
 
   <div class="panels">
     <div class="card">
-      <p class="card-title">画面コントロールに足す設定<small>（イメージ）</small></p>
+      <p class="card-title">画面コントロールの設定<small>（本番と同じ項目）</small></p>
       <div class="setting-row">
         <div class="setting-label">
           <strong>🏁 決勝モード</strong>
-          <span>ONにすると、決勝の個人スコア画面に順位（RANK）を出しません。順位は、そのあとの順位表で初めて表示されます。</span>
+          <span>ONにすると、決勝の個人スコア画面に順位（RANK）を出さず、得点を中央に大きく出します。順位は、そのあとの順位表で、確定した選手が割り込む演出で初めて分かります。</span>
         </div>
         <span class="state" id="fm-state">OFF</span>
         <label class="switch"><input type="checkbox" id="fm"><span class="slider"></span></label>
@@ -102,13 +102,9 @@
     </div>
 
     <div class="card">
-      <p class="card-title">検討用の切り替え</p>
-      <div class="opt"><span class="opt-label">得点画面の順位欄</span>
-        <span class="seg" data-key="slot"><button type="button" data-v="center">得点を中央に大きく</button><button type="button" data-v="next">順位は次の画面で</button><button type="button" data-v="mask">「?」で伏せる</button><button type="button" data-v="hide">枠ごと消す</button></span></div>
-      <div class="opt"><span class="opt-label">順位表の出し方</span>
-        <span class="seg" data-key="reveal"><button type="button" data-v="all">まとめて出す（今と同じ）</button><button type="button" data-v="countdown">下位から1人ずつ</button><button type="button" data-v="insert">割り込み</button></span></div>
-      <div class="opt"><span class="opt-label">上山杯ロゴ</span>
-        <span class="seg" data-key="logo"><button type="button" data-v="none">なし（今の画面）</button><button type="button" data-v="mark">① 背景に透かし</button><button type="button" data-v="header">② 大会名の帯</button><button type="button" data-v="total">③ 得点の後ろに筆</button><button type="button" data-v="sumi">④ 墨と金</button></span></div>
+      <p class="card-title">切り替え</p>
+      <div class="opt"><span class="opt-label">配色</span>
+        <span class="seg" data-key="logo"><button type="button" data-v="none">青パターン</button><button type="button" data-v="ueyama">上山杯パターン（墨と金）</button></span></div>
       <div class="opt"><span class="opt-label">速さ</span>
         <span class="seg" data-key="speed"><button type="button" data-v="normal">本番と同じ</button><button type="button" data-v="fast">早送り</button><button type="button" data-v="hold">得点画面で止める</button></span></div>
       <div class="opt"><span class="opt-label">画面</span>
@@ -129,16 +125,11 @@
   <div class="note">
     <b>メモ</b>
     <ul>
-      <li>「下位から1人ずつ」は、決勝の全員が終わったとき（最後の選手のあと）の順位表だけです。途中の選手のあとの順位表は、今と同じく、まとめて出します。</li>
-      <li>「割り込み」は、まず直前の順位表（中山選手の行はまだない）を出します。次に、中山選手が入る順位から下の選手が1つずつ下がってすき間ができ、中山選手の行が画面の外から滑り込みます。決勝の途中の選手でも、同じように動く作りです。</li>
+      <li>決勝モードの順位表は「割り込み」です。まず直前の順位表（中山選手の行はまだない）を出し、中山選手が入る順位から下の選手が1つずつ下がってすき間ができ、中山選手の行が画面の外から滑り込みます。決勝の途中の選手でも、同じように動きます。</li>
+      <li>上山杯パターン（墨と金）: 背景を墨色、強調色を金にして、画面いっぱいに大きく金の筆文字の透かし。大会名の帯の左にも金のロゴ。順位表の背景にも透かしが出ます。</li>
       <li>「本番と同じ」は、この大会の設定（アニメーション10秒、そのあと5秒表示してから順位表）です。「早送り」は、4秒＋1秒です。</li>
-      <li>「得点画面で止める」は、中山選手の得点画面のまま止めます（ロゴの見た目を、ゆっくり見るため）。</li>
+      <li>「得点画面で止める」は、中山選手の得点画面のまま止めます（見た目を、ゆっくり見るため。順位表には進みません）。</li>
       <li>画面の右上の「⛶ 全画面」で、その画面だけを全画面にできます（Esc で戻る）。再生は続きます。「新しいタブで開く」は、その画面だけを最初から再生します。</li>
-      <li>上山杯ロゴ（色テーマが上山杯パターンのときだけ出す想定）:
-        ① 背景に透かし … 右側に大きく、少し傾けて、うっすら白く。順位表の背景にも出します。
-        ② 大会名の帯 … 一番上の大会名の左に、白い筆文字のロゴ。
-        ③ 得点の後ろに筆 … TOTAL の後ろに金色のロゴ。得点が出るときに、筆で書くように左から現れます。
-        ④ 墨と金 … 背景を墨色、強調色を金にして、画面いっぱいに大きく金の透かし。大会名の帯にも金のロゴ。</li>
       <li>設定を変えると、最初から再生し直します。</li>
     </ul>
   </div>
@@ -146,10 +137,14 @@
 
 <script>
   // 設定は、このページの URL に残す（URL を送れば、同じ設定で見られる）
-  const DEF = { fm: '1', slot: 'center', reveal: 'all', logo: 'none', speed: 'normal', view: 'single' };
+  // fm: 決勝モード（本番の既定は OFF。このページは見比べ用に ON から始める）/ logo: 配色（none=青 / ueyama=上山杯パターン）
+  const DEF = { fm: '1', logo: 'none', speed: 'normal', view: 'single' };
   const url = new URL(location.href);
   const S = {};
   for (const k of Object.keys(DEF)) S[k] = url.searchParams.get(k) || DEF[k];
+  // 以前の検討の URL（logo=sumi など）は、上山杯パターンとして開く
+  if (!['none', 'ueyama'].includes(S.logo)) S.logo = 'ueyama';
+  ['slot', 'reveal'].forEach(k => url.searchParams.delete(k));
   const CONFIRM_AT = 3;   // 再生から何秒で、中山選手を確定するか
 
   const $ = id => document.getElementById(id);
@@ -157,12 +152,13 @@
 
   function saveUrl() {
     const u = new URL(location.href);
+    ['slot', 'reveal'].forEach(k => u.searchParams.delete(k));
     for (const k of Object.keys(DEF)) u.searchParams.set(k, S[k]);
     history.replaceState(null, '', u);
   }
 
   function frameSrc(fm) {
-    const q = new URLSearchParams({ fm: fm ? '1' : '0', slot: S.slot, reveal: S.reveal, logo: S.logo, speed: S.speed, at: String(CONFIRM_AT), _: String(Date.now()) });
+    const q = new URLSearchParams({ fm: fm ? '1' : '0', logo: S.logo, speed: S.speed, at: String(CONFIRM_AT), _: String(Date.now()) });
     return 'study_final_display.html?' + q;
   }
 
@@ -177,11 +173,7 @@
       : '予選の得点表示は、ON・OFFにかかわらず、今と同じです（順位を出します）。';
     document.querySelectorAll('.seg').forEach(seg => {
       const k = seg.dataset.key;
-      seg.querySelectorAll('button').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.v === S[k]));
-        // 決勝モードが OFF のときは、決勝モードの見た目の切り替えは効かない
-        b.disabled = (k === 'slot' || k === 'reveal') && !compare && S.fm !== '1';
-      });
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[k])));
     });
     const box = $('screens');
     closeFs();
