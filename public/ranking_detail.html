@@ -200,6 +200,16 @@
       /* 横は画面既定の広い列幅をそのまま使用（col-s 36px 等） */
     }
   </style>
+  <!-- 権利表記: 各ページの下の余白に小さく（リアルタイムスコアと同じ文言。表の領域は減らない）。
+       用紙の向き・余白の @page（下の #page-size）とは別に書き、両方が合わさって効く -->
+  <style>
+    @page {
+      @bottom-center {
+        content:"© 2026 Travaults System. All rights reserved.   SYSTEM DESIGN & DEVELOPMENT BY HIROTAKA.H";
+        white-space:pre; font-size:7px; letter-spacing:.05em; color:#999; font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;
+      }
+    }
+  </style>
   <!-- 用紙の向き（縦/横）は印刷ボタンで切替。JSでこの@pageを差し替える -->
   <style id="page-size">@page { size: A4 portrait; margin: 8mm 6mm; }</style>
 </head>

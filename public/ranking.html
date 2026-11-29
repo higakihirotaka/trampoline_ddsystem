@@ -153,7 +153,14 @@
       .controls { display:none !important; }
       body { background:#fff; font-size:11px; }
       .print-area { padding:0; }
-      @page { margin:10mm 8mm; size:A4 landscape; }
+      /* 権利表記: 各ページの下の余白に小さく（リアルタイムスコアと同じ文言。表の領域は減らない） */
+      @page {
+        margin:10mm 8mm; size:A4 landscape;
+        @bottom-center {
+          content:"© 2026 Travaults System. All rights reserved.   SYSTEM DESIGN & DEVELOPMENT BY HIROTAKA.H";
+          white-space:pre; font-size:7px; letter-spacing:.05em; color:#999; font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;
+        }
+      }
       /* 全クラス印刷: クラス/性別が変わるブロックの前で改ページ */
       .print-block.page-break { break-before: page; page-break-before: always; }
       /* 見出しが表と切り離されないように */
