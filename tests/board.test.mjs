@@ -441,6 +441,19 @@ test('書込: 準備中の公開を避けるため、すでにあるドキュメ
   assert.deepEqual(sdk.store.get('tournaments/E/publicBoard/' + INDEX_ID).groups, [{ key: 'new' }]);
 });
 
+test('書込: 色テーマは、目次があるときだけ、大会情報の colorTheme だけを書き直す（ほかは触らない）', async () => {
+  const sdk = fakeSdk(); const w = createBoardWriter({}, sdk); const ix = 'tournaments/E/publicBoard/' + INDEX_ID;
+  assert.equal(await w.updateIndexTheme('E', 'ueyama'), false, '目次が無ければ何もしない');
+  assert.equal(sdk.store.has(ix), false, '作らない');
+  sdk.store.set(ix, { v: 1, tournament: { name: '大会', colorTheme: '' }, groups: [{ key: 'g' }] });
+  assert.equal(await w.updateIndexTheme('E', 'ueyama'), true);
+  const d = sdk.store.get(ix);
+  assert.deepEqual(d.tournament, { name: '大会', colorTheme: 'ueyama' });
+  assert.deepEqual(d.groups, [{ key: 'g' }]);
+  assert.equal(await w.updateIndexTheme('E', undefined), true);
+  assert.equal(sdk.store.get(ix).tournament.colorTheme, '', '未設定（青）は空にする');
+});
+
 test('再生成: 各本の時刻は、結果の確定時刻（publishedAt）を引き継ぐ', () => {
   assert.equal(resultTime({ publishedAt: { toMillis: () => 123 } }, 9), 123);
   assert.equal(resultTime({ publishedAt: { seconds: 5 } }, 9), 5000);

@@ -167,6 +167,15 @@ function _boardSyncMeta(p) {
 }
 
 /**
+ * 色テーマ（画面コントロールの「会場ディスプレイの配色」）を、公開データの目次に書く。
+ * リアルタイムスコアは目次の大会情報から色テーマを読むため（上山杯パターンのロゴなど）。
+ * 目次が無い大会（まだ公開データを作っていない）では、何もしない。読み込みはせず、1件だけ書く。
+ */
+function _boardSyncTheme(p) {
+  return enqueue('色テーマの公開', () => writer.updateIndexTheme(p.eventId, p.colorTheme));
+}
+
+/**
  * 公開データを、結果から作り直す（管理画面の「公開データを再生成」）。大会・選手・チーム・クラス設定・技マスタ・確定済みの得点を
  * すべて読み、目次と全グループを書き、もう無いグループの公開データを消す。
  * @param {string} eventId
@@ -197,3 +206,4 @@ export const boardPublish = safe(_boardPublish, '得点の公開');
 export const boardDns = safe(_boardDns, '棄権の公開');
 export const boardRemove = safe(_boardRemove, '公開データの削除');
 export const boardSyncMeta = safe(_boardSyncMeta, '名簿・設定の公開');
+export const boardSyncTheme = safe(_boardSyncTheme, '色テーマの公開');

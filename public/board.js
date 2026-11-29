@@ -407,6 +407,11 @@ export function createBoardWriter(db, sdk) {
       try { await sdk.updateDoc(ref(eventId, INDEX_ID), { ...index, updatedAt: stamp() }); return true; }
       catch (e) { if (e?.code === 'not-found') return false; throw e; }
     },
+    /** 目次の大会情報の色テーマだけを、目次があるときだけ書き直す（無ければ何もしない）。書いたら true */
+    async updateIndexTheme(eventId, colorTheme) {
+      try { await sdk.updateDoc(ref(eventId, INDEX_ID), { 'tournament.colorTheme': colorTheme || '', updatedAt: stamp() }); return true; }
+      catch (e) { if (e?.code === 'not-found') return false; throw e; }
+    },
     /** meta の一部（roster / teams / rule）を書き直す（無ければ骨組みごと作る） */
     writeMeta: (eventId, key, field, value, skeleton) => {
       if (!['roster', 'teams', 'rule'].includes(field)) throw new Error('meta のフィールドが不正です: ' + field);
