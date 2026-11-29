@@ -1214,7 +1214,7 @@
     :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ background:var(--accent-gold); }
     :root[data-theme="ueyama"].st-logo-sumi .monitor-frame::before,
     :root[data-theme="ueyama"].st-logo-sumi #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;
-      left:-5cqw; bottom:-8%; width:74cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:rotate(-6deg);
+      left:50%; top:50%; width:112cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);
       -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }
   </style>
 </head>
@@ -2479,19 +2479,19 @@
         curRow.classList.add('st-ins-lift');
         setTimeout(() => {
           rowEls.forEach(r => { if (r !== curRow && r.style.transform) { r.style.transition = `transform 800ms ${EASE}`; r.style.transform = 'translateY(0)'; } });
-        }, 1500);
+        }, 700);
         setTimeout(() => {
           curRow.style.transition = 'transform 900ms cubic-bezier(.2,.9,.25,1)';
           curRow.style.transform = 'translateX(0)';
-        }, 2600);
+        }, 1500);
         setTimeout(() => {
           newRank.forEach((txt, rk) => { rk.textContent = txt; });
           curRow.classList.add('st-ins-pop');
-        }, 3600);
+        }, 2500);
         setTimeout(() => {
           curRow.classList.remove('st-ins-lift');
           if (entries[curIdx].rank === 1) curRow.classList.add('st-champ');
-        }, 4600);
+        }, 3500);
       }
     }
   }

@@ -343,19 +343,20 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
      "        curRow.classList.add('st-ins-lift');\n" +
      "        setTimeout(() => {\n" +
      "          rowEls.forEach(r => { if (r !== curRow && r.style.transform) { r.style.transition = `transform 800ms ${EASE}`; r.style.transform = 'translateY(0)'; } });\n" +
-     "        }, 1500);\n" +
+     // 順位表が出たら（フェードイン 0.7秒）すぐにすき間を空け始める
+     "        }, 700);\n" +
      "        setTimeout(() => {\n" +
      "          curRow.style.transition = 'transform 900ms cubic-bezier(.2,.9,.25,1)';\n" +
      "          curRow.style.transform = 'translateX(0)';\n" +
-     "        }, 2600);\n" +
+     "        }, 1500);\n" +
      "        setTimeout(() => {\n" +
      "          newRank.forEach((txt, rk) => { rk.textContent = txt; });\n" +
      "          curRow.classList.add('st-ins-pop');\n" +
-     "        }, 3600);\n" +
+     "        }, 2500);\n" +
      "        setTimeout(() => {\n" +
      "          curRow.classList.remove('st-ins-lift');\n" +
      "          if (entries[curIdx].rank === 1) curRow.classList.add('st-champ');\n" +
-     "        }, 4600);\n" +
+     "        }, 3500);\n" +
      "      }\n" +
      "    }"],
     ['  </style>',
@@ -408,7 +409,7 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
      '    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ background:var(--accent-gold); }\n' +
      '    :root[data-theme="ueyama"].st-logo-sumi .monitor-frame::before,\n' +
      '    :root[data-theme="ueyama"].st-logo-sumi #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
-     '      left:-5cqw; bottom:-8%; width:74cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:rotate(-6deg);\n' +
+     '      left:50%; top:50%; width:112cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);\n' +
      '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
      '  </style>'],
   ],
