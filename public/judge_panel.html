@@ -697,6 +697,12 @@
                         <input type="number" id="paper-total-dd" min="0" max="99" step="0.1" value="${existingTotal}" inputmode="decimal" oninput="calcTotal()" ${paperInputDisabled ? 'disabled' : ''}>
                     </div>
                     <div class="paper-side">
+                        <!-- CJPが設定した有効本数（watchValidCount がリアルタイムに更新）。
+                             紙運用では hidden の #valid-count は置かない（calcTotal が技ごとの判定に進まないように） -->
+                        <div class="valid-count-area">
+                            <label style="font-weight:bold; font-size:0.82em; color:#546e7a;">有効本数 (CJP設定)</label>
+                            <span id="valid-count-display" style="font-size:1.3em; font-weight:900; color:var(--ok-green); padding:5px 16px; background:#f1f8e9; border-radius:8px; border:1px solid #c8e6c9;">${validCount}本</span>
+                        </div>
                         ${capRefHtml}
                         <div class="action-area" id="action-area">${actionBtnHtml}</div>
                     </div>
