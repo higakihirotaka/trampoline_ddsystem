@@ -6,6 +6,7 @@ const {
   round1, applyIfChanged, normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb,
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
+  tbOrderOf,
 } = await loadEsm('shared.js');
 
 test('round1: 浮動小数の誤差を小数第1位に丸める', () => {
@@ -88,6 +89,35 @@ test('compareRankEntries: 同点は 2本合計 → T → H → D の順', () => 
   assert.equal(compareRankEntries(E(60, null, { tof: 12 }), E(60, null, { tof: 12 })), 0);
   // 小数第3位までで比較: 60.0004 と 60.0001 は同点
   assert.equal(compareRankEntries(E(60.0004), E(60.0001)), 0);
+});
+
+test('compareRankEntries: タイブレークの順番はエントリの tbOrder（クラスの設定）に従う', () => {
+  const O = (e, tbOrder) => ({ ...e, tbOrder });
+  // 2本合計は a、T は b が上 → 既定（合計が先）なら a、T を先にすれば b
+  const a = E(60, 110, { tof: 11 }), b = E(60, 100, { tof: 12 });
+  assert.ok(compareRankEntries(a, b) < 0);
+  assert.ok(compareRankEntries(O(a, ['tof', 'sum']), O(b, ['tof', 'sum'])) > 0);
+  // D を最優先
+  const c = E(60, null, { tof: 12, diff: 6 }), d = E(60, null, { tof: 11, diff: 7 });
+  assert.ok(compareRankEntries(O(c, ['diff', 'tof']), O(d, ['diff', 'tof'])) > 0);
+  // 使わない項目は比べない（T だけ → T が同じなら同点）
+  assert.equal(compareRankEntries(O(E(60, 110, { tof: 12 }), ['tof']), O(E(60, 100, { tof: 12 }), ['tof'])), 0);
+  // 空なら、同点のまま
+  assert.equal(compareRankEntries(O(a, []), O(b, [])), 0);
+  // assignRanks の同順位判定も、同じ順番に従う
+  const list = [O(E(60, 110, { tof: 12 }), ['tof']), O(E(60, 100, { tof: 12 }), ['tof'])];
+  assignRanks(list);
+  assert.deepEqual(list.map(r => r.rank), [1, 1]);
+});
+
+test('tbOrderOf: 未設定は既定（2本合計→T→H→D）、知らない項目と重複は除く', () => {
+  assert.deepEqual(tbOrderOf({}), ['sum', 'tof', 'hd', 'diff']);
+  assert.deepEqual(tbOrderOf(null), ['sum', 'tof', 'hd', 'diff']);
+  assert.deepEqual(tbOrderOf({ tbOrder: ['diff', 'x', 'tof', 'diff'] }), ['diff', 'tof']);
+  assert.deepEqual(tbOrderOf({ tbOrder: [] }), []);
+  // 返した配列を変えても、既定は変わらない
+  tbOrderOf({}).push('x');
+  assert.deepEqual(tbOrderOf({}), ['sum', 'tof', 'hd', 'diff']);
 });
 
 test('assignRanks: 同点は同順位、次は人数分飛ぶ', () => {

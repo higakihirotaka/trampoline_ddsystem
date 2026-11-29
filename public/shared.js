@@ -135,11 +135,30 @@ export function calcFinalScore(qualPre, final, finalScoreMode) {
 }
 
 /**
+ * タイブレーク（同点のときの順位の決め方）の項目と、既定の順番。
+ *   sum  = 2本の合計（予選がベスト採用・2本のときだけ使う。合計採用・1本・決勝では、使わない）
+ *   tof  = T（個人=ToF / シンクロ=Syn）
+ *   hd   = H（水平移動）
+ *   diff = D（難度）
+ * 既定は TR2025 §4.4.4: 2本合計 → T → H → D（これまでの決め方）。
+ * クラスごとの設定は classRules[種目][クラス].tbOrder（使う項目を、優先する順に並べた配列。空なら同点のまま）。
+ */
+export const TB_KEYS = ['sum', 'tof', 'hd', 'diff'];
+export const DEFAULT_TB_ORDER = ['sum', 'tof', 'hd', 'diff'];
+export const TB_LABELS = { sum: '2本の合計', tof: 'T（ToF / Syn）', hd: 'H（水平移動）', diff: 'D（難度）' };
+/** クラスのルールから、タイブレークの順番を取り出す（未設定・不正なら既定） */
+export function tbOrderOf(rule) {
+  const o = rule?.tbOrder;
+  if (!Array.isArray(o)) return DEFAULT_TB_ORDER.slice();
+  return [...new Set(o.filter(k => TB_KEYS.includes(k)))];
+}
+
+/**
  * ランキング用ソート比較関数（降順、null 末尾）
- * TR2025 §4.4.4: 主スコア → 2本合計（best採用時のみ）→ T → H → D
+ * 主スコア → タイブレーク（エントリの tbOrder の順。無ければ既定: 2本合計 → T → H → D）
  *
  * 各エントリは以下を持つこと:
- *   { qualScore: number|null, tbSum: number|null, tb: { tof, hd, diff } }
+ *   { qualScore: number|null, tbSum: number|null, tb: { tof, hd, diff }, tbOrder?: string[] }
  *
  * @returns {number}  負 = a が上位
  */
@@ -151,11 +170,11 @@ export function compareRankEntries(a, b) {
   const as2 = Math.round(a.qualScore * 1000) / 1000;
   const bs2 = Math.round(b.qualScore * 1000) / 1000;
   if (bs2 !== as2) return bs2 - as2;
-  // ② 2本合計（best採用時のみ; total採用時は tbSum = null なので skip）
-  if (a.tbSum != null && b.tbSum != null && Math.abs(b.tbSum - a.tbSum) > 1e-9) return b.tbSum - a.tbSum;
-  // ③ T（個人=ToF / シンクロ=Syn）→ H → D
-  for (const k of ['tof', 'hd', 'diff']) {
-    const va = a.tb?.[k], vb = b.tb?.[k];
+  // ② タイブレーク（クラスの設定の順）
+  for (const k of (a.tbOrder || b.tbOrder || DEFAULT_TB_ORDER)) {
+    // 2本合計: ベスト採用・2本のときだけ（合計採用・1本・決勝では tbSum = null なので skip）
+    const va = k === 'sum' ? a.tbSum : a.tb?.[k];
+    const vb = k === 'sum' ? b.tbSum : b.tb?.[k];
     if (va != null && vb != null && Math.abs(vb - va) > 1e-9) return vb - va;
   }
   return 0;

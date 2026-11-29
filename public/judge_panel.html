@@ -113,16 +113,23 @@
         .paper-body { display: flex; gap: 18px; align-items: stretch; }
         .paper-total-row { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f8f9fa; border: 1px solid #eee; border-radius: 14px; padding: 28px 20px; }
         .paper-total-row label { font-weight: bold; color: #546e7a; font-size: 1.05em; }
-        .paper-total-row input[type="number"] { width: min(100%, 300px); box-sizing: border-box; padding: 18px 14px; font-size: 3.4em; font-weight: 900; text-align: center; border: 2px solid #ddd; border-radius: 14px; color: var(--ok-green); }
+        /* 入力は合計DDの10倍の整数（Hの画面と同じ形）。下に10分の1にした実際の値を大きく出す */
+        #paper-total-dd { width: min(100%, 300px); box-sizing: border-box; padding: 18px 14px; font-size: 3.4em; font-weight: 900; text-align: center; border: 2px solid #ddd; border-radius: 14px; color: #263238; font-family: inherit; }
+        #paper-total-dd:focus { outline: none; border-color: var(--accent); }
+        .paper-actual { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: -4px; }
+        .paper-actual-val { font-size: 2.4em; font-weight: 900; color: var(--ok-green); line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .paper-actual-val.is-empty { color: #b0bec5; }
+        .paper-actual-label { font-size: 0.8em; font-weight: bold; color: #90a4ae; }
         .paper-side { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
         /* 幅が狭い画面（スマホ・縦向けタブレット）は縦積みにする */
         @media (max-width: 760px) {
             .paper-body { flex-direction: column; }
             .paper-side { width: auto; }
-            .paper-total-row { padding: 20px 14px; }
-            .paper-total-row input[type="number"] { font-size: 2.8em; }
+            .paper-total-row { padding: 20px 14px; gap: 10px; }
+            #paper-total-dd { font-size: 2.8em; }
+            .paper-actual-val { font-size: 2.1em; }
         }
-        .paper-total-row input[type="number"]:disabled { background: #f5f5f5; color: #999; border-color: #eee; }
+        #paper-total-dd:disabled { background: #f5f5f5; color: #999; border-color: #eee; }
         .phone-bar { display: none; }
         @media (max-width: 760px) {
             /* body.paper-ui = 紙運用クラスの選手を表示中（または紙運用クラスがある大会で選手未選択）。
@@ -679,7 +686,9 @@
 
         // 紙運用クラス（オンライン競技カード不使用）: 技ごとの選択欄の代わりに合計DDを直接入力するだけの簡略UI
         if (isPaperMode) {
-            const existingTotal = (dSaved && resData.officialTotalDD != null) ? resData.officialTotalDD : '';
+            // 入力欄には10倍の整数で出す（6.5 → 65）
+            const existingTotal = (dSaved && resData.officialTotalDD != null && !isNaN(Number(resData.officialTotalDD)))
+                ? String(Math.round(Number(resData.officialTotalDD) * 10)) : '';
             const paperInputDisabled = (isLocked || cjpConfirmed);
             document.getElementById('main-content').innerHTML = `
                 <div class="score-card">
@@ -693,16 +702,33 @@
                     </div>
                     <div class="paper-body">
                     <div class="paper-total-row">
-                        <label>合計難度点（DD）</label>
-                        <input type="number" id="paper-total-dd" min="0" max="99" step="0.1" value="${existingTotal}" inputmode="decimal" oninput="calcTotal()" ${paperInputDisabled ? 'disabled' : ''}>
+                        <label for="paper-total-dd">合計難度点 ×10（整数で入力）</label>
+                        <input type="text" id="paper-total-dd" value="${existingTotal}" inputmode="numeric" autocomplete="off" placeholder="例: 65" ${paperInputDisabled ? 'disabled' : ''}>
+                        <div class="paper-actual">
+                            <div id="paper-actual-val" class="paper-actual-val">-</div>
+                            <div class="paper-actual-label">合計DD（実際の値）</div>
+                        </div>
                     </div>
                     <div class="paper-side">
+                        <!-- CJPが設定した有効本数（watchValidCount がリアルタイムに更新）。
+                             紙運用では hidden の #valid-count は置かない（calcTotal が技ごとの判定に進まないように） -->
+                        <div class="valid-count-area">
+                            <label style="font-weight:bold; font-size:0.82em; color:#546e7a;">有効本数 (CJP設定)</label>
+                            <span id="valid-count-display" style="font-size:1.3em; font-weight:900; color:var(--ok-green); padding:5px 16px; background:#f1f8e9; border-radius:8px; border:1px solid #c8e6c9;">${validCount}本</span>
+                        </div>
                         ${capRefHtml}
                         <div class="action-area" id="action-area">${actionBtnHtml}</div>
                     </div>
                     </div>
                 </div>`;
-            calcTotal(); // 入力済みの合計DDで、難度上限（失格設定）・難度下限の確定ボタン表記を初期反映
+            {
+                const el = document.getElementById('paper-total-dd');
+                const onEdit = () => { normalizePaperField(el); calcTotal(); };
+                el.addEventListener('input', e => { if (!e.isComposing) onEdit(); }); // 日本語入力の変換中は、確定を待つ
+                el.addEventListener('compositionend', onEdit);
+                el.addEventListener('change', onEdit);
+            }
+            calcTotal(); // 入力済みの合計DDで、実際の値の表示と、難度上限（失格設定）・難度下限の確定ボタン表記を初期反映
             watchValidCount(subId);
             scheduleFit();
             return;
@@ -827,10 +853,37 @@
     // 紙運用クラス: 技ごとの値が無いので、入力された合計DDだけで判定する。
     // 構成あたり難度上限（失格設定）の超過・難度下限未満のとき、確定ボタンの表記だけ変える（確定自体はできる）。
     // 1技あたり難度上限は技ごとの値が無いため判定できない。
+    // 紙運用の入力欄は「合計DDの10倍の整数」。全角数字は半角にし、数字以外（小数点も）は消して、3けたまでにする。
+    // 例: "6.5" → "65"、"１２３" → "123"。小数点の後ろを2けた打った "6.50" は "650" になる（気にしない仕様）。
+    function paperDigits(v) {
+        return String(v ?? '')
+            .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+            .replace(/[^0-9]/g, '')
+            .slice(0, 3);
+    }
+    // 入力欄の文字（10倍の整数）→ 実際の合計DD。空なら NaN。
+    function paperValueOf(str) {
+        return /^[0-9]+$/.test(str ?? '') ? parseInt(str, 10) / 10 : NaN;
+    }
+    function paperTotalDD() { return paperValueOf(document.getElementById('paper-total-dd')?.value); }
+    function normalizePaperField(el) {
+        if (!el) return;
+        const v = el.value, c = paperDigits(v);
+        if (c === v) return;
+        const caret = Math.min(c.length, paperDigits(v.slice(0, el.selectionStart ?? v.length)).length); // カーソル位置を保つ
+        el.value = c;
+        try { el.setSelectionRange(caret, caret); } catch { /* 無視 */ }
+    }
+
     function updatePaperSaveLabel() {
+        const v = paperTotalDD();
+        const actualEl = document.getElementById('paper-actual-val');
+        if (actualEl) {
+            actualEl.textContent = isNaN(v) ? '-' : `= ${v.toFixed(1)}`;
+            actualEl.classList.toggle('is-empty', isNaN(v));
+        }
         const saveBtn = document.getElementById('btn-save');
         if (!saveBtn || !saveBtn.dataset.origLabel) return;
-        const v = parseFloat(document.getElementById('paper-total-dd')?.value);
         const has = !isNaN(v);
         const overCapDQ = has && routineDDCap != null && routineDDCapDQ && round1(v) > routineDDCap;
         const belowMin  = has && minRoutineDD != null && round1(v) < minRoutineDD;
@@ -982,8 +1035,8 @@
 
         // 紙運用クラス: 技ごとの選択を検証せず、合計DD欄の数値だけを保存する
         if (isPaperMode) {
-            const totalEl = document.getElementById('paper-total-dd');
-            const totalVal = parseFloat(totalEl?.value);
+            normalizePaperField(document.getElementById('paper-total-dd'));
+            const totalVal = paperTotalDD();   // 入力（10倍の整数）を10分の1にした値を保存する
             if (isNaN(totalVal) || totalVal < 0) {
                 alert('合計難度点を入力してから保存してください。');
                 return;

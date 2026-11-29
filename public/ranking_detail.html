@@ -33,11 +33,6 @@
     .event-name { font-size:1.4rem; font-weight:900; color:var(--accent); margin:0 0 5px; line-height:1.2; }
     .sheet-meta { font-size:.9rem; font-weight:700; color:#333; margin:0; }
     .sheet-divider { border:none; border-top:3px solid var(--accent); margin:8px 0 6px; }
-    .sheet-credit { position:absolute; top:0; right:0; display:flex; align-items:center; gap:8px; }
-    .sheet-credit img { height:44px; width:auto; }
-    .sheet-credit .sys-text { text-align:right; line-height:1.5; }
-    .sheet-credit .sys-name { font-size:.8rem; font-weight:900; color:var(--accent); display:block; }
-    .sheet-credit .sys-dev  { font-size:.65rem; color:#888; display:block; }
 
     /* ---- グループラベル（表の直上・左） ---- */
     .group-label { font-size:.95rem; font-weight:900; color:#222; margin:0 0 5px; }
@@ -200,6 +195,16 @@
       /* 横は画面既定の広い列幅をそのまま使用（col-s 36px 等） */
     }
   </style>
+  <!-- 権利表記: 各ページの下の余白に小さく（リアルタイムスコアと同じ文言。表の領域は減らない）。
+       用紙の向き・余白の @page（下の #page-size）とは別に書き、両方が合わさって効く -->
+  <style>
+    @page {
+      @bottom-center {
+        content:"© 2026 Travaults System. All rights reserved.   SYSTEM DESIGN & DEVELOPMENT BY HIROTAKA.H";
+        white-space:pre; font-size:7px; letter-spacing:.05em; color:#999; font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;
+      }
+    }
+  </style>
   <!-- 用紙の向き（縦/横）は印刷ボタンで切替。JSでこの@pageを差し替える -->
   <style id="page-size">@page { size: A4 portrait; margin: 8mm 6mm; }</style>
 </head>
@@ -260,7 +265,7 @@
 <script type="module">
   import { getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
   import { db } from "./firebase-config.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks } from "./shared.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
@@ -527,7 +532,7 @@
         return false;
       })();
       if (isDns) qualScore = null; // null にすることで compareRankEntries が最下位へ
-      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb };
+      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb, tbOrder: tbOrderOf(rule) };   // tbOrder: タイブレークの順番（クラスごとの設定）
     }).sort(compareRankEntries);
 
     assignRanks(rows);
@@ -756,11 +761,6 @@
             <div class="event-name">${tourData.name || ''}</div>
             ${venue  ? `<div class="sheet-meta">${venue}</div>`   : ''}
             ${dateStr ? `<div class="sheet-meta">${dateStr}</div>` : ''}
-          </div>
-          <div class="sheet-credit">
-            <div class="sys-text">
-              <span class="sys-dev">Dev. Hirotaka.H</span>
-            </div>
           </div>
         </div>
         <hr class="sheet-divider">

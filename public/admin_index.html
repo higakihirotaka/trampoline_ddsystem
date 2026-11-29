@@ -26,6 +26,40 @@
         .btn-duplicate:hover:not(:disabled) { transform: translateY(-2px); background: #3f51b5; }
         .btn-duplicate:disabled { background: #b0bec5; cursor: not-allowed; }
         .divider { border: none; border-top: 1px solid #e1e7eb; margin: 5px 0 20px; }
+        /* 大会一覧の読み込み状況（読込中・タイムアウト・エラー） */
+        .load-status { margin: 10px 0 0 3px; font-size: 0.82rem; line-height: 1.5; font-weight: 600; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .load-status[hidden] { display: none; }
+        .load-status.loading { color: #546e7a; }
+        .load-status.timeout { color: #b45309; }
+        .load-status.error { color: #c62828; }
+        .load-status .spin { width: 12px; height: 12px; border: 2px solid #cfd8dc; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .load-status .msg { flex: 1; min-width: 0; }
+        .btn-retry { padding: 6px 14px; border-radius: 8px; border: 2px solid currentColor; background: #fff; color: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+        .btn-retry:hover { background: #fff8e1; }
+        /* 大会の複製: コピーする項目を選ぶダイアログ */
+        #dup-dialog { border: none; border-radius: 18px; padding: 28px 28px 22px; width: min(92vw, 460px); box-shadow: 0 20px 50px rgba(0,0,0,0.25); color: var(--primary); text-align: left; }
+        #dup-dialog::backdrop { background: rgba(15,23,42,0.45); }
+        #dup-dialog h2 { margin: 0 0 4px; font-size: 1.15rem; }
+        #dup-dialog .dup-src { font-size: 0.82rem; color: #607d8b; margin: 0 0 16px; }
+        #dup-dialog .dup-label { display: block; font-size: 0.75rem; font-weight: bold; color: #90a4ae; margin: 0 0 6px 2px; }
+        #dup-dialog input[type="text"] { box-sizing: border-box; width: 100%; padding: 11px 12px; border-radius: 10px; border: 2px solid #e1e7eb; font-size: 0.95rem; margin-bottom: 16px; }
+        #dup-dialog input[type="text"]:focus { border-color: var(--accent); outline: none; }
+        .dup-items { border: 1px solid #e1e7eb; border-radius: 12px; padding: 6px 12px; margin-bottom: 14px; }
+        .dup-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: 0.9rem; cursor: pointer; }
+        .dup-item + .dup-item { border-top: 1px solid #f0f3f5; }
+        .dup-item input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+        .dup-item small { display: block; font-size: 0.75rem; color: #78909c; font-weight: 400; margin-top: 1px; }
+        .dup-item.sub { padding-left: 22px; }
+        .dup-item.disabled { opacity: 0.45; cursor: default; }
+        .dup-note { font-size: 0.75rem; color: #78909c; margin: 0 0 14px; line-height: 1.5; }
+        .dup-status { font-size: 0.82rem; font-weight: 600; color: #546e7a; min-height: 1.4em; margin-bottom: 10px; }
+        .dup-status.error { color: #c62828; }
+        .dup-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .dup-actions button { padding: 11px 20px; border-radius: 10px; border: none; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+        .dup-actions .cancel { background: #eceff1; color: #455a64; }
+        .dup-actions .go { background: #5c6bc0; color: #fff; }
+        .dup-actions button:disabled { opacity: 0.5; cursor: default; }
     </style>
 </head>
 <body>
@@ -35,6 +69,7 @@
     <div class="form-group">
         <label>Select Tournament</label>
         <select id="tour-select"><option value="">Loading events...</option></select>
+        <div id="load-status" class="load-status loading" role="status" aria-live="polite"><span class="spin"></span><span class="msg">読み込み中…</span></div>
         <label style="display:flex; align-items:center; gap:7px; margin:12px 0 0 3px; font-size:0.82rem; font-weight:600; color:#546e7a; text-transform:none; letter-spacing:0; cursor:pointer;">
             <input type="checkbox" id="show-test" style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;">
             テスト大会も表示する
@@ -47,8 +82,37 @@
     <a class="btn btn-outline" href="flight_timer.html">🎬 トランポリン動画検証システム</a>
 </div>
 
+<!-- 大会の複製: 新しい大会名と、コピーする項目を選ぶ -->
+<dialog id="dup-dialog" aria-labelledby="dup-title">
+    <h2 id="dup-title">大会を複製</h2>
+    <p class="dup-src">複製元: <span id="dup-src"></span></p>
+    <label class="dup-label" for="dup-name">新しい大会名</label>
+    <input type="text" id="dup-name" autocomplete="off">
+    <span class="dup-label">コピーする項目</span>
+    <div class="dup-items">
+        <label class="dup-item disabled"><input type="checkbox" checked disabled>
+            <span>大会の設定<small>クラス設定・審判構成・会場ディスプレイの設定など（必ずコピー）</small></span></label>
+        <label class="dup-item"><input type="checkbox" id="dup-athletes" checked>
+            <span>選手</span></label>
+        <label class="dup-item sub"><input type="checkbox" id="dup-teams" data-needs-athletes checked>
+            <span>チーム（団体戦）</span></label>
+        <label class="dup-item sub"><input type="checkbox" id="dup-final" data-needs-athletes>
+            <span>決勝試技順</span></label>
+        <label class="dup-item sub"><input type="checkbox" id="dup-cards" data-needs-athletes>
+            <span>競技カード<small>選手が提出した演技構成</small></span></label>
+        <label class="dup-item sub"><input type="checkbox" id="dup-results" data-needs-athletes>
+            <span>得点<small>確定した得点と、入力途中の得点</small></span></label>
+    </div>
+    <p class="dup-note">コピーしたデータは、新しい大会のものになります。複製元の大会のデータは変わりません。<br>得点をコピーしたときは、新しい大会の「リアルタイムスコア」で「公開データを再生成」を押すと、リアルタイムスコアにも出ます。</p>
+    <div class="dup-status" id="dup-status" role="status" aria-live="polite"></div>
+    <div class="dup-actions">
+        <button type="button" class="cancel" id="dup-cancel">キャンセル</button>
+        <button type="button" class="go" id="dup-go">複製する</button>
+    </div>
+</dialog>
+
 <script type="module">
-    import { doc, collection, setDoc, serverTimestamp, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, collection, setDoc, serverTimestamp, getDoc, getDocs, writeBatch, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { liveFirestore } from "./live_doc.js";
     import { ensureAdmin, getTournaments } from './auth.js';
     import { db } from "./firebase-config.js";
@@ -74,9 +138,67 @@
         return (tour.name || '').includes('テスト');
     }
 
+    // ---- 読み込み状況の表示（読込中 → 完了 / タイムアウト / エラー） ----
+    // 読み込みは 2段階: ①管理者の確認（ログイン・admins の確認） ②大会一覧の読み込み。
+    // どちらも、TIMEOUT_SEC 秒たっても終わらなければ「タイムアウト」と「もう一度」を出す
+    // （止めはしないので、あとから読めたら、そのまま一覧を出す）。
+    const TIMEOUT_SEC = 15;
+    const STAGE_LABEL = { admin: '管理者の確認', tours: '大会一覧の読み込み' };
+    let stage = null, stageStart = 0, ticker = null, attempt = 0;
+    const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function showStatus(kind, msgHtml, withRetry) {
+        const el = document.getElementById('load-status');
+        el.hidden = false;
+        el.className = `load-status ${kind}`;
+        el.innerHTML = (kind === 'loading' ? '<span class="spin"></span>' : '')
+            + `<span class="msg">${msgHtml}</span>`
+            + (withRetry ? '<button type="button" class="btn-retry" id="btn-retry">もう一度</button>' : '');
+        if (withRetry) document.getElementById('btn-retry').onclick = retry;
+    }
+    function setSelectPlaceholder(text) {
+        const select = document.getElementById('tour-select');
+        if (!_allTours.length) select.innerHTML = `<option value="">${escHtml(text)}</option>`;
+    }
+    function tick() {
+        const sec = Math.floor((Date.now() - stageStart) / 1000);
+        if (sec >= TIMEOUT_SEC) {
+            clearInterval(ticker);
+            showStatus('timeout', `⏱ タイムアウトしました。${STAGE_LABEL[stage]}が ${TIMEOUT_SEC}秒たっても終わりません。通信状況を確認して、もう一度お試しください。`, true);
+            setSelectPlaceholder('読み込めませんでした（タイムアウト）');
+            return;
+        }
+        showStatus('loading', `読み込み中…（${STAGE_LABEL[stage]}）${sec}秒`, false);
+    }
+    function startStage(s) {
+        stage = s; stageStart = Date.now();
+        clearInterval(ticker); tick(); ticker = setInterval(tick, 500);
+    }
+    function showError(e) {
+        clearInterval(ticker);
+        showStatus('error', `⚠ 読み込めませんでした（${STAGE_LABEL[stage] || '読み込み'}）: ${escHtml(e?.message || e)}`, true);
+        setSelectPlaceholder('読み込めませんでした（エラー）');
+    }
+    function finishLoading() {
+        clearInterval(ticker); stage = null;
+        document.getElementById('load-status').hidden = true;
+    }
+    // ①の管理者の確認は、ログインの部品（auth.js）の中で行われ、失敗してもこの画面には知らされないため、ここで拾う
+    window.addEventListener('unhandledrejection', e => { if (stage === 'admin') showError(e.reason); });
+    // もう一度: ページを読み直す。Firestore は一度「オフライン」になると、通信が戻ってもすぐにはつなぎ直さないため、
+    // 大会一覧だけ読み直しても、また止まることがある（試した結果）。読み直せば、つなぎ直しから始まる
+    function retry() { location.reload(); }
+
     async function populateTournaments() {
-        _allTours = await getTournaments();
-        renderTournaments();
+        const my = ++attempt;
+        startStage('tours');
+        try {
+            const list = await getTournaments();
+            _allTours = list;
+            renderTournaments();
+            finishLoading();   // タイムアウトのあとで読めた場合も、そのまま一覧を出す
+        } catch (e) {
+            if (my === attempt) showError(e);
+        }
     }
 
     function renderTournaments() {
@@ -141,75 +263,154 @@
         }
     };
 
-    // 選択中の大会を複製（大会データ・クラスルール・選手・団体戦設定・審判構成をコピー。得点はコピーしない）
-    window.duplicateTournament = async () => {
+    // ---- 選択中の大会を複製（コピーする項目は、ダイアログで選ぶ） ----
+    // 必ずコピー: 大会の設定（クラスルール・審判構成・会場ディスプレイの設定など。進行中の表示状態は除く）
+    // 選べる: 選手 / チーム / 決勝試技順 / 競技カード（submissions）/ 得点（results）
+    //   チーム・決勝試技順・競技カード・得点は、選手をコピーするときだけ選べる（どれも選手IDで選手につながっているため）。
+    //   選手・チームはドキュメントIDをそのまま使う（チームの memberIds が壊れない）。
+    //   競技カード・得点は「大会ID_選手ID_ラウンド」のIDと eventId だけを、新しい大会のものに替える（中身はそのまま）。
+    const dupDlg = document.getElementById('dup-dialog');
+    const dupEl = id => document.getElementById(id);
+    let dupSourceId = null, dupRunning = false;
+    function syncDupDeps() {
+        const on = dupEl('dup-athletes').checked;
+        dupDlg.querySelectorAll('[data-needs-athletes]').forEach(cb => {
+            cb.disabled = !on; if (!on) cb.checked = false;
+            cb.closest('.dup-item').classList.toggle('disabled', !on);
+        });
+    }
+    function dupSay(msg, isError = false) {
+        const s = dupEl('dup-status');
+        s.textContent = msg; s.classList.toggle('error', isError);
+    }
+    window.duplicateTournament = () => {
         const sel = document.getElementById('tour-select');
         const sourceId = sel.value;
         if (!sourceId) return alert('複製元の大会を選択してください');
-        const srcLabel = sel.selectedOptions[0]?.text || '選択中の大会';
-        if (!confirm(`「${srcLabel}」を複製しますか？\n\n【コピーする】大会名・大会データ・クラスルール・選手・団体戦設定・審判構成\n【コピーしない】得点などの成績データ`)) return;
-
-        const btn = document.getElementById('btn-duplicate');
-        const orig = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '複製中…';
+        dupSourceId = sourceId;
+        const src = _allTours.find(t => t.id === sourceId);
+        dupEl('dup-src').textContent = sel.selectedOptions[0]?.text || '選択中の大会';
+        dupEl('dup-name').value = (src?.name || '大会') + ' のコピー';
+        dupEl('dup-athletes').checked = true; dupEl('dup-teams').checked = true;
+        ['dup-final', 'dup-cards', 'dup-results'].forEach(id => { dupEl(id).checked = false; });
+        syncDupDeps();
+        dupSay('');
+        dupEl('dup-go').disabled = false; dupEl('dup-cancel').disabled = false;
+        dupDlg.showModal();
+        dupEl('dup-name').select();
+    };
+    dupEl('dup-athletes').addEventListener('change', syncDupDeps);
+    dupEl('dup-cancel').addEventListener('click', () => { if (!dupRunning) dupDlg.close(); });
+    dupDlg.addEventListener('cancel', e => { if (dupRunning) e.preventDefault(); });   // コピー中は Esc で閉じない
+    dupEl('dup-go').addEventListener('click', async () => {
+        const name = dupEl('dup-name').value.trim();
+        if (!name) { dupSay('新しい大会名を入れてください', true); dupEl('dup-name').focus(); return; }
+        const opt = {
+            athletes: dupEl('dup-athletes').checked, teams: dupEl('dup-teams').checked, finalOrder: dupEl('dup-final').checked,
+            cards: dupEl('dup-cards').checked, results: dupEl('dup-results').checked,
+        };
+        dupRunning = true;
+        dupEl('dup-go').disabled = true; dupEl('dup-cancel').disabled = true;
+        let newId = null;
         try {
-            // 1) 大会ドキュメント: 設定系のみコピー。ランタイム/表示状態は除外
-            // 設定系（classRules など）に加え、タイトル・お知らせ文などの設定も引き継ぐため、live ドキュメントの内容も含めて読む
-            const src = await liveFirestore({ doc, getDoc }, db).getTournamentMerged(sourceId);
-            if (!src) throw new Error('複製元の大会が見つかりません');
-            const EXCLUDE = new Set([
-                'calculating', 'calculatingAthleteId', 'calculatingRound',
-                'liveState', 'rankingCarousel', 'teamRankingTarget',
-                'finalStartlistTarget', 'venueScreen', 'venueScreenAt', 'venueDisplays', 'venueProgram', 'createdAt', 'updatedAt'
-            ]);
-            const newData = {};
-            Object.entries(src).forEach(([k, v]) => { if (!EXCLUDE.has(k)) newData[k] = v; });
-            newData.name = (src.name || '大会') + ' のコピー';
-            newData.createdAt = serverTimestamp();
-            newData.updatedAt = serverTimestamp();
+            const out = await runDuplicate(dupSourceId, name, opt, msg => dupSay(msg), id => { newId = id; });
+            const c = out.counts;
+            const lines = [
+                opt.athletes ? `選手 ${c.athletes} 名` : null,
+                opt.teams ? `チーム ${c.teams}` : null,
+                opt.finalOrder ? `決勝試技順 ${c.finalOrder} 名` : null,
+                opt.cards ? `競技カード ${c.cards} 件` : null,
+                opt.results ? `得点 ${c.results} 本` : null,
+            ].filter(Boolean);
+            alert(`「${name}」を作りました。\n\nコピーしたもの: 大会の設定${lines.length ? '、' + lines.join('、') : ''}`
+                + (opt.results ? '\n\n得点をリアルタイムスコアにも出すには、新しい大会の「リアルタイムスコア」で「公開データを再生成」を押してください。' : '')
+                + '\n\n設定画面で、日程などを調整してください。');
+            location.href = `settings.html?event=${out.newId}`;
+        } catch (e) {
+            dupRunning = false;
+            dupEl('dup-cancel').disabled = false;
+            dupSay(`複製に失敗しました: ${e.message}` + (newId ? `（途中まで作られた大会「${name}」が残っています。一覧から確認してください）` : ''), true);
+        }
+    });
 
-            const newRef = doc(collection(db, 'tournaments'));
-            await setDoc(newRef, newData);
+    async function runDuplicate(sourceId, name, opt, say, onCreated) {
+        // 1) 大会ドキュメント: 設定系のみコピー。ランタイム/表示状態は除外
+        // 設定系（classRules など）に加え、タイトル・お知らせ文などの設定も引き継ぐため、live ドキュメントの内容も含めて読む
+        say('大会の設定を読み込み中…');
+        const src = await liveFirestore({ doc, getDoc }, db).getTournamentMerged(sourceId);
+        if (!src) throw new Error('複製元の大会が見つかりません');
+        const EXCLUDE = new Set([
+            'calculating', 'calculatingAthleteId', 'calculatingRound',
+            'liveState', 'rankingCarousel', 'teamRankingTarget',
+            'finalStartlistTarget', 'venueScreen', 'venueScreenAt', 'venueDisplays', 'venueProgram', 'createdAt', 'updatedAt'
+        ]);
+        const newData = {};
+        Object.entries(src).forEach(([k, v]) => { if (!EXCLUDE.has(k)) newData[k] = v; });
+        newData.name = name;
+        newData.createdAt = serverTimestamp();
+        newData.updatedAt = serverTimestamp();
 
-            // 2) 選手・団体をドキュメントIDを保持したままコピー
-            //    IDを保つことで団体の memberIds（選手ID参照）が壊れない。得点は別コレクションなので非コピー。
-            const [athSnap, teamSnap] = await Promise.all([
-                getDocs(collection(db, 'tournaments', sourceId, 'athletes')),
-                getDocs(collection(db, 'tournaments', sourceId, 'teams'))
-            ]);
-            const ops = [];
+        const newRef = doc(collection(db, 'tournaments'));
+        const newId = newRef.id;
+        say('新しい大会を作成中…');
+        await setDoc(newRef, newData);
+        onCreated(newId);
+
+        const ops = [];
+        const counts = { athletes: 0, teams: 0, finalOrder: 0, cards: 0, results: 0 };
+
+        // 2) 選手・チーム: ドキュメントIDを保ったままコピー
+        if (opt.athletes) {
+            say('選手を読み込み中…');
+            const athSnap = await getDocs(collection(db, 'tournaments', sourceId, 'athletes'));
             athSnap.docs.forEach(d => {
                 const a = { ...d.data() };
-                delete a.finalOrder; delete a.isInFinal;   // 結果（決勝試技順）由来はコピーしない
-                // submissions（提出済フラグ）も複製元大会の提出状況の残骸なのでコピーしない。
-                // 実データ（submissionsコレクション）は複製元イベントIDのまま残り新大会には
-                // コピーされないため、このフラグだけ残すと「未提出なのに提出済」と誤表示される。
-                delete a.submissions;
-                ops.push(b => b.set(doc(db, 'tournaments', newRef.id, 'athletes', d.id), a));
+                if (opt.finalOrder) { if (a.finalOrder != null) counts.finalOrder++; }
+                else { delete a.finalOrder; delete a.isInFinal; }
+                // submissions（提出済フラグ）は、競技カードもコピーするときだけ残す。
+                // 競技カードをコピーしないのにフラグだけ残すと「未提出なのに提出済」と誤表示される。
+                if (!opt.cards) delete a.submissions;
+                ops.push(b => b.set(doc(db, 'tournaments', newId, 'athletes', d.id), a));
             });
-            teamSnap.docs.forEach(d => {
-                ops.push(b => b.set(doc(db, 'tournaments', newRef.id, 'teams', d.id), d.data()));
-            });
-            // writeBatch は500件/コミット上限のため450件ずつ
-            for (let i = 0; i < ops.length; i += 450) {
-                const batch = writeBatch(db);
-                ops.slice(i, i + 450).forEach(fn => fn(batch));
-                await batch.commit();
-            }
-
-            alert(`複製しました。\n選手 ${athSnap.size} 名 / 団体 ${teamSnap.size} チームをコピーしました。\n設定画面で大会名・日程などを調整してください。`);
-            location.href = `settings.html?event=${newRef.id}`;
-        } catch (e) {
-            alert('複製に失敗しました: ' + e.message);
-            btn.disabled = false;
-            btn.textContent = orig;
+            counts.athletes = athSnap.size;
         }
-    };
+        if (opt.athletes && opt.teams) {
+            say('チームを読み込み中…');
+            const teamSnap = await getDocs(collection(db, 'tournaments', sourceId, 'teams'));
+            teamSnap.docs.forEach(d => ops.push(b => b.set(doc(db, 'tournaments', newId, 'teams', d.id), d.data())));
+            counts.teams = teamSnap.size;
+        }
+
+        // 3) 競技カード・得点: 「大会ID_選手ID_ラウンド」のIDと eventId を、新しい大会のものに替えてコピー
+        const copyByEvent = async coll => {
+            const snap = await getDocs(query(collection(db, coll), where('eventId', '==', sourceId)));
+            let n = 0;
+            snap.docs.forEach(d => {
+                if (!d.id.startsWith(sourceId + '_')) return;   // 想定外のIDは、コピーしない
+                const newDocId = newId + d.id.slice(sourceId.length);
+                ops.push(b => b.set(doc(db, coll, newDocId), { ...d.data(), eventId: newId }));
+                n++;
+            });
+            return n;
+        };
+        if (opt.athletes && opt.cards) { say('競技カードを読み込み中…'); counts.cards = await copyByEvent('submissions'); }
+        if (opt.athletes && opt.results) { say('得点を読み込み中…'); counts.results = await copyByEvent('results'); }
+
+        // 4) 書き込み。得点は1件が大きいので、1回のまとめ書き（上限500件・10MB）を200件ずつにする
+        for (let i = 0; i < ops.length; i += 200) {
+            say(`書き込み中… ${Math.min(i + 200, ops.length)} / ${ops.length} 件`);
+            const batch = writeBatch(db);
+            ops.slice(i, i + 200).forEach(fn => fn(batch));
+            await batch.commit();
+        }
+        say('完了しました');
+        return { newId, counts };
+    }
 
     // テスト大会の表示/非表示チェックを切り替えたら再描画（再フェッチはしない）
     document.getElementById('show-test').addEventListener('change', renderTournaments);
 
+    startStage('admin');
     ensureAdmin(user => {
         document.getElementById('welcome-message').textContent = `ようこそ、${user.displayName || user.email}さん`;
         populateTournaments();

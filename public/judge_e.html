@@ -112,6 +112,11 @@
         .key-confirm.confirmed {
             background: #14532d; color: #d1fae5; border-color: #052e16;
         }
+        /* 確定を押したが、まだサーバーに届いていない間（通信が遅いとき）: 薄い黄色の文字で「送信中…」 */
+        .key-confirm.confirmed.sending {
+            color: #fde68a; animation: confirmSending 1.2s ease-in-out infinite;
+        }
+        @keyframes confirmSending { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
         /* ---- 現在技パネル（スマホ縦向けのみ表示） ---- */
         .current-panel {
@@ -254,6 +259,10 @@
     let unsubResult = null;
     let isLocked = false;
     let confirmed = false; // E審判自身が「確定」を押したか（CJP内訳の薄字/黄色判定に使う）
+    // 確定の書き込みが、まだサーバーに届いていない間 true（ボタンに「送信中…」を出す）。
+    // confirmSeq は、選手の切り替えや押し直しのあとに、前の書き込みの完了で表示を変えないための番号
+    let confirmSending = false;
+    let confirmSeq = 0;
     let judgeName = '';
     let currentTourData = null;
     let warmupData = {}, stopWarmupTick = null;
@@ -463,6 +472,7 @@
         currentIndex = 0;
         vLimit       = 10;
         confirmed    = false;
+        confirmSending = false; confirmSeq++;
 
         updateJudgeName(state.athleteClass || '', state.athleteGender || '', state.round || '', state.athleteType || '');
         headerAthlete.textContent = state.athleteName || athleteId;
@@ -487,7 +497,10 @@
                 refresh();
                 return;
             }
-            const data = snap.data();
+            // serverTimestamps: 'estimate' … 確定の時刻（サーバーの時刻）がまだ決まっていない間も、見込みの時刻で読む。
+            // 既定（'none'）だと、確定を押した直後の手元の知らせで confirmedAt が空（null）になり、
+            // 「確定が解除された」と読み違えて、ボタンが「確定」に戻ってしまっていた（通信が遅いほど長く戻ったまま）
+            const data = snap.data({ serverTimestamps: 'estimate' });
 
             const prevVLimit = vLimit;
             const newVLimit  = data.validCount ?? 10;
@@ -610,7 +623,7 @@
 
         // 有効演技数分すべて入力し終えたら確定ボタンを下段に出す（UNDOは廃止＝打ち直しはセルタップ）
         const confirmBtn = allEntered()
-            ? `<button class="key key-confirm${confirmed ? ' confirmed' : ''}" onclick="confirmScore()">${confirmed ? '確定済み ✓（押して修正）' : '確定'}</button>`
+            ? `<button class="key key-confirm${confirmed ? ' confirmed' : ''}${confirmed && confirmSending ? ' sending' : ''}" onclick="confirmScore()">${confirmed ? (confirmSending ? '確定済み（送信中…）' : '確定済み ✓（押して修正）') : '確定'}</button>`
             : '';
 
         keypad.className = 'keypad';
@@ -688,11 +701,20 @@
         if (!athleteId || !round || isLocked) return;
         if (!allEntered()) return;
         confirmed = !confirmed;   // トグル。楽観的に即反映（serverTimestamp 解決前のちらつき防止）
+        // 書き込みがサーバーに届くまで「送信中…」（setDoc の完了 = サーバーに届いたとき。通信が切れていれば、つながって届くまで待つ）
+        const seq = ++confirmSeq;
+        confirmSending = true;
         refresh();
         const resId = `${eventId}_${athleteId}_${round}`;
-        await setDoc(doc(db, 'results', resId), {
-            execution: { judges: { [`${panel}_${role}`]: { confirmedAt: confirmed ? serverTimestamp() : null } } }
-        }, { merge: true });
+        try {
+            await setDoc(doc(db, 'results', resId), {
+                execution: { judges: { [`${panel}_${role}`]: { confirmedAt: confirmed ? serverTimestamp() : null } } }
+            }, { merge: true });
+        } catch (e) {
+            console.warn('確定の保存に失敗', e);   // 失敗したときは、サーバーの内容が次の知らせで画面に戻る
+        } finally {
+            if (seq === confirmSeq) { confirmSending = false; refresh(); }
+        }
     };
 
     init();

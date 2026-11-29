@@ -251,7 +251,7 @@
   import { ensureAdmin, logout } from "./auth.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
   import { boardSyncMeta } from "./board_client.js";   // 公開スコアボードの名簿（決勝試技順）を書き直す（失敗しても保存は止めない）
-  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks } from "./shared.js";
+  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
 
   const params  = new URLSearchParams(location.search);
   const eventId = params.get('event');
@@ -435,6 +435,7 @@
     const rule = (byType[fType] || {})[fClass] || {};
     const numPre    = rule.qualifyingRoutines ?? tourData.qualifyingRoutines ?? 1;
     const scoreMode = rule.scoreMode || 'best';
+    const tbOrder   = tbOrderOf(rule);   // タイブレークの順番（クラスごとの設定）
 
     // 予選スコア計算・順位付け（shared.js 共通関数を使用）
     const sorted = classAthletes.map(a => {
@@ -451,7 +452,7 @@
       // 決勝進出者に選ばれてしまう）。
       const isDns = pre1r?.dns === true || pre2r?.dns === true;
       if (isDns) qualScore = null;
-      return { a, pre1, pre2, qualScore, tbSum, tb, isDns };
+      return { a, pre1, pre2, qualScore, tbSum, tb, isDns, tbOrder };
     }).sort(compareRankEntries);
 
     const actual = Math.min(finalCount, sorted.filter(r => r.qualScore != null).length);
