@@ -996,8 +996,8 @@ const clubOf = (r, synchro) => {
 };
 
 function routineCard(label, r, synchro, adopted, dimmed) {
-  if (!r) return `<div class="rt"><div class="rt-h"><span>${label}</span><span class="na">演技待ち</span></div></div>`;
-  if (r.dns) return `<div class="rt off"><div class="rt-h"><span>${label}</span><span class="na">棄権</span></div></div>`;
+  if (!r) return `<div class="rt"><div class="rt-h"><span>${label}</span><span class="na">Waiting</span></div></div>`;
+  if (r.dns) return `<div class="rt off"><div class="rt-h"><span>${label}</span><span class="na">DNS</span></div></div>`;
   const s = r.s || {};
   const c = v => v ? v : dash;
   return `<div class="rt${adopted ? ' use' : ''}${dimmed ? ' off' : ''}">
@@ -1038,9 +1038,10 @@ function personRow(r, g, phase, idx, leader, rule) {
   const synchro = g.type === 'synchro', paper = rule.useOnlineCard === false;
   const key = `${g.key}|${phase}|${r.id}`;
   const numPre = rule.numPre ?? 1;
-  const rounds = phase === 'final' ? [['決勝', r.fin, 'final']] : (numPre >= 2 ? [['1本目', r.p1, 'pre1'], ['2本目', r.p2, 'pre2']] : [['予選', r.p1, 'pre1']]);
+  // 本の見出しは短い英語（detail の中は detailLabel の長い英語）
+  const rounds = phase === 'final' ? [['Final', r.fin, 'final']] : (numPre >= 2 ? [['R1', r.p1, 'pre1'], ['R2', r.p2, 'pre2']] : [['Qual', r.p1, 'pre1']]);
   const gap = idx > 0 && leader != null ? `-${(leader - r.qualScore).toFixed(2)}` : '';
-  const sub = phase === 'final' && r.qualPart != null ? `予選 ${f2(r.qualPart)}` : gap;
+  const sub = phase === 'final' && r.qualPart != null ? `Qual ${f2(r.qualPart)}` : gap;
   const open = state.open.has(key), exp = state.exp.has(key);
   return `<div class="card${r.showQ ? ' q-on' : ''}${synchro ? ' syn' : ''}${exp ? ' exp' : ''}" data-key="${esc(key)}">
     <div class="top" data-row="${esc(key)}" role="button" tabindex="0" aria-expanded="${exp}">
@@ -1073,7 +1074,7 @@ function teamHtml(d) {
   const keyOf = t => `team|${state.cat}|${t.name}`;
   const cards = teams.map((t, idx) => { const key = keyOf(t), exp = state.exp.has(key); return `<div class="card${exp ? ' exp' : ''}" data-key="${esc(key)}"><div class="top" data-row="${esc(key)}" role="button" tabindex="0" aria-expanded="${exp}"><div class="rank">${t.rank}</div><div class="who"><div class="name">${esc(t.name)}</div></div>
       <div class="tot"><b>${f2(t.score)}</b><span>${idx > 0 ? '-' + (teams[0].score - t.score).toFixed(2) : ''}</span></div><i class="chev"></i></div>
-      ${exp ? `<div class="mem h"><span>選手</span><span>${two ? '1本目' : '得点'}</span><span>${two ? '2本目' : ''}</span></div>
+      ${exp ? `<div class="mem h"><span>Athlete</span><span>${two ? 'R1' : 'Score'}</span><span>${two ? 'R2' : ''}</span></div>
       ${t.members.map(m => scoreMode === 'best'
         ? `<div class="mem"><span>${esc(m.name)}</span>${two ? cell(m.has1, m.p1.total, m.counted && m.adopt === 1) + cell(m.has2, m.p2.total, m.counted && m.adopt === 2) : cell(m.has1, m.score, m.counted) + '<span></span>'}</div>`
         : `<div class="mem"><span>${esc(m.name)}</span>${cell(m.has1, m.p1.total, m.c1)}${two ? cell(m.has2, m.p2.total, m.c2) : '<span></span>'}</div>`).join('')}` : ''}
@@ -1140,8 +1141,8 @@ async function renderOut() {
   const leader = r.ranked[0]?.qualScore;
   const pct = r.total ? Math.round(done / r.total * 100) : 0;
   const listHtml = r.ranked.map((x, i) => personRow(x, g, state.phase, i, leader, rule)).join('')
-    + r.waiting.map(x => waitingRow(x, g, '演技待ち')).join('')
-    + r.dns.map(x => waitingRow(x, g, '棄権')).join('');
+    + r.waiting.map(x => waitingRow(x, g, 'Waiting')).join('')
+    + r.dns.map(x => waitingRow(x, g, 'DNS')).join('');
   out.innerHTML = `
     <div class="sec">
       <div class="sec-t">
