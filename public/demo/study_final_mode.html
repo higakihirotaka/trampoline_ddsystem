@@ -95,8 +95,10 @@
         <span class="seg" data-key="slot"><button type="button" data-v="center">得点を中央に大きく</button><button type="button" data-v="next">順位は次の画面で</button><button type="button" data-v="mask">「?」で伏せる</button><button type="button" data-v="hide">枠ごと消す</button></span></div>
       <div class="opt"><span class="opt-label">順位表の出し方</span>
         <span class="seg" data-key="reveal"><button type="button" data-v="all">まとめて出す（今と同じ）</button><button type="button" data-v="countdown">下位から1人ずつ</button><button type="button" data-v="insert">割り込み</button></span></div>
+      <div class="opt"><span class="opt-label">上山杯ロゴ</span>
+        <span class="seg" data-key="logo"><button type="button" data-v="none">なし（今の画面）</button><button type="button" data-v="mark">① 背景に透かし</button><button type="button" data-v="header">② 大会名の帯</button><button type="button" data-v="total">③ 得点の後ろに筆</button><button type="button" data-v="sumi">④ 墨と金</button></span></div>
       <div class="opt"><span class="opt-label">速さ</span>
-        <span class="seg" data-key="speed"><button type="button" data-v="normal">本番と同じ</button><button type="button" data-v="fast">早送り</button></span></div>
+        <span class="seg" data-key="speed"><button type="button" data-v="normal">本番と同じ</button><button type="button" data-v="fast">早送り</button><button type="button" data-v="hold">得点画面で止める</button></span></div>
       <div class="opt"><span class="opt-label">画面</span>
         <span class="seg" data-key="view"><button type="button" data-v="single">1画面</button><button type="button" data-v="compare">OFF と ON を並べる</button></span></div>
     </div>
@@ -118,6 +120,12 @@
       <li>「下位から1人ずつ」は、決勝の全員が終わったとき（最後の選手のあと）の順位表だけです。途中の選手のあとの順位表は、今と同じく、まとめて出します。</li>
       <li>「割り込み」は、まず直前の順位表（中山選手の行はまだない）を出します。次に、中山選手が入る順位から下の選手が1つずつ下がってすき間ができ、中山選手の行が画面の外から滑り込みます。決勝の途中の選手でも、同じように動く作りです。</li>
       <li>「本番と同じ」は、この大会の設定（アニメーション10秒、そのあと5秒表示してから順位表）です。「早送り」は、4秒＋1秒です。</li>
+      <li>「得点画面で止める」は、中山選手の得点画面のまま止めます（ロゴの見た目を、ゆっくり見るため）。</li>
+      <li>上山杯ロゴ（色テーマが上山杯パターンのときだけ出す想定）:
+        ① 背景に透かし … 右側に大きく、少し傾けて、うっすら白く。順位表の背景にも出します。
+        ② 大会名の帯 … 一番上の大会名の左に、白い筆文字のロゴ。
+        ③ 得点の後ろに筆 … TOTAL の後ろに金色のロゴ。得点が出るときに、筆で書くように左から現れます。
+        ④ 墨と金 … 背景を墨色、強調色を金にして、左下に大きく金の透かし。大会名の帯にも金のロゴ。</li>
       <li>設定を変えると、最初から再生し直します。</li>
     </ul>
   </div>
@@ -125,7 +133,7 @@
 
 <script>
   // 設定は、このページの URL に残す（URL を送れば、同じ設定で見られる）
-  const DEF = { fm: '1', slot: 'center', reveal: 'all', speed: 'normal', view: 'single' };
+  const DEF = { fm: '1', slot: 'center', reveal: 'all', logo: 'none', speed: 'normal', view: 'single' };
   const url = new URL(location.href);
   const S = {};
   for (const k of Object.keys(DEF)) S[k] = url.searchParams.get(k) || DEF[k];
@@ -141,7 +149,7 @@
   }
 
   function frameSrc(fm) {
-    const q = new URLSearchParams({ fm: fm ? '1' : '0', slot: S.slot, reveal: S.reveal, speed: S.speed, at: String(CONFIRM_AT), _: String(Date.now()) });
+    const q = new URLSearchParams({ fm: fm ? '1' : '0', slot: S.slot, reveal: S.reveal, logo: S.logo, speed: S.speed, at: String(CONFIRM_AT), _: String(Date.now()) });
     return 'study_final_display.html?' + q;
   }
 
@@ -179,7 +187,7 @@
     const steps = [
       ['順位表（7番 美田選手のあと）', 0],
       ['中山選手を確定 → 得点表示', CONFIRM_AT],
-      ['順位表（全員終了）', CONFIRM_AT + hold],
+      ...(S.speed === 'hold' ? [] : [['順位表（全員終了）', CONFIRM_AT + hold]]),
     ];
     let cur = 0;
     steps.forEach(([, at], i) => { if (s >= at) cur = i; });

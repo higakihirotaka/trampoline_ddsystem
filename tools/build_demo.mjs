@@ -256,10 +256,17 @@ window.STUDY = {
   fm: p.get('fm') === '1',
   slot: ['next', 'mask', 'hide'].includes(p.get('slot')) ? p.get('slot') : 'center',
   reveal: ['countdown', 'insert'].includes(p.get('reveal')) ? p.get('reveal') : 'all',
+  // 上山杯ロゴの出し方（検討）: none / mark（背景に透かし）/ header（大会名の帯）/ total（得点の後ろに筆）/ sumi（墨と金）
+  logo: ['mark', 'header', 'total', 'sumi'].includes(p.get('logo')) ? p.get('logo') : 'none',
 };
 const docs = ${JSON.stringify(strip(studyDocs()))};
 const ds = docs["tournaments/${EVENT}"].displaySettings = { ...(docs["tournaments/${EVENT}"].displaySettings || {}) };
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
+// 得点画面で止める（ロゴの見た目を、ゆっくり見るため）
+if (p.get('speed') === 'hold') { ds.holdSec = 3600; }
+// 上山杯ロゴ: 色テーマを上山杯パターンにして、出し方の印を html に付ける（見た目は study_final_display.html の CSS）
+if (window.STUDY.logo !== 'none') { ds.colorTheme = 'ueyama'; document.documentElement.classList.add('st-logo-' + window.STUDY.logo); }
+else { ds.colorTheme = 'blue'; }
 // 下位から1人ずつ出すときは、出し終わる前に順位表が描き直されないよう、ページ送りの間隔を長くする
 if (window.STUDY.reveal === 'countdown') ds.rankingPageSec = Math.max(ds.rankingPageSec || 8, 20);
 seed(docs);
@@ -371,6 +378,38 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
      '    .rk-row.st-in{ opacity:1; transform:none; transition:opacity 500ms ease-out, transform 500ms ease-out; }\n' +
      '    .rk-row.st-champ{ background:rgba(var(--gold-rgb),0.18) !important; border-color:rgba(var(--gold-rgb),0.9) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.35); }\n' +
      '    .rk-row.st-champ .rk-rank, .rk-row.st-champ .rk-tot{ color:var(--accent-gold); }\n' +
+     // 上山杯ロゴ（検討）。色テーマが上山杯パターンで、出し方の印（html.st-logo-*）があるときだけ効く。
+     // ロゴは黒い筆文字の PNG なので、mask にして好きな色で塗る（白・金）
+     '    /* 検討用: 上山杯ロゴ */\n' +
+     '    :root{ --st-logo: url(../logo_ueyama.png); }\n' +
+     '    .st-logo-mark .monitor-frame, .st-logo-sumi .monitor-frame{ isolation:isolate; }\n' +
+     // ① 背景に透かし: 右側に大きく、少し傾けて、うっすら白く
+     '    :root[data-theme="ueyama"].st-logo-mark .monitor-frame::before,\n' +
+     '    :root[data-theme="ueyama"].st-logo-mark #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
+     '      right:-4cqw; top:16%; width:66cqw; aspect-ratio:1200/489; background:#fff; opacity:.07; transform:rotate(-7deg);\n' +
+     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
+     // ② 大会名の帯: 大会名の左に、白い筆文字のロゴ
+     '    :root[data-theme="ueyama"].st-logo-header .convention-header::before,\n' +
+     '    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ content:""; flex-shrink:0; height:2.7cqw; aspect-ratio:1200/489; margin-right:1.4cqw;\n' +
+     '      background:#fff; -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
+     // ③ 得点の後ろに筆: TOTAL の後ろに金色のロゴを、得点が出るときに筆で書くように左から現す
+     '    :root[data-theme="ueyama"].st-logo-total .result-section{ position:relative; isolation:isolate; }\n' +
+     '    :root[data-theme="ueyama"].st-logo-total .result-section::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
+     '      right:-1cqw; top:52%; width:38cqw; aspect-ratio:1200/489; transform:translateY(-50%) rotate(-5deg);\n' +
+     '      background:var(--accent-gold); opacity:.18;\n' +
+     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat;\n' +
+     '      animation: stBrush 1.6s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--anim-stagger, 1400ms) * 4 + 300ms); }\n' +
+     '    :root[data-theme="ueyama"].st-logo-total .result-section.st-center::before{ right:auto; left:50%; transform:translate(-50%,-50%) rotate(-5deg); }\n' +
+     '    :root[data-theme="ueyama"].st-logo-total .monitor-frame.no-anim .result-section::before{ animation:none; }\n' +
+     '    @keyframes stBrush{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }\n' +
+     // ④ 墨と金: 背景を墨色、強調色を金にして、左下に大きく金の透かし＋大会名の帯にもロゴ（②と同じ）
+     '    :root[data-theme="ueyama"].st-logo-sumi{ --bg-grad-1:#2b2519; --bg-grad-alt-1:#231e14; --bg-grad-2:#050403; --bg-logo-1:#1b170f; --bg-logo-2:#050403;\n' +
+     '      --accent-cyan:#f1e4c3; --accent-rgb:241,228,195; --accent-gold:#d9b25f; --gold-rgb:217,178,95; --text-muted:#d9cfb8; --border-ui:rgba(217,178,95,0.35); }\n' +
+     '    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ background:var(--accent-gold); }\n' +
+     '    :root[data-theme="ueyama"].st-logo-sumi .monitor-frame::before,\n' +
+     '    :root[data-theme="ueyama"].st-logo-sumi #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;\n' +
+     '      left:-5cqw; bottom:-8%; width:74cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:rotate(-6deg);\n' +
+     '      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }\n' +
      '  </style>'],
   ],
 }));

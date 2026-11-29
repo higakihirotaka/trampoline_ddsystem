@@ -1190,6 +1190,32 @@
     .rk-row.st-in{ opacity:1; transform:none; transition:opacity 500ms ease-out, transform 500ms ease-out; }
     .rk-row.st-champ{ background:rgba(var(--gold-rgb),0.18) !important; border-color:rgba(var(--gold-rgb),0.9) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.35); }
     .rk-row.st-champ .rk-rank, .rk-row.st-champ .rk-tot{ color:var(--accent-gold); }
+    /* 検討用: 上山杯ロゴ */
+    :root{ --st-logo: url(../logo_ueyama.png); }
+    .st-logo-mark .monitor-frame, .st-logo-sumi .monitor-frame{ isolation:isolate; }
+    :root[data-theme="ueyama"].st-logo-mark .monitor-frame::before,
+    :root[data-theme="ueyama"].st-logo-mark #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;
+      right:-4cqw; top:16%; width:66cqw; aspect-ratio:1200/489; background:#fff; opacity:.07; transform:rotate(-7deg);
+      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }
+    :root[data-theme="ueyama"].st-logo-header .convention-header::before,
+    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ content:""; flex-shrink:0; height:2.7cqw; aspect-ratio:1200/489; margin-right:1.4cqw;
+      background:#fff; -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }
+    :root[data-theme="ueyama"].st-logo-total .result-section{ position:relative; isolation:isolate; }
+    :root[data-theme="ueyama"].st-logo-total .result-section::before{ content:""; position:absolute; z-index:-1; pointer-events:none;
+      right:-1cqw; top:52%; width:38cqw; aspect-ratio:1200/489; transform:translateY(-50%) rotate(-5deg);
+      background:var(--accent-gold); opacity:.18;
+      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat;
+      animation: stBrush 1.6s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--anim-stagger, 1400ms) * 4 + 300ms); }
+    :root[data-theme="ueyama"].st-logo-total .result-section.st-center::before{ right:auto; left:50%; transform:translate(-50%,-50%) rotate(-5deg); }
+    :root[data-theme="ueyama"].st-logo-total .monitor-frame.no-anim .result-section::before{ animation:none; }
+    @keyframes stBrush{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
+    :root[data-theme="ueyama"].st-logo-sumi{ --bg-grad-1:#2b2519; --bg-grad-alt-1:#231e14; --bg-grad-2:#050403; --bg-logo-1:#1b170f; --bg-logo-2:#050403;
+      --accent-cyan:#f1e4c3; --accent-rgb:241,228,195; --accent-gold:#d9b25f; --gold-rgb:217,178,95; --text-muted:#d9cfb8; --border-ui:rgba(217,178,95,0.35); }
+    :root[data-theme="ueyama"].st-logo-sumi .convention-header::before{ background:var(--accent-gold); }
+    :root[data-theme="ueyama"].st-logo-sumi .monitor-frame::before,
+    :root[data-theme="ueyama"].st-logo-sumi #ranking-overlay::before{ content:""; position:absolute; z-index:-1; pointer-events:none;
+      left:-5cqw; bottom:-8%; width:74cqw; aspect-ratio:1200/489; background:var(--accent-gold); opacity:.09; transform:rotate(-6deg);
+      -webkit-mask: var(--st-logo) center / contain no-repeat; mask: var(--st-logo) center / contain no-repeat; }
   </style>
 </head>
 <body>
