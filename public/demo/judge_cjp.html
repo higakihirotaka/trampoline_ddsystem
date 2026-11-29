@@ -28,7 +28,7 @@
         </div>
         <div></div>
         <button onclick="fillDummyData()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.7);padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">🎲 ダミー入力</button>
-        <button id="btn-kb-shortcut" onclick="toggleKbShortcuts()" style="padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;" title="入力欄にフォーカスしていない時、Hキー=HDTS取得／Nキー=次の選手へ／Sキー=内訳が緑かつ未確定の時だけ確定&amp;表示 を有効にします（このブラウザだけの設定）">⌨️ H/N/S ショートカット: OFF</button>
+        <button id="btn-kb-shortcut" onclick="toggleKbShortcuts()" style="padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;" title="入力欄にフォーカスしていない時、Hキー=HDTS取得／Nキー=次の選手へ／Sキー=内訳が緑かつ未確定の時だけ確定&amp;表示 を有効にします（Sキーは ToF・HD・手動加点の欄にカーソルがあっても有効。このブラウザだけの設定）">⌨️ H/N/S ショートカット: OFF</button>
         <button id="btn-dns" onclick="declareDNS()" style="background:rgba(156,39,176,0.25);border:1px solid rgba(156,39,176,0.6);color:#ce93d8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;display:none;">🚫 棄権</button>
         <button id="btn-delete-result" onclick="deleteResult()" style="background:rgba(211,47,47,0.25);border:1px solid rgba(211,47,47,0.6);color:#ef9a9a;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;display:none;">🗑 得点削除</button>
         <a href="#" id="exit-link" class="btn-exit">✕ 終了</a>
@@ -139,17 +139,17 @@
             </div>
             <div class="input-card">
                 <label><span id="tof-input-label">ToF (T)</span> <button class="btn-th-mode" id="tof-mode-btn" onclick="toggleTofMode()">読込</button></label>
-                <input type="number" id="tof" step="0.001" onchange="calc()">
+                <input type="text" inputmode="decimal" autocomplete="off" id="tof">
             </div>
             <div class="input-card">
                 <label>HD <button class="btn-th-mode" id="hd-mode-btn" onclick="toggleHdMode()">読込</button></label>
-                <input type="number" id="hd" step="0.1" onchange="calc()">
+                <input type="text" inputmode="decimal" autocomplete="off" id="hd">
             </div>
             <div class="input-card">
                 <label>PENALTY (P)</label>
                 <select id="pen-select" onchange="addPenaltyFromSelect()" style="font-size:0.82rem;"></select>
                 <div id="pen-chips" class="pen-chips"></div>
-                <input type="number" id="pen" step="0.1" value="0.0" onchange="onPenManualChange()" placeholder="手動加点" title="一覧にない場合の手動加点">
+                <input type="text" inputmode="decimal" autocomplete="off" id="pen" value="0.0" placeholder="手動加点" title="一覧にない場合の手動加点">
             </div>
         </div>
 
@@ -1661,6 +1661,40 @@
 
     window.calc = function(data) { updateScoreSummary(data ? calcExecution(data) : null); };
 
+    // ==== ToF・HD・手動加点の入力欄 ====
+    // 半角の数字と小数点だけを受け付ける（全角の数字・小数点は半角に直し、それ以外の文字は消す）。
+    // 1文字打つごとに内訳へ反映する（カーソルが欄にあるままでも、内訳の色・合計が変わる）。
+    // 「15.」のような打ちかけの値は、数字として読めないので未入力扱い（内訳は黄色のまま）。
+    const NUM_FIELD_IDS = ['tof', 'hd', 'pen'];
+    const toHalfNum = s => String(s ?? '')
+        .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/[．。]/g, '.');
+    function cleanNum(s) {
+        const t = toHalfNum(s).replace(/[^0-9.]/g, '');
+        const i = t.indexOf('.');
+        return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, ''); // 小数点は1つだけ
+    }
+    const isReadableNum = s => /^\d+(\.\d+)?$/.test(String(s ?? '').trim());
+    const numOf = s => isReadableNum(s) ? parseFloat(s) : 0;
+    function normalizeNumField(el) {
+        const v = el.value, c = cleanNum(v);
+        if (c === v) return;
+        const caret = cleanNum(v.slice(0, el.selectionStart ?? v.length)).length; // カーソル位置を保つ
+        el.value = c;
+        try { el.setSelectionRange(caret, caret); } catch { /* 無視 */ }
+    }
+    NUM_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const onEdit = () => {
+            normalizeNumField(el);
+            if (id === 'pen') onPenManualChange(); else calc();
+        };
+        el.addEventListener('input', e => { if (!e.isComposing) onEdit(); }); // 日本語入力の変換中は、確定を待つ
+        el.addEventListener('compositionend', onEdit);
+        el.addEventListener('change', onEdit);
+    });
+
     function applySynchroUI(isSyn) {
         const tofLbl = document.getElementById('tof-input-label');
         if (tofLbl) tofLbl.textContent = isSyn ? 'SYN（1/2）' : 'ToF (T)';
@@ -1713,9 +1747,9 @@
         let d      = parseFloat(dEl.innerText) || 0;
         const eVal = ec ? (hasJudgeData ? ec.execution : 0)
                         : (parseFloat(eEl.innerText) || 0);
-        const tRaw = parseFloat(document.getElementById('tof').value) || 0;
+        const tRaw = numOf(document.getElementById('tof').value);
         const t    = (fType === 'synchro') ? tRaw * 2 : tRaw; // シンクロは×2表示
-        const h    = parseFloat(document.getElementById('hd').value) || 0;
+        const h    = numOf(document.getElementById('hd').value);
         const p    = penTotal(); // 選択した違反の合計 ＋ 手動加点
         _preciseE = eVal; // 全精度を保持（保存時に使用）
 
@@ -1766,11 +1800,11 @@
         const eComplete  = _eComplete;
         const eConfirmed = _eConfirmed;
         const eBorder = eConfirmed ? 'green' : 'blank'; // 未確定は blank→黄色枠
-        // T: 入力されていれば緑
-        const tEntered = document.getElementById('tof').value.trim() !== '';
+        // T: 数字として読める値が入っていれば緑（「15.」など打ちかけは未入力扱い）
+        const tEntered = isReadableNum(document.getElementById('tof').value);
         const tState = tEntered ? 'green' : 'blank';
         // HD: 入力されていれば、有効本数×0.5〜×1.0 内で緑・範囲外で赤
-        const hEntered = document.getElementById('hd').value.trim() !== '';
+        const hEntered = isReadableNum(document.getElementById('hd').value);
         const hdInRange = h >= vLimit * 0.5 - 1e-9 && h <= vLimit * 1.0 + 1e-9;
         const hState = hEntered ? (hdInRange ? 'green' : 'red') : 'blank';
 
@@ -2122,7 +2156,7 @@
                 .map(({ p, i }) => `<option value="${i}">${p.ja}（-${p.points.toFixed(1)}）</option>`).join('');
     }
     function penTotal() {
-        const manual = parseFloat(document.getElementById('pen').value) || 0;
+        const manual = numOf(document.getElementById('pen').value);
         return appliedPenalties.reduce((s, p) => s + (Number(p.points) || 0), 0) + manual;
     }
     function renderPenaltyChips() {
@@ -2250,7 +2284,7 @@
             tof: t, hd: { total: h }, penalty: p,
             // CJPペナルティの内訳（日本語・英文・表示用テキスト・点数）と手動加点も保存（再読込で復元・会場表示用）
             penaltyItems: appliedPenalties.map(x => ({ ja: x.ja, en: x.en, display: x.display, points: x.points })),
-            penaltyManual: parseFloat(document.getElementById('pen').value) || 0,
+            penaltyManual: numOf(document.getElementById('pen').value),
             tofByPanel: { [curPanel()]: t }, hdByPanel: { [curPanel()]: h },
             officialD: d, officialE: e, officialTH: th, officialTotal: total,
             // 技ごとのE減点（会場ディスプレイの per-skill 表示をCJP値と一致させる）
@@ -2631,7 +2665,11 @@
     document.addEventListener('keydown', e => {
         if (!isKbShortcutsEnabled()) return;
         if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
-        if (isTypingIntoField()) return;
+        // Sキーだけは、ToF・HD・手動加点の欄にカーソルがあっても効かせる（これらの欄は半角の数字しか入らないので、
+        // 「s」を打ち込むことは無い）。打った直後に S で確定できるようにするため。
+        const isS = e.key === 's' || e.key === 'S';
+        const inNumField = NUM_FIELD_IDS.includes(document.activeElement?.id);
+        if (isTypingIntoField() && !(isS && inNumField)) return;
         if (e.key === 'h' || e.key === 'H') {
             const btn = document.getElementById('btn-hdts');
             if (!btn || btn.disabled) return;
@@ -2640,8 +2678,9 @@
         } else if (e.key === 'n' || e.key === 'N') {
             e.preventDefault();
             goNextAthlete();
-        } else if (e.key === 's' || e.key === 'S') {
+        } else if (isS) {
             // 内訳が緑（全て完了）かつ未確定の時だけ、確定&表示ボタンと同じ動作をする
+            if (inNumField) { e.preventDefault(); normalizeNumField(document.activeElement); calc(); }
             if (isLocked) return;
             if (_lastSummaryBorderColor !== _BD_GREEN) return;
             const btn = document.getElementById('btn-confirm');
