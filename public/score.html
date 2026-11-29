@@ -439,6 +439,19 @@
     padding: 0 12px 64px;
   }
 
+  /* 権利表記（ページの一番下に小さく） */
+  .credit {
+    max-width: 680px;
+    margin: -40px auto 0;
+    padding: 0 12px 28px;
+    text-align: center;
+    font-family: var(--num);
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: .06em;
+    color: var(--mute);
+  }
+
   /* セクション見出し */
   .sec {
     margin: 18px 2px 12px;
@@ -894,6 +907,11 @@
 <main class="wrap">
   <div id="out"></div>
 </main>
+
+<footer class="credit">
+  <div>© 2026 Travaults System. All rights reserved.</div>
+  <div>SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>
+</footer>
 
 <script type="module">
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
