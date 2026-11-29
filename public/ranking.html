@@ -38,11 +38,13 @@
     .btn-save-count { padding:4px 12px; background:var(--accent); color:#fff; border:none; border-radius:5px; font-weight:700; font-size:.75rem; cursor:pointer; }
     .btn-save-count:disabled { background:#aaa; cursor:default; }
     .menu-rows { display:flex; flex-wrap:wrap; gap:0; }
-    .menu-row { flex:1 1 220px; display:flex; align-items:center; gap:10px; padding:9px 14px; border-bottom:1px solid #f0f0f0; }
+    .menu-row { flex:1 1 220px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:9px 14px; border-bottom:1px solid #f0f0f0; }
     .menu-row:last-child, .menu-rows > .menu-row:nth-last-child(-n+2) { border-bottom:none; }
     .menu-gender { font-size:.78rem; color:#777; font-weight:700; min-width:2.4em; }
     .menu-link { color:var(--accent); font-weight:700; font-size:.88rem; text-decoration:none; padding:3px 10px; border:1px solid var(--accent); border-radius:14px; }
     .menu-link:hover { background:var(--accent); color:#fff; }
+    /* ふりがな付きの順位表へのリンク（ふつうのリンクの横に、控えめに出す） */
+    .menu-link.kana { font-weight:600; font-size:.78rem; border-style:dashed; }
     .menu-team-row .menu-link { border-color:#666; color:#666; }
     .menu-team-row .menu-link:hover { background:#666; color:#fff; }
     .menu-prog { font-size:.8rem; font-weight:800; color:#777; white-space:nowrap; margin-left:-4px; }
@@ -106,6 +108,9 @@
     .ath-club { font-size:11px; color:#666; white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
     .syn-slash { font-size:.8em; opacity:.45; }
     .ath-yomi { font-size:11px; color:#888; }
+    /* ふりがな付き（?kana=1）: 名前のあとに（ふりがな）。長くなるので、名前の欄では折り返す */
+    .ath-kana { font-weight:400; font-size:.85em; white-space:nowrap; }
+    body.with-kana .score-table td .ath-name { white-space:normal; overflow-wrap:anywhere; }
 
     .round-label { font-size:11px; color:#555; font-weight:600; white-space:nowrap; }
 
@@ -210,6 +215,14 @@
 
   const params  = new URLSearchParams(location.search);
   const eventId = params.get('event');
+  // ふりがな付きの順位表（?kana=1）: 名前のあとに（ふりがな）を付ける。名前の欄を広げ、長い名前は折り返す
+  const withKana = params.get('kana') === '1';
+  if (withKana) {
+    document.body.classList.add('with-kana');
+    document.documentElement.style.setProperty('--print-name-w', '180px');
+    const sel = document.getElementById('sel-name-w'); if (sel) sel.value = '180';
+  }
+  const kanaOf = k => (withKana && k) ? `<span class="ath-kana">（${esc(k)}）</span>` : '';
   let athletes = [], tourData = null, teamDocs = [];
   let isAdminUser = false;
 
@@ -299,22 +312,23 @@
     }));
   }
 
-  function sheetUrl(type, cls, gender, round, qual, resv) {
+  function sheetUrl(type, cls, gender, round, qual, resv, kana = false) {
     const p = new URLSearchParams({ event: eventId, type, class: cls, gender: gender || '', round });
     if (qual) p.set('qual', qual);
     if (resv) p.set('resv', resv);
+    if (kana) p.set('kana', '1');
     return `ranking.html?${p.toString()}`;
   }
 
   // 予選リンクは、その場で入力されている（保存前の）決勝進出人数・リザーブも
   // プレビューできるよう、クリック時に入力欄の現在値を読んでURLを組み立てる
   // （クラス内の男女で同じ決勝進出人数を使う）。
-  window.openQualifyingSheetGender = function(type, cls, gender) {
+  window.openQualifyingSheetGender = function(type, cls, gender, kana = false) {
     const qualEl = document.getElementById(`qual-${type}-${cls}`);
     const resvEl = document.getElementById(`resv-${type}-${cls}`);
     const nQual = parseInt(qualEl?.value) || 0;
     const nResv = parseInt(resvEl?.value) || 0;
-    window.open(sheetUrl(type, cls, gender, 'qualifying', nQual, nResv), '_blank');
+    window.open(sheetUrl(type, cls, gender, 'qualifying', nQual, nResv, kana), '_blank');
   };
 
   window.saveCounts = async function(btn, type, cls) {
@@ -383,23 +397,25 @@
           }
         }
 
+        // ふつうの順位表と、その横に「（ふりがな）」付きの順位表へのリンク
+        const finalLinks = gender =>
+          `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>`
+          + `<a class="menu-link kana" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0, true)}" target="_blank" title="名前のあとに（ふりがな）を付けた順位表">決勝（ふりがな）</a>`;
         const rowsHtml = g.genders.map(gender => {
           if (finalOnly) {
             return `<div class="menu-row">
               <span class="menu-gender">${esc(gender)}</span>
-              <a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>
+              ${finalLinks(gender)}
               ${progSpan(type, g.cls, gender, 'f')}
             </div>`;
           }
-          const qualLink = isAdminUser
-            ? `<a class="menu-link" href="#" onclick="openQualifyingSheetGender('${jsStr(type)}','${jsStr(g.cls)}','${jsStr(gender)}');return false;">予選</a>`
-            : `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'qualifying', rule.finalCount||0, rule.reserveCount||0)}" target="_blank">予選</a>`;
-          const finalLink = hasFinal
-            ? `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>`
-            : '';
+          const qualLink = (kana) => isAdminUser
+            ? `<a class="menu-link${kana ? ' kana' : ''}" href="#" onclick="openQualifyingSheetGender('${jsStr(type)}','${jsStr(g.cls)}','${jsStr(gender)}',${kana});return false;"${kana ? ' title="名前のあとに（ふりがな）を付けた順位表"' : ''}>${kana ? '予選（ふりがな）' : '予選'}</a>`
+            : `<a class="menu-link${kana ? ' kana' : ''}" href="${sheetUrl(type, g.cls, gender, 'qualifying', rule.finalCount||0, rule.reserveCount||0, kana)}" target="_blank"${kana ? ' title="名前のあとに（ふりがな）を付けた順位表"' : ''}>${kana ? '予選（ふりがな）' : '予選'}</a>`;
+          const finalLink = hasFinal ? finalLinks(gender) : '';
           return `<div class="menu-row">
             <span class="menu-gender">${esc(gender)}</span>
-            ${qualLink}${progSpan(type, g.cls, gender, 'q')}${finalLink}${hasFinal ? progSpan(type, g.cls, gender, 'f') : ''}
+            ${qualLink(false)}${qualLink(true)}${progSpan(type, g.cls, gender, 'q')}${finalLink}${hasFinal ? progSpan(type, g.cls, gender, 'f') : ''}
           </div>`;
         }).join('');
 
@@ -419,6 +435,7 @@
         const rowsHtml = g.genders.map(gender => `<div class="menu-row menu-team-row">
           <span class="menu-gender">${esc(gender)}</span>
           <a class="menu-link" href="${sheetUrl('team', g.cls, gender, '', 0, 0)}" target="_blank">団体順位表</a>
+          <a class="menu-link kana" href="${sheetUrl('team', g.cls, gender, '', 0, 0, true)}" target="_blank" title="名前のあとに（ふりがな）を付けた順位表">団体順位表（ふりがな）</a>
         </div>`).join('');
         html += `<div class="menu-class-card">
           <div class="menu-class-head"><span class="menu-class-name">${esc(g.cls)}</span></div>
@@ -674,10 +691,14 @@
       const synClubText = (r.a.club1 || '').trim() && (r.a.club1 || '').trim() === (r.a.club2 || '').trim()
         ? r.a.club1.trim()
         : [r.a.club1, r.a.club2].filter(Boolean).join(' / ');
+      // シンクロのふりがな付きは長くなるので、2人を1行ずつに分ける
       const nameHtml = r.a.type === 'synchro'
-        ? `<div class="ath-name">${r.a.name1 || '−'} / ${r.a.name2 || '−'}</div>
-           <div class="ath-club">${synClubText}</div>`
-        : `<div class="ath-name">${r.a.name1 || '−'}</div>
+        ? (withKana
+            ? `<div class="ath-name">${r.a.name1 || '−'}${kanaOf(r.a.kana1)}</div>
+               <div class="ath-name">${r.a.name2 || '−'}${kanaOf(r.a.kana2)}</div>`
+            : `<div class="ath-name">${r.a.name1 || '−'} / ${r.a.name2 || '−'}</div>`)
+          + `<div class="ath-club">${synClubText}</div>`
+        : `<div class="ath-name">${r.a.name1 || '−'}${kanaOf(r.a.kana1)}</div>
            <div class="ath-club">${r.a.club1 || ''}</div>`;
 
       const totalCell = isFinal
@@ -789,7 +810,7 @@
     const teams = myTeams.map(t => {
       const members = (t.memberIds || []).map(id => {
         const ath  = athMap[id];
-        const name = ath ? (ath.name1 || id) : id;
+        const name = ath ? ((ath.name1 || id) + kanaOf(ath.kana1)) : id;
         const club = ath ? (ath.club1 || '') : '';
         const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
         const p1 = p1raw ? comp(p1raw) : ZERO, p2 = p2raw ? comp(p2raw) : ZERO;
