@@ -63,7 +63,19 @@
   .screens.compare { grid-template-columns:1fr 1fr; }
   @media (max-width: 860px) { .screens.compare { grid-template-columns:1fr; } }
   .screen-box { min-width:0; }
-  .screen-cap { font-size:12px; font-weight:800; margin:0 0 4px; color:var(--sub); }
+  .screen-cap { font-size:12px; font-weight:800; margin:0 0 4px; color:var(--sub); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .screen-cap .cap-text { flex:1; min-width:0; }
+  .btn-fs { font:inherit; font-size:12px; font-weight:800; padding:4px 12px; background:#263238; color:#fff; border:0; border-radius:8px; cursor:pointer; }
+  .btn-fs:hover { background:#000; }
+  /* 全画面: その画面をページいっぱいに広げ（黒地、16:9 のまま中央）、ブラウザの全画面にもできればする */
+  .screen-box.fs-on { position:fixed; inset:0; z-index:1000; background:#000; display:flex; align-items:center; justify-content:center; }
+  .screen-box.fs-on .screen-cap { display:none; }
+  .screen-box.fs-on .frame { width:min(100vw, calc(100vh * 16 / 9)); height:auto; border-radius:0; box-shadow:none; }
+  .fs-close { position:fixed; top:12px; right:12px; z-index:1001; font:inherit; font-size:13px; font-weight:800; padding:6px 14px; border:0; border-radius:8px; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; opacity:.35; transition:opacity .2s; }
+  .fs-close:hover { opacity:1; }
+  body.fs-mode { overflow:hidden; }
+  .btn-tab { font-size:12px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .btn-tab:hover { text-decoration:underline; }
   .screen-cap .on { color:var(--green); }
   .frame { width:100%; aspect-ratio:16/9; border:0; border-radius:8px; background:#0b1d3a; display:block; box-shadow:0 2px 10px rgba(0,0,0,.25); }
   .note { margin-top:14px; font-size:12px; color:var(--sub); }
@@ -121,6 +133,7 @@
       <li>「割り込み」は、まず直前の順位表（中山選手の行はまだない）を出します。次に、中山選手が入る順位から下の選手が1つずつ下がってすき間ができ、中山選手の行が画面の外から滑り込みます。決勝の途中の選手でも、同じように動く作りです。</li>
       <li>「本番と同じ」は、この大会の設定（アニメーション10秒、そのあと5秒表示してから順位表）です。「早送り」は、4秒＋1秒です。</li>
       <li>「得点画面で止める」は、中山選手の得点画面のまま止めます（ロゴの見た目を、ゆっくり見るため）。</li>
+      <li>画面の右上の「⛶ 全画面」で、その画面だけを全画面にできます（Esc で戻る）。再生は続きます。「新しいタブで開く」は、その画面だけを最初から再生します。</li>
       <li>上山杯ロゴ（色テーマが上山杯パターンのときだけ出す想定）:
         ① 背景に透かし … 右側に大きく、少し傾けて、うっすら白く。順位表の背景にも出します。
         ② 大会名の帯 … 一番上の大会名の左に、白い筆文字のロゴ。
@@ -171,10 +184,16 @@
       });
     });
     const box = $('screens');
+    closeFs();
     box.className = 'screens' + (compare ? ' compare' : '');
     const list = compare ? [false, true] : [S.fm === '1'];
-    box.innerHTML = list.map(fm => `<div class="screen-box"><p class="screen-cap">決勝モード <span class="${fm ? 'on' : ''}">${fm ? 'ON' : 'OFF（今の画面）'}</span></p>
-      <iframe class="frame" title="会場ディスプレイ（決勝モード ${fm ? 'ON' : 'OFF'}）" src="${frameSrc(fm)}"></iframe></div>`).join('');
+    box.innerHTML = list.map((fm, i) => {
+      const src = frameSrc(fm);
+      return `<div class="screen-box"><p class="screen-cap"><span class="cap-text">決勝モード <span class="${fm ? 'on' : ''}">${fm ? 'ON' : 'OFF（今の画面）'}</span></span>
+        <a class="btn-tab" href="${src}" target="_blank" rel="noopener" title="この画面だけを新しいタブで開きます（最初から再生）">新しいタブで開く ↗</a>
+        <button type="button" class="btn-fs" data-fs="${i}" title="この画面を全画面で表示します（Esc で戻る）">⛶ 全画面</button></p>
+      <iframe class="frame" id="frame-${i}" allow="fullscreen" allowfullscreen title="会場ディスプレイ（決勝モード ${fm ? 'ON' : 'OFF'}）" src="${src}"></iframe></div>`;
+    }).join('');
     t0 = Date.now();
     tick();
   }
@@ -202,6 +221,37 @@
     S[seg.dataset.key] = b.dataset.v; saveUrl(); render();
   }));
   $('play').addEventListener('click', render);
+  // 全画面: その画面をページいっぱいに広げる（再生はそのまま続く）。ブラウザの全画面にもできれば、あわせてする
+  // （ブラウザの全画面が許されない環境でも、ページいっぱいの表示にはなる）。Esc か「✕ 戻る」で戻る
+  let fsBox = null;
+  function closeFs() {
+    if (!fsBox) return;
+    fsBox.classList.remove('fs-on'); fsBox = null;
+    document.body.classList.remove('fs-mode');
+    document.querySelector('.fs-close')?.remove();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  function openFs(i) {
+    closeFs();
+    const f = $('frame-' + i);
+    fsBox = f.closest('.screen-box');
+    fsBox.classList.add('fs-on');
+    document.body.classList.add('fs-mode');
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'fs-close'; x.textContent = '✕ 戻る（Esc）'; x.onclick = closeFs;
+    document.body.appendChild(x);
+    const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(document.documentElement)).catch(() => {});   // 許されなければ、ページいっぱいのまま
+    // 枠の中（会場ディスプレイ）にフォーカスがあっても Esc で戻れるように
+    try { f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); }); } catch { /* 無視 */ }
+  }
+  $('screens').addEventListener('click', e => {
+    const b = e.target.closest('[data-fs]');
+    if (b) openFs(b.dataset.fs);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
+  // ブラウザの全画面を Esc で抜けたら、ページいっぱいの表示も戻す
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeFs(); });
   saveUrl();
   render();
 </script>
