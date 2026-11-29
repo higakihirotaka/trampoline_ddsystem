@@ -1012,8 +1012,11 @@ function routineCard(label, r, synchro, adopted, dimmed) {
   </div>`;
 }
 
-function detailHtml(rounds, synchro, paper) {
-  const out = rounds.filter(([, r]) => r && !r.dns).map(([lb, r]) => {
+// detail（技ごとの内訳）の中は英語で表示する。見出しの本の名前も英語にする
+const detailLabel = (rid, numPre) => rid === 'final' ? 'Final' : rid === 'pre2' ? 'Routine 2' : (numPre >= 2 ? 'Routine 1' : 'Qualification');
+function detailHtml(rounds, synchro, paper, numPre) {
+  const out = rounds.filter(([, r]) => r && !r.dns).map(([, r, rid]) => {
+    const lb = detailLabel(rid, numPre);
     const body = [];
     for (let i = 0; i < 10; i++) {
       const k = (r.sk || [])[i];
@@ -1025,10 +1028,10 @@ function detailHtml(rounds, synchro, paper) {
     body.push(`<tr class="land"><td>L</td><td class="bn">${bn ? 'Bonus' : ''}</td><td class="bn">${bn ? '+' + bn : ''}</td><td>${esc(r.land === '' || r.land == null ? '–' : r.land)}</td><td></td><td></td></tr>`);
     const pens = (r.pr || []).map(esc).filter(Boolean);
     return `<div class="cap">${esc(lb)}</div>
-      <table class="sk"><tr><th>#</th><th>${paper ? '' : '技'}</th><th>${paper ? '' : '難度'}</th><th>E減点</th><th>${synchro ? 'Syn' : 'ToF'}</th><th>HD</th></tr>${body.join('')}</table>
+      <table class="sk"><tr><th>#</th><th>${paper ? '' : 'Skill'}</th><th>${paper ? '' : 'DD'}</th><th>E Ded.</th><th>${synchro ? 'Syn' : 'ToF'}</th><th>HD</th></tr>${body.join('')}</table>
       ${pens.length ? `<div class="cap n">Pen: ${pens.join(', ')}</div>` : ''}`;
   }).join('');
-  return out || '<div class="cap">内訳のデータがありません</div>';
+  return out || '<div class="cap">No details available</div>';
 }
 
 function personRow(r, g, phase, idx, leader, rule) {
@@ -1053,7 +1056,7 @@ function personRow(r, g, phase, idx, leader, rule) {
       ${rounds.map(([lb, res], i) => routineCard(lb, res, synchro, phase === 'qual' && i === r.adopted, phase === 'qual' && r.adopted >= 0 && i !== r.adopted)).join('')}
     </div>
     <button class="more" type="button" data-toggle="${esc(key)}">${open ? '▲ detail' : '▼ detail'}</button>
-    ${open ? `<div class="detail-box">${detailHtml(rounds, synchro, paper)}</div>` : ''}` : ''}
+    ${open ? `<div class="detail-box">${detailHtml(rounds, synchro, paper, numPre)}</div>` : ''}` : ''}
   </div>`;
 }
 
