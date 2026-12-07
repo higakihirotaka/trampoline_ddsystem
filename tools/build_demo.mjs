@@ -208,7 +208,11 @@ fs.writeFileSync(path.join(OUT, 'judge_panel.html'), patch(read('judge_panel.htm
 }));
 fs.writeFileSync(path.join(OUT, 'judge_cjp.html'), patch(read('judge_cjp.html'), {
   params: { event: EVENT, panel: 'A', role: 'CJP', athlete: nakata.id, round: 'final' }, dataFile: 'demo-data-cjp.js',
-  edits: [["let fType = 'individual', fClass = '', fGender = '', fFinalOnly = false;", "let fType = 'individual', fClass = '', fGender = '', fFinalOnly = true;   // デモ: 最初から「決勝」の一覧"]],
+  edits: [
+    ["let fType = 'individual', fClass = '', fGender = '', fFinalOnly = false;", "let fType = 'individual', fClass = '', fGender = '', fFinalOnly = true;   // デモ: 最初から「決勝」の一覧"],
+    // デモ: Qira（HDTS）は無いので、選手情報を送らない（送れなかった表示も出さない）
+    ['    async function sendQiraMeta() {', '    async function sendQiraMeta() {\n        return;   // デモ: Qira は無いので送らない'],
+  ],
   back: [['ranking.html?event=${eventId}', 'index.html#ranking-not-in-demo']],
 }));
 fs.writeFileSync(path.join(OUT, 'd_calc.html'), patch(read('d_calc.html'), {

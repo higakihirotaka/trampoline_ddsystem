@@ -173,6 +173,7 @@
             <!-- 団体順位表は常に最後尾（表示/非表示しても他ボタンのレイアウトが変わらないように） -->
             <button class="btn-action"                    id="btn-team-ranking"   onclick="showTeamRanking()" style="display:none; background:#7e57c2; color:#fff;">団体順位表</button>
         </div>
+        <div id="qira-meta-status" class="qira-status-bar"></div>
         <div id="qira-status" class="qira-status-bar"></div>
     </div>
     </div><!-- /.console-scroll -->
@@ -389,6 +390,9 @@
                 document.getElementById('ath-club').textContent = clubDisp;
                 document.getElementById('ath-meta').innerText = `${ath.class || ath.category || '-'} / ${roundLabel(round)}`;
                 updateDesignatedForAthlete(ath, round);
+
+                // Qira にこの選手の情報を送る（待たない）
+                sendQiraMeta();
 
                 // E審判が自動追従するために liveState を更新（パネルごとに分離）。
                 // 記録主任モードはE審判画面に一切影響を与えないためスキップする。
@@ -722,6 +726,10 @@
             document.getElementById('ath-club').textContent = clubDisp2;
             document.getElementById('ath-meta').innerText = `${ath.class || ath.category || '-'} / ${roundLabel(rid)}`;
             updateTeamRankingBtn();
+
+            // Qira に新しい選手の情報を送る（待たない。下の保存の完了を待つと、通信が遅いときに Qira への送信も遅れるため先に送る。
+            // HDTS を使わないクラス・記録主任モードでは何もしない）
+            sendQiraMeta();
 
             // liveState 更新（選手切り替え時は必ずロック解除）。
             // 記録主任モードはE審判画面に一切影響を与えないためスキップする。
@@ -1955,6 +1963,112 @@
         return fetch('http://localhost:8080/routineresult', { signal: AbortSignal.timeout(3000) });
     }
 
+    // ---- QIRA へ選手情報（演技の情報）を送る ----
+    // QIRA の POST /routinemeta に「項目名 → 文字列」の組を送ると、QIRA の結果画面に出て、
+    // そのあと測った演技の結果（individualResult / synchronizedResult の meta）にそのまま入って戻ってくる。
+    // 戻ってきた Athlete ID / Round ID で、取り込む結果が今の選手のものかを照合する（checkQiraMeta）。
+    function buildQiraMeta(ath, rid, evId) {
+        const ROUND_JA = { pre1: '予選1', pre2: '予選2', final: '決勝' };
+        const splitName = n => {
+            const p = String(n || '').trim().split(/[\s　]+/).filter(Boolean);
+            return p.length > 1 ? [p[0], p.slice(1).join(' ')] : [p[0] || '', ''];
+        };
+        const isSyn = ath.type === 'synchro';
+        const [l1, f1] = splitName(ath.name1);
+        const order = (rid === 'final' && ath.finalOrder != null) ? ath.finalOrder : ath.order;
+        const m = {
+            'Name': isSyn && ath.name2 ? `${ath.name1 || ''} / ${ath.name2}` : (ath.name1 || ''),
+            'Last Name': l1, 'First Name': f1,
+            'Kana': ath.kana1 || '', 'Club': ath.club1 || '',
+        };
+        if (isSyn) {
+            const [l2, f2] = splitName(ath.name2);
+            Object.assign(m, { 'Last Name 2': l2, 'First Name 2': f2, 'Kana 2': ath.kana2 || '', 'Club 2': ath.club2 || '' });
+        }
+        Object.assign(m, {
+            'Class': [ath.class || ath.category || '', ath.gender || ''].filter(Boolean).join(' '),
+            'Round': ROUND_JA[rid] || String(rid || ''),
+            'Start Order': order != null ? String(order) : '',
+            'Athlete ID': String(ath.id ?? ''), 'Round ID': String(rid || ''), 'Event ID': String(evId || ''),
+        });
+        return Object.fromEntries(Object.entries(m).filter(([, v]) => v !== ''));   // 空の項目は送らない
+    }
+    // QIRA の結果の meta と、今の選手・ラウンドを照合する。
+    // 'ok' = 一致 / 'mismatch' = 別の選手（またはラウンド）/ 'none' = 選手情報が付いていない（照合できない）
+    function checkQiraMeta(meta, aid, rid) {
+        if (!meta || typeof meta !== 'object' || !meta['Athlete ID']) return 'none';
+        if (String(meta['Athlete ID']) !== String(aid)) return 'mismatch';
+        if (meta['Round ID'] != null && meta['Round ID'] !== '' && String(meta['Round ID']) !== String(rid)) return 'mismatch';
+        return 'ok';
+    }
+    // 結果の meta から、画面に出す「誰の・どのラウンドのデータか」
+    function qiraMetaLabel(meta) {
+        if (!meta) return '';
+        const name = meta['Name'] || [meta['Last Name'], meta['First Name']].filter(Boolean).join(' ') || meta['Athlete ID'] || '';
+        return meta['Round'] ? `${name}（${meta['Round']}）` : name;
+    }
+
+    // CJP画面の取得（tryFetchQira）と同じ順番で送り先を試す
+    async function postQiraMeta(meta) {
+        const body = JSON.stringify(meta);
+        const opts = () => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(3000) });
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            try {
+                const r = await fetch('/api/qira/meta', opts());
+                const ct = r.headers.get('content-type') || '';
+                // 中継のあるローカルサーバーなら HTML 以外が返る（古いサーバーや配信版は 404 の HTML）
+                if (!ct.includes('html') && r.status !== 404) return r;
+            } catch {}
+        }
+        const savedBase = localStorage.getItem('qiraBaseUrl');
+        const isRemote  = savedBase && !savedBase.includes('localhost') && !savedBase.includes('127.0.0.1');
+        return fetch((isRemote ? savedBase.replace(/\/$/, '') : 'http://localhost:8080') + '/routinemeta', opts());
+    }
+
+    let _qiraMetaSeq = 0;
+    // 選手を切り替えたときに呼ぶ。HDTS を使わないクラス・記録主任モードでは送らない。
+    async function sendQiraMeta() {
+        const el = document.getElementById('qira-meta-status');
+        const ath = athletes.find(a => a.id === athleteId);
+        const rule = ath ? (currentTour?.classRules?.[ath.type || 'individual']?.[ath.class || ath.category || ''] || {}) : {};
+        if (!el || isRecorder || !ath || rule.useHDTS === false) { if (el) el.textContent = ''; return; }
+        const seq = ++_qiraMetaSeq;
+        const meta = buildQiraMeta(ath, round, eventId);
+        const label = qiraMetaLabel(meta);
+        el.style.color = '#90a4ae';
+        el.textContent = `Qiraに選手情報を送信中… ${label}`;
+        let ok = false, detail = '';
+        try {
+            const r = await postQiraMeta(meta);
+            ok = r.ok; if (!ok) detail = `（${r.status}）`;
+        } catch (e) { detail = ''; }
+        if (seq !== _qiraMetaSeq) return;   // 送っている間に別の選手に切り替わった
+        el.textContent = '';
+        const span = document.createElement('span');
+        if (ok) { el.style.color = '#66bb6a'; span.textContent = `✓ Qiraに送信済み: ${label}`; el.appendChild(span); return; }
+        el.style.color = '#ffb74d';
+        span.textContent = `Qiraに選手情報を送れませんでした${detail}（Qiraの起動を確認） `;
+        const b = document.createElement('button');
+        b.textContent = '再送'; b.className = 'qira-inline-btn';
+        b.onclick = () => sendQiraMeta();
+        el.append(span, b);
+    }
+    window.sendQiraMeta = sendQiraMeta;
+
+    // QIRA の技ごとの着地位置（cm, トランポリン中央が原点）と着地ゾーン → 1本ごとの配列（10本・無ければ null）。
+    // 会場ディスプレイなどで着地位置の図を出すときに使えるよう、技別データと一緒に保存する。
+    function landingArrays(elements) {
+        const landX = Array(10).fill(null), landY = Array(10).fill(null), landZone = Array(10).fill(null);
+        (elements || []).forEach((el, i) => {
+            if (i >= 10 || !el) return;
+            const p = el.landingPositionInCm;
+            if (p && p.x != null && Number.isFinite(Number(p.x))) landX[i] = Number(p.x);
+            if (p && p.y != null && Number.isFinite(Number(p.y))) landY[i] = Number(p.y);
+            if (el.landingZone != null && Number.isFinite(Number(el.landingZone))) landZone[i] = Number(el.landingZone);
+        });
+        return { landX, landY, landZone };
+    }
+
     // QIRAの startPenalty(点数) / delayBeforeStartInSeconds(秒) から開始遅延ペナルティ区分を判定
     function pickStartDelayPenalty(delaySec, startPen) {
         const pts = Number(startPen);
@@ -1976,7 +2090,8 @@
         return null;
     }
 
-    window.getFromQira = async function() {
+    // force=true: 選手照合が合わなくても取り込む（「それでも取り込む」ボタン）
+    window.getFromQira = async function(force = false) {
         const statusEl = document.getElementById('qira-status');
         const btn      = document.getElementById('btn-hdts');
         btn.disabled   = true;
@@ -1989,6 +2104,31 @@
             const data = await res.json();
             const r    = data.type === 'synchronized' ? data.synchronizedResult : data.individualResult;
             if (!r) { statusEl.style.color = '#e57373'; statusEl.textContent = 'データ形式不明'; return; }
+
+            // 選手の照合（QIRA に送った選手情報が、結果の meta に入って戻ってくる）
+            const _meta = (r.meta && typeof r.meta === 'object') ? r.meta : (data.meta || null);
+            const _metaState = checkQiraMeta(_meta, athleteId, round);
+            if (_metaState === 'mismatch' && !force) {
+                // 別の選手のデータ: 値は入れずに止める
+                statusEl.style.color = '#e57373';
+                statusEl.textContent = '';
+                const span = document.createElement('span');
+                span.textContent = `⚠ Qiraのデータは ${qiraMetaLabel(_meta)} のものです。今の選手と違うため、取り込んでいません。 `;
+                const b = document.createElement('button');
+                b.textContent = 'それでも取り込む'; b.className = 'qira-inline-btn';
+                b.onclick = () => getFromQira(true);
+                statusEl.append(span, b);
+                return;
+            }
+            // 照合の結果も保存する（'ok' / 'none' / 'forced' = 違う選手だったが取り込んだ）
+            const _metaCheckSaved = _metaState === 'mismatch' ? 'forced' : _metaState;
+            // QIRA から来た元のデータを、そのまま保存しておく（あとから確かめる・着地位置の図などに使う）。
+            // 技別の保存とは別に書く（万一こちらが失敗しても、技別の値は保存されるように）
+            if (athleteId) {
+                setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
+                    { hdtsRawByPanel: { [curPanel()]: { data, metaCheck: _metaCheckSaved, receivedAt: serverTimestamp() } } },
+                    { merge: true }).catch(e => console.error('HDTS元データ保存失敗:', e));
+            }
 
             const isSyn    = data.type === 'synchronized';
             const hdVal    = r.horizontalDisplacement;               // HD欄へ（個人=合計 / シンクロ=2人平均の合計）
@@ -2054,7 +2194,7 @@
                     if (hdSumEl)  hdSumEl.textContent  = synHdScore(hd1Total, hd2Total, vcVal);
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 } else {
@@ -2082,7 +2222,7 @@
                     if (hdSumEl) hdSumEl.textContent = hdDedTotal;
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 }
@@ -2103,6 +2243,12 @@
                                         : (_delaySec != null ? '　→ 遅延ペナルティなし' : '');
             const _thTxt = isSyn ? `Syn: ${synScore?.toFixed(2) ?? '-'}` : `ToF: ${tofVal?.toFixed(3) ?? '-'}s`;
             statusEl.textContent = `[${label}] 有効: ${vcVal ?? '-'}本　${_thTxt}　HD: ${hdVal?.toFixed(1) ?? '-'}${_delayTxt}${_penTxt}`;
+            // 選手照合の結果を後ろに足す（色を分ける）
+            const _chk = document.createElement('span');
+            if (_metaState === 'ok')       { _chk.style.color = '#66bb6a'; _chk.textContent = '　✓ 選手照合OK'; }
+            else if (_metaState === 'none') { _chk.style.color = '#ffd54f'; _chk.textContent = '　⚠ 選手情報なし（照合できません）'; }
+            else                           { _chk.style.color = '#ffb74d'; _chk.textContent = `　⚠ 別の選手（${qiraMetaLabel(_meta)}）のデータを取り込みました`; }
+            statusEl.appendChild(_chk);
         } catch(e) {
             statusEl.style.color = '#e57373';
             statusEl.textContent = 'QIRAに接続できません（起動確認）';

@@ -240,6 +240,10 @@
         .btn-hdts        { background: #f0fdfa; color: #0f766e; border-color: #0d9488; }
         .btn-hdts:hover  { background: #ccfbf1; }
         .qira-status-bar { min-height: 1.4em; font-size: 0.7rem; color: #94a3b8; text-align: right; padding: 2px 4px; letter-spacing: 0.02em; }
+        #qira-meta-status:empty { min-height: 0; padding: 0; }
+        /* Qira の表示の中の小さなボタン（再送 / それでも取り込む） */
+        .qira-inline-btn { font-size: 0.68rem; font-weight: bold; padding: 1px 8px; margin-left: 4px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+        .qira-inline-btn:hover { background: rgba(255,255,255,0.08); }
 
         /* S1-S10 有効本数クリック */
         .sn-th { cursor: pointer; user-select: none; transition: background 0.15s, color 0.15s; }
