@@ -389,11 +389,13 @@
       });
     }
 
-    // 送った選手情報が結果に戻ってくるか（QIRA の結果データの meta 欄）
+    // 送った選手情報が結果に戻ってくるか。本物の QIRA では individualResult / synchronizedResult の中に meta がある
+    // （念のため、いちばん外側の meta も見る）
     lines.push('');
-    if (data.meta && typeof data.meta === 'object' && Object.keys(data.meta).length) {
+    const metaObj = (r.meta && typeof r.meta === 'object') ? r.meta : data.meta;
+    if (metaObj && typeof metaObj === 'object' && Object.keys(metaObj).length) {
       lines.push('<span style="color:#bc8cff">--- meta（送った選手情報）---</span>');
-      Object.entries(data.meta).forEach(([k, v]) => lines.push(`  ${escapeHtml(k)} : ${escapeHtml(typeof v === 'string' ? v : JSON.stringify(v))}`));
+      Object.entries(metaObj).forEach(([k, v]) => lines.push(`  ${escapeHtml(k)} : ${escapeHtml(typeof v === 'string' ? v : JSON.stringify(v))}`));
     } else {
       lines.push('<span style="color:#8b949e">meta : （なし）</span>');
     }
