@@ -40,7 +40,7 @@
       --frame-pad-x: 3cqw;
     }
     /* ---- 色テーマ: 上山杯パターン「墨と金」（大会画面コントロールから選択） ----
-       背景を墨色、強調色を金にして、上山杯の筆文字ロゴを、大会名の帯（左）と、背景いっぱいの透かしに使う。
+       背景を墨色、強調色を金にして、上山杯の筆文字ロゴを、大会名の帯（文字の代わり）・大会タイトル画面・背景いっぱいの透かしに使う。
        ロゴは黒い筆文字の PNG なので、mask にして金色で塗る。ほかのパターンには影響しない。 */
     :root{ --ueyama-logo: url("logo_ueyama.png"); }
     :root[data-theme="ueyama"]{
@@ -58,9 +58,10 @@
       --alert-red: #ff3d3d;
       --border-ui: rgba(217,178,95,0.35);
     }
-    /* 大会名の帯: 大会名の左に、金の筆文字ロゴ */
+    /* 大会名の帯: 大会名の文字の代わりに、金の筆文字ロゴだけを真ん中に（文字は大きさ0で隠す） */
+    :root[data-theme="ueyama"] .convention-header{ font-size:0; letter-spacing:0; }
     :root[data-theme="ueyama"] .convention-header::before{
-      content:""; flex-shrink:0; height:2.7cqw; aspect-ratio:1200/489; margin-right:1.4cqw;
+      content:""; flex-shrink:0; height:3.0cqw; aspect-ratio:1200/489;
       background:var(--accent-gold);
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
