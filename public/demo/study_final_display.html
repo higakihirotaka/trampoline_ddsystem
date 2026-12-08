@@ -64,6 +64,14 @@
       background:var(--accent-gold);
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
+    /* 大会タイトル画面: 文字のタイトル（1〜3行）の代わりに、金の筆文字ロゴを大きく出す */
+    .vs-title-logo{ display:none; }
+    :root[data-theme="ueyama"] .vs-title-logo{
+      display:block; width:min(66vw, 150vh); aspect-ratio:1200/489;
+      background:var(--accent-gold);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    :root[data-theme="ueyama"] #vs-title .vs-title-name{ display:none !important; }
     /* 背景いっぱいの透かし（得点表示と順位表）: 真ん中に少し傾けて、うっすら金色 */
     :root[data-theme="ueyama"] .monitor-frame{ isolation:isolate; }
     :root[data-theme="ueyama"] .monitor-frame::before,
@@ -1243,6 +1251,7 @@
   <!-- 大会タイトル画面 -->
   <div id="vs-title" class="venue-screen">
     <div class="vs-label">COMPETITION</div>
+    <div class="vs-title-logo" role="img" aria-label="上山杯"></div>
     <div class="vs-title-name" id="vs-title-line1"></div>
     <div class="vs-title-name" id="vs-title-line2" style="display:none"></div>
     <div class="vs-title-name" id="vs-title-line3" style="display:none"></div>
