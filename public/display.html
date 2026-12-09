@@ -71,9 +71,11 @@
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
     :root[data-theme="dreamers"] .convention-header::before{
-      content:""; flex-shrink:0; height:3.3cqw; aspect-ratio:1400/388;
+      content:""; flex-shrink:0; height:5.0cqw; aspect-ratio:1400/388;
       background: var(--dreamers-wide) center / contain no-repeat;
     }
+    /* 横長ロゴを大きく見せるため、帯を高くして下の合計点の段を少し詰める（合計は100%のまま） */
+    :root[data-theme="dreamers"] .monitor-frame{ grid-template-rows: 9.5% 17.5% 40% 10% 19% 4%; }
     /* 大会タイトル画面: 文字のタイトル（1〜3行）の代わりに、ロゴを大きく出す */
     .vs-title-logo{ display:none; }
     :root[data-theme="ueyama"] .vs-title-logo{
