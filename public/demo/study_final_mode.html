@@ -104,7 +104,7 @@
     <div class="card">
       <p class="card-title">切り替え</p>
       <div class="opt"><span class="opt-label">配色</span>
-        <span class="seg" data-key="logo"><button type="button" data-v="none">青パターン</button><button type="button" data-v="ueyama">上山杯パターン（墨と金）</button></span></div>
+        <span class="seg" data-key="logo"><button type="button" data-v="none">青パターン</button><button type="button" data-v="ueyama">上山杯パターン（墨と金）</button><button type="button" data-v="dreamers">ドリーマーズカップ</button></span></div>
       <div class="opt"><span class="opt-label">速さ</span>
         <span class="seg" data-key="speed"><button type="button" data-v="normal">本番と同じ</button><button type="button" data-v="fast">早送り</button><button type="button" data-v="hold">得点画面で止める</button></span></div>
       <div class="opt"><span class="opt-label">画面</span>
@@ -137,13 +137,13 @@
 
 <script>
   // 設定は、このページの URL に残す（URL を送れば、同じ設定で見られる）
-  // fm: 決勝モード（本番の既定は OFF。このページは見比べ用に ON から始める）/ logo: 配色（none=青 / ueyama=上山杯パターン）
+  // fm: 決勝モード（本番の既定は OFF。このページは見比べ用に ON から始める）/ logo: 配色（none=青 / ueyama=上山杯パターン / dreamers=ドリーマーズカップパターン）
   const DEF = { fm: '1', logo: 'none', speed: 'normal', view: 'single' };
   const url = new URL(location.href);
   const S = {};
   for (const k of Object.keys(DEF)) S[k] = url.searchParams.get(k) || DEF[k];
   // 以前の検討の URL（logo=sumi など）は、上山杯パターンとして開く
-  if (!['none', 'ueyama'].includes(S.logo)) S.logo = 'ueyama';
+  if (!['none', 'ueyama', 'dreamers'].includes(S.logo)) S.logo = 'ueyama';
   ['slot', 'reveal'].forEach(k => url.searchParams.delete(k));
   const CONFIRM_AT = 3;   // 再生から何秒で、中山選手を確定するか
 

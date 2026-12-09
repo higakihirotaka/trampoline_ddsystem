@@ -681,6 +681,9 @@
                     <button type="button" class="theme-swatch" data-theme="ueyama" style="--swatch-color:#d9b25f;">
                         <span class="swatch-dot"></span>上山杯パターン（墨と金）
                     </button>
+                    <button type="button" class="theme-swatch" data-theme="dreamers" style="--swatch-color:#e8891c;">
+                        <span class="swatch-dot"></span>ドリーマーズカップパターン（墨と金）
+                    </button>
                 </div>
             </div>
         </div>
@@ -859,7 +862,7 @@
             if (r) r.value = v; if (i) i.value = v;
         });
         updateTimeline();
-        selectedColorTheme = ['red', 'ueyama'].includes(s.colorTheme) ? s.colorTheme : 'blue';
+        selectedColorTheme = ['red', 'ueyama', 'dreamers'].includes(s.colorTheme) ? s.colorTheme : 'blue';
         setFinalModeUI(s.finalMode === true);
         document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === selectedColorTheme));
     }

@@ -5,7 +5,7 @@ const docs = {"tournaments/demo":{"revisionDeadline":null,"start_date":"2026-08-
 const ds = docs["tournaments/demo"].displaySettings = { ...(docs["tournaments/demo"].displaySettings || {}) };
 // 本物と同じ設定項目で切り替える（画面コントロールの「決勝モード」「会場ディスプレイの配色」）
 ds.finalMode = p.get('fm') === '1';
-ds.colorTheme = p.get('logo') === 'ueyama' ? 'ueyama' : 'blue';
+ds.colorTheme = ['ueyama', 'dreamers'].includes(p.get('logo')) ? p.get('logo') : 'blue';
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
 // 得点画面で止める（見た目を、ゆっくり見るため）
 if (p.get('speed') === 'hold') { ds.holdSec = 3600; }

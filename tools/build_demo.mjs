@@ -256,7 +256,7 @@ const docs = ${JSON.stringify(strip(studyDocs()))};
 const ds = docs["tournaments/${EVENT}"].displaySettings = { ...(docs["tournaments/${EVENT}"].displaySettings || {}) };
 // 本物と同じ設定項目で切り替える（画面コントロールの「決勝モード」「会場ディスプレイの配色」）
 ds.finalMode = p.get('fm') === '1';
-ds.colorTheme = p.get('logo') === 'ueyama' ? 'ueyama' : 'blue';
+ds.colorTheme = ['ueyama', 'dreamers'].includes(p.get('logo')) ? p.get('logo') : 'blue';
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
 // 得点画面で止める（見た目を、ゆっくり見るため）
 if (p.get('speed') === 'hold') { ds.holdSec = 3600; }
@@ -277,8 +277,8 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
      '          // 検討用: 直前の選手の得点は出さず、そのあとの順位表から始める\n' +
      '          lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};\n' +
      '          startRankingLoop();'],
-    // デモの置き場所（/demo/）から、上山杯のロゴ（/logo_ueyama.png）を読む
-    ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); }\n  </style>'],
+    // デモの置き場所（/demo/）から、大会ロゴ（/logo_ueyama.png・/logo_dreamers_*.png）を読む
+    ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>'],
   ],
 }));
 

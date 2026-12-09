@@ -36,11 +36,18 @@
       --col-gap: 0.6cqw;
       --frame-pad-x: 3cqw;
     }
-    /* ---- 色テーマ: 上山杯パターン「墨と金」（大会画面コントロールから選択） ----
-       背景を墨色、強調色を金にして、上山杯の筆文字ロゴを、大会名の帯（文字の代わり）・大会タイトル画面・背景いっぱいの透かしに使う。
-       ロゴは黒い筆文字の PNG なので、mask にして金色で塗る。ほかのパターンには影響しない。 */
-    :root{ --ueyama-logo: url("logo_ueyama.png"); }
-    :root[data-theme="ueyama"]{
+    /* ---- 色テーマ: 大会ロゴパターン「墨と金」（大会画面コントロールから選択）: 上山杯 / ドリーマーズカップ ----
+       背景を墨色、強調色を金にして、大会ロゴを、大会名の帯（文字の代わり）・大会タイトル画面・背景いっぱいの透かしに使う。
+       上山杯: 黒い筆文字の PNG を mask にして金色で塗る。
+       ドリーマーズカップ: 帯は横長ロゴ（オレンジの札）をそのまま、タイトル画面はメインロゴ（黒い所を生成り色にしたもの）、透かしは2段の文字ロゴを金色で。
+       ほかのパターンには影響しない。 */
+    :root{
+      --ueyama-logo: url("logo_ueyama.png");
+      --dreamers-text: url("logo_dreamers_text.png");    /* 2段の文字ロゴ（黒・透過）1400×802 */
+      --dreamers-main: url("logo_dreamers_main.png");    /* メインロゴ（カラー）1000×1106 */
+      --dreamers-wide: url("logo_dreamers_wide.png");    /* 横長の文字ロゴ（オレンジの札）1400×388 */
+    }
+    :root[data-theme="ueyama"], :root[data-theme="dreamers"]{
       --accent-cyan: #f1e4c3;
       --accent-rgb: 241,228,195;
       --accent-gold: #d9b25f;
@@ -55,29 +62,49 @@
       --alert-red: #ff3d3d;
       --border-ui: rgba(217,178,95,0.35);
     }
-    /* 大会名の帯: 大会名の文字の代わりに、金の筆文字ロゴだけを真ん中に（文字は大きさ0で隠す） */
-    :root[data-theme="ueyama"] .convention-header{ font-size:0; letter-spacing:0; }
+    /* 大会名の帯: 大会名の文字の代わりに、ロゴだけを真ん中に（文字は大きさ0で隠す） */
+    :root[data-theme="ueyama"] .convention-header,
+    :root[data-theme="dreamers"] .convention-header{ font-size:0; letter-spacing:0; }
     :root[data-theme="ueyama"] .convention-header::before{
       content:""; flex-shrink:0; height:3.0cqw; aspect-ratio:1200/489;
       background:var(--accent-gold);
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
-    /* 大会タイトル画面: 文字のタイトル（1〜3行）の代わりに、金の筆文字ロゴを大きく出す */
+    :root[data-theme="dreamers"] .convention-header::before{
+      content:""; flex-shrink:0; height:3.3cqw; aspect-ratio:1400/388;
+      background: var(--dreamers-wide) center / contain no-repeat;
+    }
+    /* 大会タイトル画面: 文字のタイトル（1〜3行）の代わりに、ロゴを大きく出す */
     .vs-title-logo{ display:none; }
     :root[data-theme="ueyama"] .vs-title-logo{
       display:block; width:min(66vw, 150vh); aspect-ratio:1200/489;
       background:var(--accent-gold);
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
     }
-    :root[data-theme="ueyama"] #vs-title .vs-title-name{ display:none !important; }
+    :root[data-theme="dreamers"] .vs-title-logo{
+      display:block; height:min(66vh, 50vw); aspect-ratio:1000/1106;
+      background: var(--dreamers-main) center / contain no-repeat;
+      filter: drop-shadow(0 0 4vh rgba(var(--gold-rgb),0.25));
+    }
+    :root[data-theme="ueyama"] #vs-title .vs-title-name,
+    :root[data-theme="dreamers"] #vs-title .vs-title-name{ display:none !important; }
     /* 背景いっぱいの透かし（得点表示と順位表）: 真ん中に少し傾けて、うっすら金色 */
-    :root[data-theme="ueyama"] .monitor-frame{ isolation:isolate; }
+    :root[data-theme="ueyama"] .monitor-frame,
+    :root[data-theme="dreamers"] .monitor-frame{ isolation:isolate; }
     :root[data-theme="ueyama"] .monitor-frame::before,
-    :root[data-theme="ueyama"] #ranking-overlay::before{
+    :root[data-theme="ueyama"] #ranking-overlay::before,
+    :root[data-theme="dreamers"] .monitor-frame::before,
+    :root[data-theme="dreamers"] #ranking-overlay::before{
       content:""; position:absolute; z-index:-1; pointer-events:none;
       left:50%; top:50%; width:112cqw; aspect-ratio:1200/489;
       background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);
       -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    /* ドリーマーズカップの透かしは2段の文字ロゴ（縦に長いので、画面に収まる幅に） */
+    :root[data-theme="dreamers"] .monitor-frame::before,
+    :root[data-theme="dreamers"] #ranking-overlay::before{
+      width:86cqw; aspect-ratio:1400/802; transform:translate(-50%,-48%) rotate(-6deg);
+      -webkit-mask-image: var(--dreamers-text); mask-image: var(--dreamers-text);
     }
     /* ---- 色テーマ: 赤パターン（大会画面コントロールから選択） ---- */
     /* 大会ロゴ(#E7354F)に合わせたフラット背景。グラデーションは使わず、全背景変数を同色にする。
@@ -1248,7 +1275,7 @@
   <!-- 大会タイトル画面 -->
   <div id="vs-title" class="venue-screen">
     <div class="vs-label">COMPETITION</div>
-    <div class="vs-title-logo" role="img" aria-label="上山杯"></div>
+    <div class="vs-title-logo" role="img" aria-label="大会ロゴ"></div>
     <div class="vs-title-name" id="vs-title-line1"></div>
     <div class="vs-title-name" id="vs-title-line2" style="display:none"></div>
     <div class="vs-title-name" id="vs-title-line3" style="display:none"></div>
@@ -1949,7 +1976,7 @@
     holdSec:        3,   // アニメーション完了後に保持する秒数
     rankingRows:   12,   // 順位表の1ページあたりの表示人数
     rankingPageSec: 8,   // 順位表ページ送りの間隔（秒）
-    colorTheme: 'blue',  // 会場ディスプレイの色テーマ（'blue' | 'red' | 'ueyama'=上山杯）
+    colorTheme: 'blue',  // 会場ディスプレイの色テーマ（'blue' | 'red' | 'ueyama'=上山杯 | 'dreamers'=ドリーマーズカップ）
     finalMode: false,    // 決勝モード: 決勝の個人スコア画面に順位を出さず（得点を中央に大きく）、順位表で割り込みの演出をする
   };
   // 決勝モードで表示する結果か（決勝モードが ON で、決勝の結果）。OFF のときは、これまでと同じ表示
@@ -1959,7 +1986,7 @@
 
   // 色テーマをhtml要素のdata-theme属性に反映する（CSS側の :root[data-theme="red"] などが実際の色を差し替える）
   function applyColorTheme() {
-    if (['red', 'ueyama'].includes(displaySettings.colorTheme)) {
+    if (['red', 'ueyama', 'dreamers'].includes(displaySettings.colorTheme)) {
       document.documentElement.dataset.theme = displaySettings.colorTheme;
     } else {
       delete document.documentElement.dataset.theme;
