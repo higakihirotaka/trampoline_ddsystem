@@ -251,7 +251,8 @@ export function compareTeams(a, b) {
  * 団体の得点と順位を付ける。上位3名の合計。
  *  ・ベスト方式: 選手ごとに2本のうち良い方（同点なら1本目）を採用し、その上位3名
  *  ・合計方式:   1本目の上位3名 ＋ 2本目の上位3名
- * T・H・D も同じ選手・同じ本で合計し、同点のときに使う。得点・T・H・D がすべて同じなら同順位。
+ * 同点のときに使う T・H・D は、得点に数えた3名（の数えた本）の T・H・D の合計。得点・T・H・D がすべて同じなら同順位。
+ * 3位の選手が同点で、どちらを数えても団体得点が同じときは、T → H → D の大きい方を数える。
  *
  * 各メンバーには p1 / p2（teamRoutineComp の形）を入れて渡す。ほかの項目（名前など）はそのまま残る。
  * 付け足すもの:
@@ -264,26 +265,36 @@ export function compareTeams(a, b) {
  * @returns {Array} 同じチームの配列（並べ替え済み）
  */
 export function rankTeamList(teams, scoreMode) {
-  const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
+  // 1本の得点の高い順（同点なら T → H → D の大きい順）
+  const byComp = pick => (a, b) => { const x = pick(a), y = pick(b); return (y.total - x.total) || (y.T - x.T) || (y.H - x.H) || (y.D - x.D); };
+  const sum = (list, pick) => {
+    const r = { total: 0, T: 0, H: 0, D: 0 };
+    for (const m of list) { const c = pick(m); r.total += c.total; r.T += c.T; r.H += c.H; r.D += c.D; }
+    return r;
+  };
   for (const t of teams) {
     const ms = t.members;
     for (const m of ms) { m.p1 ||= TEAM_ZERO; m.p2 ||= TEAM_ZERO; }
+    let tot;
     if (scoreMode === 'best') {
       for (const m of ms) {
         const use2 = m.p2.total > m.p1.total, ad = use2 ? m.p2 : m.p1;
-        Object.assign(m, { score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1 });
+        Object.assign(m, { score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1, _ad: ad });
       }
-      for (const k of ['score', 'T', 'H', 'D']) t[k] = top3(ms.map(m => m[k]));
-      ms.sort((a, b) => b.score - a.score);
+      ms.sort(byComp(m => m._ad));
       ms.forEach((m, i) => { m.counted = i < 3; });
+      tot = sum(ms.slice(0, 3), m => m._ad);   // 数えた3名の、採用した本
+      ms.forEach(m => { delete m._ad; });
     } else {
-      t.score = top3(ms.map(m => m.p1.total)) + top3(ms.map(m => m.p2.total));
-      for (const k of ['T', 'H', 'D']) t[k] = top3(ms.map(m => m.p1[k])) + top3(ms.map(m => m.p2[k]));
-      const in1 = new Set([...ms].sort((a, b) => b.p1.total - a.p1.total).slice(0, 3));
-      const in2 = new Set([...ms].sort((a, b) => b.p2.total - a.p2.total).slice(0, 3));
+      const top1 = [...ms].sort(byComp(m => m.p1)).slice(0, 3);
+      const top2 = [...ms].sort(byComp(m => m.p2)).slice(0, 3);
+      const in1 = new Set(top1), in2 = new Set(top2);
       ms.forEach(m => { m.c1 = in1.has(m); m.c2 = in2.has(m); });
+      const s1 = sum(top1, m => m.p1), s2 = sum(top2, m => m.p2);
+      tot = { total: s1.total + s2.total, T: s1.T + s2.T, H: s1.H + s2.H, D: s1.D + s2.D };
       ms.sort((a, b) => (b.p1.total + b.p2.total) - (a.p1.total + a.p2.total));
     }
+    Object.assign(t, { score: tot.total, T: tot.T, H: tot.H, D: tot.D });
   }
   teams.sort(compareTeams);
   teams.forEach((t, i) => { t.rank = i > 0 && compareTeams(t, teams[i - 1]) === 0 ? teams[i - 1].rank : i + 1; });

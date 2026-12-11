@@ -167,10 +167,10 @@ test('teamRoutineComp: result から得点・T・H・D。棄権と未実施は0'
   assert.deepEqual(teamRoutineComp(null), tc(0));
 });
 
-test('rankTeamList（ベスト方式）: 選手ごとに良い方の本、その上位3名の合計。T・H・D は、採用した本の値の上位3つの合計（今までの計算のまま）', () => {
+test('rankTeamList（ベスト方式）: 選手ごとに良い方の本、その上位3名の合計。T・H・D は、数えた3名の採用した本の合計', () => {
   const t = rankTeamList([{ name: '甲', members: [mem('a', tc(40, 1, 1, 1), tc(48, 2, 2, 2)), mem('b', tc(45, 3, 3, 3), null), mem('c', tc(30, 4, 4, 4)), mem('d', tc(20, 9, 9, 9))] }], 'best');
   assert.equal(t[0].score, 123);
-  assert.deepEqual([t[0].T, t[0].H, t[0].D], [16, 16, 16]);   // 9（d）+4（c）+3（b）。得点で数えない d の値も入る
+  assert.deepEqual([t[0].T, t[0].H, t[0].D], [9, 9, 9]);   // 2（a の2本目）+3（b）+4（c）。数えない d（9）は入れない
   assert.deepEqual(t[0].members.map(m => [m.id, m.adopt, m.counted]), [['a', 2, true], ['b', 1, true], ['c', 1, true], ['d', 1, false]]);
 });
 
@@ -178,6 +178,26 @@ test('rankTeamList（合計方式）: 1本目の上位3名＋2本目の上位3�
   const t = rankTeamList([{ members: [mem('a', tc(10), tc(20)), mem('b', tc(30), tc(1)), mem('c', tc(5), tc(25)), mem('d', tc(6), tc(2))] }], 'total');
   assert.equal(t[0].score, (30 + 10 + 6) + (25 + 20 + 2));
   assert.deepEqual(t[0].members.map(m => [m.id, m.c1, m.c2]), [['b', true, false], ['a', true, true], ['c', false, true], ['d', true, true]]);
+});
+
+test('rankTeamList（合計方式）: T・H・D は、1本目で数えた3名の1本目 ＋ 2本目で数えた3名の2本目', () => {
+  const t = rankTeamList([{ members: [mem('a', tc(10, 1), tc(20, 10)), mem('b', tc(30, 2), tc(1, 99)), mem('c', tc(5, 99), tc(25, 20)), mem('d', tc(6, 4), tc(2, 30))] }], 'total');
+  // 1本目で数える: b, a, d → T 2+1+4。2本目で数える: c, a, d → T 20+10+30。数えない c の1本目・b の2本目（99）は入れない
+  assert.equal(t[0].T, (2 + 1 + 4) + (20 + 10 + 30));
+});
+
+test('rankTeamList: 団体得点が同じなら、数えた3名の T で比べる（数えない4人目の T は関係ない）', () => {
+  const t = rankTeamList([
+    { name: 'A', members: [mem('a1', tc(50, 16)), mem('a2', tc(50, 16)), mem('a3', tc(50, 16)), mem('a4', tc(10, 19))] },
+    { name: 'B', members: [mem('b1', tc(50, 17)), mem('b2', tc(50, 16)), mem('b3', tc(50, 16)), mem('b4', tc(10, 10))] },
+  ], 'best');
+  assert.deepEqual(t.map(x => [x.name, x.T, x.rank]), [['B', 49, 1], ['A', 48, 2]]);
+});
+
+test('rankTeamList: 3位の選手が同点なら、T の大きい方を数える', () => {
+  const t = rankTeamList([{ members: [mem('a', tc(50, 15)), mem('b', tc(45, 15)), mem('c', tc(40, 14)), mem('d', tc(40, 16))] }], 'best');
+  assert.deepEqual(t[0].members.map(m => [m.id, m.counted]), [['a', true], ['b', true], ['d', true], ['c', false]]);
+  assert.equal(t[0].T, 46);
 });
 
 test('rankTeamList: 同点は T → H → D。すべて同じなら同順位（次は飛ばす）', () => {
