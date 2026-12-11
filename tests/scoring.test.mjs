@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEsm } from './helpers.mjs';
 
-const { middle2, middle2Group, median1, synchroEDed, round2HalfUp, calcExecution } = await loadEsm('scoring.js');
+const { middle2, middle2Group, median1, synchroEDed, round2HalfUp, calcExecution, skillEDeductions, fmtSkillEDed } = await loadEsm('scoring.js');
 
 // ---- お手本: 共通化する前の judge_cjp.html の計算（そのまま写したもの）。新しい calcExecution がこれと一致することを確かめる ----
 function refMiddle2(values) {
@@ -149,4 +149,33 @@ test('calcExecution: シンクロは 有効技数 × 1.0 から引いて、小�
   const r = calcExecution({ judges, jKeys: ['E1', 'E2', 'E3', 'E4'], vLimit: 10, synchro: true, numE: 4 });
   assert.equal(r.execution, round2HalfUp(10 - 0.175 * 11));   // 10 − 1.925 = 8.075 → 8.08
   assert.equal(r.execution, 8.08);
+});
+
+// ---- 順位表に出す技ごとのE減点 ----
+test('skillEDeductions: CJP が保存した値（officialEPerSkill / officialELanding）を使う。審判の入力からは計算し直さない', () => {
+  const res = {
+    officialEPerSkill: [0.3, 0.25, 0.4], officialELanding: 0.1,
+    // 6人分の入力があっても（CJP が4人だけ数えた・A/B パネルが混ざっている など）、保存値のほうを使う
+    execution: { judges: { A_E1: { deductions: [0.5, 0.5, 0.5], landing: 0.5 }, B_E1: { deductions: [0.5, 0.5, 0.5], landing: 0.5 } } },
+  };
+  const r = skillEDeductions(res);
+  assert.deepEqual(r.skills, [0.3, 0.25, 0.4, null, null, null, null, null, null, null]);
+  assert.equal(r.land, 0.1);
+});
+
+test('skillEDeductions: 保存値の無い古いデータは、審判の入力の中間2名の合計（1人ならその値）', () => {
+  const res = { execution: { judges: { E1: { deductions: [0.1, 0.2], landing: 0.1 }, E2: { deductions: [0.2, null], landing: 0.3 }, E3: { deductions: [0.3, null], landing: 0.2 } } } };
+  const r = skillEDeductions(res);
+  assert.ok(Math.abs(r.skills[0] - 0.3) < 1e-9);   // 3人なら小さい方から2つ（0.1 + 0.2。CJP の middle2 と同じ）
+  assert.equal(r.skills[1], 0.2);                  // 1人だけ
+  assert.equal(r.skills[2], null);
+  assert.ok(Math.abs(r.land - 0.3) < 1e-9);        // 0.1 + 0.2
+  assert.deepEqual(skillEDeductions({}), { skills: Array(10).fill(null), land: null });
+});
+
+test('fmtSkillEDed: 個人は10倍の整数、シンクロは10倍の小数第2位（CJP画面の「Med」行と同じ）', () => {
+  assert.equal(fmtSkillEDed(0.30000000000000004, false), '3');
+  assert.equal(fmtSkillEDed(0.25, true), '2.50');
+  assert.equal(fmtSkillEDed(null, false), '−');
+  assert.equal(fmtSkillEDed(undefined, true, '–'), '–');
 });

@@ -82,3 +82,36 @@ export function calcExecution({ judges, jKeys, vLimit = 10, synchro = false, num
   const execution = synchro ? round2HalfUp(vLimit * 1.0 - totalDed) : vLimit * 2.0 - totalDed;
   return { skillResults, landingResult, totalDed, execution };
 }
+
+/**
+ * 順位表に出す、技ごとのE減点（点単位。例 0.3）と着地。
+ * CJP が確定時に保存した値（officialEPerSkill / officialELanding）を使う。これで CJP画面の「Med」行・会場ディスプレイと同じ値になる
+ * （シンクロの平均・数える審判の人数・A/B パネルの区別も、CJP の計算のまま）。
+ * 保存値の無い古いデータだけ、審判の入力から中間2名の合計で近似する。
+ * @param {object} res  result document data
+ * @returns {{ skills: Array<number|null>, land: number|null }}
+ */
+export function skillEDeductions(res) {
+  if (Array.isArray(res?.officialEPerSkill) && res.officialEPerSkill.length) {
+    return {
+      skills: Array.from({ length: 10 }, (_, i) => res.officialEPerSkill[i] ?? null),
+      land: res.officialELanding ?? null,
+    };
+  }
+  const judges = Object.values(res?.execution?.judges || {});
+  if (judges.length === 0) return { skills: Array(10).fill(null), land: null };
+  const approx = vals => {
+    const filled = vals.filter(v => v !== null && v !== undefined);
+    return filled.length === 0 ? null : filled.length === 1 ? filled[0] : middle2(filled).sum;
+  };
+  return {
+    skills: Array.from({ length: 10 }, (_, i) => approx(judges.map(j => (j.deductions || [])[i] ?? null))),
+    land: approx(judges.map(j => j.landing ?? null)),
+  };
+}
+
+/** 技ごとのE減点の表示（CJP画面の「Med」行と同じ）: 個人は10倍の整数、シンクロは10倍の小数第2位。値が無ければ empty */
+export function fmtSkillEDed(v, synchro, empty = '−') {
+  if (v === null || v === undefined) return empty;
+  return synchro ? (v * 10).toFixed(2) : String(Math.round(v * 10));
+}

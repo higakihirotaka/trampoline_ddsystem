@@ -212,6 +212,7 @@
 <script type="module">
   import { getDocs, getDoc, doc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
+  import { skillEDeductions, fmtSkillEDed } from "./scoring.js";
   import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
 
@@ -502,40 +503,6 @@
     });
   }
 
-  // S1-S10: 全審判の各技減点を合計（stored値×10 = タップ単位に戻す）
-  // フォールバック（officialEPerSkill が無い旧データ用）: 生審判データの中間2名合計（点単位）。
-  // ※シンクロの per-skill E は平均/中央値ロジックで CJP と一致させる必要があるため、通常は
-  //   CJP保存値 officialEPerSkill を使う（perSkillE 参照）。ここは旧データ用の近似。
-  function calcSkillTotals(result) {
-    const judges = Object.values(result.execution?.judges || {});
-    if (judges.length === 0) return { skills: Array(10).fill(null), land: null };
-
-    function mid2sum(vals) {
-      const filled = vals.filter(v => v !== null && v !== undefined);
-      if (filled.length < 2) return filled.length === 1 ? filled[0] : null;
-      filled.sort((a, b) => a - b);
-      const mid = Math.floor((filled.length - 2) / 2);
-      return filled[mid] + filled[mid + 1];   // 点単位（表示側で ×10）
-    }
-
-    const skills = Array.from({ length: 10 }, (_, i) =>
-      mid2sum(judges.map(j => (j.deductions || [])[i] ?? null)));
-    const land = mid2sum(judges.map(j => j.landing ?? null));
-    return { skills, land };
-  }
-
-  // per-skill E の取得元: CJPが確定時に保存した officialEPerSkill / officialELanding を最優先。
-  // これで CJP画面の「Med」行と順位表の S1〜 が完全一致する（シンクロの平均/中央値計算も含めて）。
-  function perSkillE(res) {
-    if (Array.isArray(res.officialEPerSkill) && res.officialEPerSkill.length) {
-      return {
-        skills: Array.from({ length: 10 }, (_, i) => (res.officialEPerSkill[i] ?? null)),
-        land:   (res.officialELanding != null ? res.officialELanding : null)
-      };
-    }
-    return calcSkillTotals(res);   // 旧データ用フォールバック
-  }
-
   const fmt3 = v => v != null ? Number(v).toFixed(3) : null;
   const fmt2 = v => v != null ? Number(v).toFixed(2) : null;
   const fmt1 = v => v != null ? Number(v).toFixed(1) : null;
@@ -751,11 +718,11 @@
         // S1-S10, L
         let skillCells = '';
         if (res) {
-          const { skills, land } = perSkillE(res);   // CJP保存値(officialEPerSkill)優先
+          const { skills, land } = skillEDeductions(res);   // CJP保存値(officialEPerSkill)。scoring.js（詳細版と同じ）
           const vLimit = res.validCount ?? 10;  // 中断時の有効本数
           const isSyn = fType === 'synchro';
           // CJP画面「Med」行と同じ書式: シンクロ=(×10).toFixed(2) / 個人=round(×10)
-          const medFmt = v => v == null ? '−' : (isSyn ? (v * 10).toFixed(2) : String(Math.round(v * 10)));
+          const medFmt = v => fmtSkillEDed(v, isSyn);
           for (let i = 0; i < 10; i++) {
             skillCells += i >= vLimit
               ? `<td class="score-na"></td>`      // 中断後の技：空欄

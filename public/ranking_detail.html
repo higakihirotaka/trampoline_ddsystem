@@ -265,6 +265,7 @@
 <script type="module">
   import { getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
+  import { skillEDeductions, fmtSkillEDed } from "./scoring.js";
   import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
 
@@ -356,36 +357,11 @@
     if (selGroup.value) loadRanking();
   }
 
-  // S1-S10: 全審判の各技減点を合計（stored値×10 = タップ単位に戻す）
-  function calcSkillTotals(result) {
-    const judges = Object.values(result.execution?.judges || {});
-    if (judges.length === 0) return { skills: Array(10).fill(null), land: null };
-
-    // CJP の middle2 と同じ：中間2名の合計を ×10 して表示
-    function mid2sum(vals) {
-      const filled = vals.filter(v => v !== null && v !== undefined);
-      if (filled.length < 2) return filled.length === 1 ? Math.round(filled[0] * 10) : null;
-      filled.sort((a, b) => a - b);
-      const mid = Math.floor((filled.length - 2) / 2);
-      // 中間2名の合計（×10整数）
-      return Math.round((filled[mid] + filled[mid + 1]) * 10);
-    }
-
-    // 各技の有効減点合計を ×10 して整数表示（CJP の middle2sum と同じ値）
-    const skills = Array.from({ length: 10 }, (_, i) => {
-      const vals = judges.map(j => (j.deductions || [])[i] ?? null);
-      return mid2sum(vals);
-    });
-
-    const land = mid2sum(judges.map(j => j.landing ?? null));
-
-    return { skills, land };
-  }
-
   // 詳細版: 1本ぶんの技別データ（D=技コード / E=減点 / T=ToF / HD）をまとめて返す
   // rule = そのクラスの classRule（指定難度判定に使用）
   function getDetailPerSkill(res, rule) {
-    const { skills, land } = calcSkillTotals(res);
+    // E減点: CJP が保存した値（scoring.js の skillEDeductions。順位表・会場ディスプレイと同じ。点単位）
+    const { skills, land } = skillEDeductions(res);
     const officialSkills = res.officialSkills || [];
     // HDTS 技別: 最も多く採点しているパネルの保存値を採用（display.html と同じ選び方）
     const hdtsMap = res.hdtsPerSkillByPanel;
@@ -436,6 +412,8 @@
   const fmt3 = v => v != null ? Number(v).toFixed(3) : null;
   const fmt2 = v => v != null ? Number(v).toFixed(2) : null;
   const fmt1 = v => v != null ? Number(v).toFixed(1) : null;
+  // 四捨五入して小数第2位表示（ranking.html と同じ。6.675→6.68 等の浮動小数の誤差にも対応）
+  const fmt2r = v => v != null ? (Math.round(Number(v) * 100 + 1e-6) / 100).toFixed(2) : null;
 
   // 印刷/PDF保存時の既定ファイル名にクラス・男女・ラウンド・大会名を反映
   // （ブラウザの「PDFで保存」は document.title を既定ファイル名に使う）
@@ -551,6 +529,7 @@
 
     const isFinal = fRound === 'final';
     const _sectionRule    = (classRules[fType] || {})[fClass] || {};
+    const isSyn = fType === 'synchro';
     const scoreMode       = _sectionRule.scoreMode || 'best';
     const finalScoreMode  = _sectionRule.finalScoreMode ?? 'zero';
     const totalLabel = isFinal
@@ -647,7 +626,7 @@
           dCodes = det.dCodes; eDeds = det.skills; tofs = det.tofs; hds = det.hds; land = det.land; dCounted = det.dCounted;
           vLimit = res.validCount ?? 10;
           diff  = res.officialD     != null ? fmt1(res.officialD)     : null;
-          exe   = res.officialE     != null ? fmt1(res.officialE)     : null;
+          exe   = res.officialE     != null ? (isSyn ? fmt2r(res.officialE) : fmt1(res.officialE)) : null;   // シンクロは小数第2位（順位表と同じ）
           tofT  = res.tof           != null ? fmt2(res.tof)           : null;  // 合計は小数第2位
           hdT   = res.hd?.total     != null ? fmt2(res.hd.total)      : null;
           pen   = (res.penalty != null && res.penalty !== 0) ? fmt1(res.penalty) : null;
@@ -674,13 +653,13 @@
           const v = dCodes[i];
           dRowCells += `<td class="d-skill${dCounted[i] ? ' dd-on' : ''}">${v != null ? v : '<span class="score-na">−</span>'}</td>`;
         }
-        const eRowCells = sCells(eDeds, 's-val',  v => (Number.isInteger(v) ? v : Number(v).toFixed(1)));
+        const eRowCells = sCells(eDeds, 's-val',  v => fmtSkillEDed(v, isSyn));   // CJP画面「Med」行と同じ書式
         const tRowCells = sCells(tofs,  't-val',  v => Number(v).toFixed(3));  // 1本ごとは小数第3位
         const hRowCells = sCells(hds,   'h-val',  v => v);
 
         // L（着地）: E行のみ表示
         const landCell = (vLimit >= 10 && land != null)
-          ? `<td class="s-val">${Number.isInteger(land) ? land : Number(land).toFixed(1)}</td>`
+          ? `<td class="s-val">${fmtSkillEDed(land, isSyn)}</td>`
           : `<td class="score-na"></td>`;
 
         // ブロック境界（rowspanセルは inline 底線、非rowspanセルは class 底線）
