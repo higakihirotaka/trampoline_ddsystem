@@ -159,7 +159,7 @@ const read = f => fs.readFileSync(path.join(PUB, f), 'utf8');
 fs.mkdirSync(OUT, { recursive: true });
 
 // 本物のファイルをそのまま使うもの
-for (const f of ['shared.js', 'venue_scene.js', 'cjp_panel.css']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
+for (const f of ['shared.js', 'scoring.js', 'venue_scene.js', 'cjp_panel.css']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
 // warmup_timer.js: サーバー時刻の測定（数秒間、同じページへ HEAD を連続で送る）は、デモでは不要なので止める
 {
   const s = read('warmup_timer.js');

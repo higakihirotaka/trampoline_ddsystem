@@ -1353,6 +1353,7 @@
   // 大会ドキュメントの監視だけ、分割（live_doc.js）に対応させる。既定（dual）では従来と同じ。それ以外の参照は、そのまま通る
   const onSnapshot = liveFirestore({ doc, getDoc, onSnapshot: fsOnSnapshot }, db).onSnapshot;
   import { normalizeClassRules, calcBonus, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, round1, buildIntroSteps, resolveEJudgeCount, parseDDRule, calcCardDD } from "./shared.js";
+  import { middle2, synchroEDed, calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（CJP画面・スコアビューアと共通）
   import { startWarmupTicker, overlayConfig, overlayVisible, serverNow } from "./warmup_timer.js";
   import { displayNameFromParam, effectiveTour, resolveScene, BASE_DISPLAY } from "./venue_scene.js";
   import { getTournament, getAthletes } from "./cache.js";
@@ -1369,42 +1370,9 @@
     return labels[rid] || rid.toUpperCase();
   }
 
-  // ---- 中間2名合計（個人用）: CJP の middle2 と同じ計算式 ----
-  function mid2sum(vals) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length < 2) return 0;
-    filled.sort((a, b) => a - b);
-    const mid = Math.floor((filled.length - 2) / 2);
-    return filled[mid] + filled[mid + 1];
-  }
-
-  // ---- 中央値1名（3人から真ん中） ----
-  function median1(vals) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length === 0) return null;
-    filled.sort((a, b) => a - b);
-    if (filled.length === 1) return filled[0];
-    if (filled.length === 2) return (filled[0] + filled[1]) / 2;
-    return filled[Math.floor(filled.length / 2)];
-  }
-
-  // ---- シンクロ用E減点（審判数に応じた平均） ----
-  function synchroEAvg(vals, numE) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length === 0) return 0;
-    if (numE <= 4) {
-      return filled.reduce((a, b) => a + b, 0) / filled.length;
-    }
-    // 6人: E1,3,5の中間値 + E2,4,6の中間値 → 平均
-    const oddVals  = [vals[0], vals[2], vals[4]];
-    const evenVals = [vals[1], vals[3], vals[5]];
-    const medOdd  = median1(oddVals);
-    const medEven = median1(evenVals);
-    if (medOdd === null && medEven === null) return 0;
-    if (medOdd === null) return medEven;
-    if (medEven === null) return medOdd;
-    return (medOdd + medEven) / 2;
-  }
+  // ---- 1技の減点: 個人は中間2名の合計、シンクロは審判数に応じた平均（計算は scoring.js。CJP画面と同じ） ----
+  const mid2sum = vals => middle2(vals).sum;
+  const synchroEAvg = (vals, numE) => synchroEDed(vals, numE).avg;
 
   // ---- パネル別審判データ取得 ----
   function getPanelJudges(resData) {
@@ -1471,17 +1439,8 @@
     const vLimit = resData.validCount ?? 10;
     const synchro = isSynchroAthlete(resData.athleteId);
     const numE = getNumEForAthlete(resData.athleteId, resData.round);
-    let totalDed = 0;
-    for (let si = 0; si < vLimit; si++) {
-      const vals = jKeys.map(k => panelJudges[k]?.deductions?.[si] ?? null);
-      totalDed += synchro ? synchroEAvg(vals, numE) : mid2sum(vals);
-    }
-    if (vLimit === 10) {
-      const lVals = jKeys.map(k => panelJudges[k]?.landing ?? null);
-      totalDed += synchro ? synchroEAvg(lVals, numE) : mid2sum(lVals);
-    }
-    const basePerSkill = synchro ? 1.0 : 2.0;
-    return vLimit * basePerSkill - totalDed;
+    // CJP画面で保存される E と同じ計算（シンクロは小数第2位に四捨五入）
+    return calcExecutionCore({ judges: panelJudges, jKeys, vLimit, synchro, numE }).execution;
   }
 
   // ---- 選手の他ラウンド結果取得 ----
