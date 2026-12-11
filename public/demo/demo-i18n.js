@@ -113,6 +113,7 @@ const RULES = [
   // CJP
   ['入力', 'Input'], ['申請', 'Declared'], ['実施', 'Performed'], ['指定', 'Designated'], ['手動', 'Manual'], ['読込', 'Load'], ['取得中...', 'Loading...'], ['暫定', 'Provisional'],
   ['確定&表示', 'Confirm & Show'], ['確定&amp;表示', 'Confirm & Show'], ['確定のみ', 'Confirm only'], ['確定・保存', 'Confirm & Save'], ['修正を保存', 'Save revision'],
+  ['前に確定した得点', 'Previously confirmed score'], ['← 表示中', '← showing'], ['予選1', 'Qualifying 1'], ['予選2', 'Qualifying 2'],
   ['CJP確定済', 'CJP confirmed'], ['D確定済', 'D confirmed'], ['未確定', 'Unconfirmed'], ['確定', 'Confirmed'], ['修正する', 'Revise'], ['修正', 'Revise'],
   ['再表示', 'Re-show'], ['集計中...', 'Calculating...'], ['集計中', 'Calculating'], ['🔍 インクワイアリ', '🔍 Inquiry'],
   ['＋ 違反を追加…', '+ Add penalty…'], ['一覧にない場合の手動加点', 'Manual penalty for items not in the list'], ['手動加点', 'Manual penalty'],
@@ -169,6 +170,9 @@ const REGEX_RULES = [
   [/技 (\d+) が選択されていません。/g, 'Skill $1 is not selected.'],
   [/(\d+)本目の技が未選択です。すべての技を選択してから保存してください。/g, 'Skill $1 is not selected. Select all skills before saving.'],
   [/試技順(\d+)番/g, 'Start order $1'],
+  // CJP: 修正中（「修正」を押したまま確定し直していない）の得点の一覧
+  [/⚠ 「修正」を押したまま、確定し直していない得点が (\d+) 件あります（確定するまで、順位表・会場ディスプレイの順位・決勝の演技順では得点なし）：/g,
+    '⚠ $1 score(s) still under revision (Revise was pressed and not confirmed again). Until confirmed, they count as no score in the standings, the venue display ranking and the final start order:'],
   [/(\d+)本(?!目)/g, '$1 skills'],
 ];
 const JP = /[぀-ヿ㐀-鿿]/;

@@ -170,6 +170,16 @@
         .r-dot.dns-dot.current { background: #fee2e2 !important; color: #dc2626 !important; border-color: #dc2626 !important; box-shadow: 0 2px 5px rgba(220,38,38,0.3); }
         /* 内訳（D/E/ToF/HD）が黄色枠＝未確定・未入力ありのまま確定された場合、黄色い枠で囲って目立たせる */
         .r-dot.confirmed-incomplete { outline: 2px solid #facc15; outline-offset: 1px; }
+        /* 修正中（「修正」を押したまま確定し直していない）: オレンジの点線で目立たせる */
+        .r-dot.revising { background: #fff7ed; color: #ea580c; border: 2px dashed #f97316; }
+        .r-dot.revising.current { background: #f97316 !important; color: #fff !important; border: 2px dashed #9a3412 !important; }
+
+        /* 修正中の得点の一覧（画面上部） */
+        .revise-banner { background: #fff7ed; border-bottom: 2px solid #f97316; color: #9a3412; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; display: none; flex-shrink: 0; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .revise-banner.show { display: flex; }
+        .revise-banner .rv-item { background: #fff; border: 1.5px dashed #f97316; color: #c2410c; border-radius: 5px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+        .revise-banner .rv-item:hover { background: #ffedd5; }
+        .revise-banner .rv-item.current { background: #f97316; color: #fff; }
 
         /* メインコンソール */
         .console-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }

@@ -159,6 +159,50 @@ export function isQualifyingDns(pre1r, pre2r, numPre) {
 }
 
 /**
+ * 「修正中」の得点か。CJP が「修正」を押して確定を外し、まだ確定し直していないもの
+ * （published:false で、前に確定した合計点 officialTotal が残っている。合計点は確定のときだけ保存される）。
+ * 印刷用の順位表・会場ディスプレイ・決勝の演技順は、確定（published）した得点だけを使うので、
+ * 修正中の得点は「得点なし」になる（リアルタイムスコアだけは前の確定値を使う）。
+ * 確定し忘れに気づけるよう、各画面で警告を出すのに使う。
+ * @param {object|null} r  results ドキュメント
+ * @returns {boolean}
+ */
+export function isRevisingResult(r) {
+  return !!r && r.published === false && r.officialTotal != null && r.dns !== true;
+}
+
+const ROUND_LABELS = { pre1: '予選1', pre2: '予選2', final: '決勝' };
+const genderRank = g => g === '男子' ? 0 : g === '女子' ? 1 : 2;   // 男子→女子（順位表と同じ）
+
+/**
+ * 修正中の得点を、警告に出す形の一覧にする。
+ * @param {object[]} results   results ドキュメントの配列（修正中以外が混ざっていてもよい）
+ * @param {object[]} athletes  選手（id, name1, name2, type, class, gender, order）
+ * @param {object} [opt]
+ * @param {Function} [opt.athleteFilter]  対象にする選手（省略時は全員）
+ * @param {string[]} [opt.rounds]         対象にするラウンド（省略時は全部）
+ * @returns {{athleteId:string, round:string, name:string, cls:string, gender:string, roundLabel:string, total:number}[]}
+ *          選手の登録順→ラウンド順。選手名簿にいない結果は除く。
+ */
+export function listRevisingResults(results, athletes, opt = {}) {
+  const byId = new Map(athletes.map(a => [a.id, a]));
+  const roundOrder = ['pre1', 'pre2', 'final'];
+  return results
+    .filter(r => isRevisingResult(r) && byId.has(r.athleteId)
+      && (!opt.rounds || opt.rounds.includes(r.round))
+      && (!opt.athleteFilter || opt.athleteFilter(byId.get(r.athleteId))))
+    .map(r => {
+      const a = byId.get(r.athleteId);
+      const name = a.type === 'synchro' && a.name2 ? `${a.name1 || ''} / ${a.name2}` : (a.name1 || '');
+      return { athleteId: r.athleteId, round: r.round, name, cls: a.class || a.category || '', gender: a.gender || '',
+        roundLabel: ROUND_LABELS[r.round] || r.round, total: r.officialTotal, _order: Number(a.order) || 0 };
+    })
+    .sort((x, y) => x.cls.localeCompare(y.cls, 'ja') || genderRank(x.gender) - genderRank(y.gender) || x._order - y._order
+      || roundOrder.indexOf(x.round) - roundOrder.indexOf(y.round))
+    .map(({ _order, ...rest }) => rest);
+}
+
+/**
  * タイブレーク（同点のときの順位の決め方）の項目と、既定の順番。
  *   sum  = 2本の合計（予選がベスト採用・2本のときだけ使う。合計採用・1本・決勝では、使わない）
  *   tof  = T（個人=ToF / シンクロ=Syn）

@@ -39,6 +39,9 @@
         <div id="ath-meta" style="color: var(--text-dim); font-size: 0.9rem; margin-left: auto;">- / -</div>
     </div>
 
+    <!-- 修正中（「修正」を押したまま確定し直していない）の得点の一覧。0件なら出さない -->
+    <div id="revise-banner" class="revise-banner"></div>
+
     <div id="dns-banner" class="dns-banner">
         <div class="dns-label">DNS</div>
         <div class="dns-sublabel">棄権 — 競技不参加</div>
@@ -188,7 +191,7 @@
     const setDoc = liveFirestore({ doc, getDoc, setDoc: fsSetDoc, updateDoc: fsUpdateDoc, onSnapshot, serverTimestamp }, db).setDoc;
     import { ensureAdmin } from "./auth.js";
     import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
-    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD } from "./shared.js";
+    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, listRevisingResults } from "./shared.js";
     import { calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（会場ディスプレイ・スコアビューアと共通）
     // 公開スコアボード（docs/realtime-score-spec.md）への書込。失敗しても、ここでの確定・削除は止めない
     import { boardPublish, boardDns, boardRemove } from "./board_client.js";
@@ -370,6 +373,8 @@
         });
         subSnap.forEach(d => submissions[d.id] = d.data());
         resSnap.forEach(d => results[d.id] = d.data());
+        resSnap.forEach(d => { if (isRevisingResult(d.data())) revisingMap[d.id] = d.data(); });
+        watchRevising();
 
         // 団体戦: チーム登録のあるカテゴリー(class|gender)を収集（ボタン表示判定用）
         teamCategoryKeys = new Set(teamSnap.docs.map(d => `${d.data().class || ''}|${d.data().gender || ''}`));
@@ -581,6 +586,7 @@
                 </div>`);
         });
         listEl.innerHTML = parts.join('');
+        renderReviseBanner();
     }
 
     window.setFilter = (key, val) => {
@@ -618,6 +624,8 @@
         const r = results[id];
         return (r?.published ? 'has-res' : (submissions[id] ? 'has-sub' : '')) +
                (r?.dns === true ? ' dns-dot' : '') +
+               // 修正中（「修正」を押したまま確定し直していない）: 確定し忘れに気づけるようオレンジの点線にする
+               (isRevisingNow(id) ? ' revising' : '') +
                // 内訳が黄色枠（D/E/ToF/HDのいずれか未確定・未入力）のまま確定された場合、目立たせる
                (r?.published && r?.confirmedIncomplete === true && isResultStillIncomplete(r, athletes.find(a => a.id === aid)?.type === 'synchro') ? ' confirmed-incomplete' : '') +
                (aid === athleteId && rid === round ? ' current' : '');
@@ -633,9 +641,73 @@
     // 変化しうるのは「今見ている選手・ラウンドのドット」だけであることを利用して省略する。
     function updateCurrentDot() {
         if (!athleteId || !round) return;
-        const dot = document.querySelector(`.r-dot[data-aid="${CSS.escape(athleteId)}"][data-rid="${round}"]`);
+        updateDot(athleteId, round);
+        renderReviseBanner();   // 今の選手が修正中になった／確定し直した
+    }
+    function updateDot(aid, rid) {
+        const dot = document.querySelector(`.r-dot[data-aid="${CSS.escape(aid)}"][data-rid="${rid}"]`);
         if (!dot) return; // フィルタ対象外で非表示中。再表示/フィルタ変更時にrenderSidebar()で反映される
-        dot.className = `r-dot ${dotStateClass(athleteId, round)}`;
+        dot.className = `r-dot ${dotStateClass(aid, rid)}`;
+    }
+
+    // ---- 修正中（「修正」を押したまま確定し直していない）の得点 ----
+    // 確定し直さないと、印刷用の順位表・会場ディスプレイの順位・決勝の演技順では「得点なし」になる
+    // （リアルタイムスコアだけは前の確定値を使う）。確定し忘れに気づけるよう、一覧のオレンジの点線と、画面上部の一覧で知らせる。
+    // ほかのパネルの CJP や記録主任が押した「修正」も分かるよう、未確定（published:false）の結果を監視する。
+    let revisingMap = {};   // docId -> data（修正中のものだけ）
+    let unsubRevising = null;
+    const curResId = () => (athleteId && round) ? `${eventId}_${athleteId}_${round}` : null;
+    // 今見ている演技は、個別の監視（watchScores）の最新値で判定する（「修正」を押した瞬間に反映される）
+    function isRevisingNow(id) {
+        return id === curResId() ? isRevisingResult(results[id]) : !!revisingMap[id];
+    }
+    function watchRevising() {
+        if (unsubRevising) return;
+        unsubRevising = onSnapshot(
+            query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)),
+            snap => {
+                const next = {};
+                snap.forEach(d => { const r = d.data(); if (isRevisingResult(r)) next[d.id] = r; });
+                const changed = [...new Set([...Object.keys(revisingMap), ...Object.keys(next)])]
+                    .filter(id => !!revisingMap[id] !== !!next[id]);
+                revisingMap = next;
+                if (!changed.length) return;   // 採点中の入力など、修正中の顔ぶれが変わらない更新は何もしない
+                changed.forEach(id => {
+                    if (id === curResId()) return;   // 今の演技は watchScores が更新する
+                    if (next[id]) {
+                        results[id] = next[id];
+                        updateDot(next[id].athleteId, next[id].round);
+                    } else {
+                        // 修正中でなくなった（ほかの画面で確定し直した等）。丸の色を正しくするため最新を読み直す
+                        getDoc(doc(db, 'results', id)).then(s => {
+                            if (id === curResId()) return;
+                            const old = results[id];
+                            if (s.exists()) results[id] = s.data(); else delete results[id];
+                            const r = results[id] || old;
+                            if (r?.athleteId && r?.round) updateDot(r.athleteId, r.round);
+                        }).catch(() => {});
+                    }
+                });
+                renderReviseBanner();
+            },
+            err => console.warn('修正中の得点の監視に失敗:', err.message)
+        );
+    }
+    function renderReviseBanner() {
+        const el = document.getElementById('revise-banner');
+        if (!el) return;
+        const m = { ...revisingMap };
+        const cur = curResId();
+        if (cur) { if (isRevisingResult(results[cur])) m[cur] = results[cur]; else delete m[cur]; }
+        const list = listRevisingResults(Object.values(m), athletes);
+        el.classList.toggle('show', list.length > 0);
+        if (!list.length) { el.innerHTML = ''; return; }
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        el.innerHTML = `<span>⚠ 「修正」を押したまま、確定し直していない得点が ${list.length} 件あります（確定するまで、順位表・会場ディスプレイの順位・決勝の演技順では得点なし）：</span>`
+            + list.map(x => {
+                const isCur = x.athleteId === athleteId && x.round === round;
+                return `<button type="button" class="rv-item${isCur ? ' current' : ''}" title="前に確定した得点: ${Number(x.total).toFixed(2)}" onclick="switchAthlete('${esc(x.athleteId)}','${esc(x.round)}')">${esc(x.cls)} ${esc(x.gender)} ${esc(x.name)}（${esc(x.roundLabel)}）${isCur ? ' ← 表示中' : ''}</button>`;
+            }).join('');
     }
 
     // ---- 選手切り替え（ページリロードなし） ----

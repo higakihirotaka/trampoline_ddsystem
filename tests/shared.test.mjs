@@ -6,7 +6,7 @@ const {
   round1, applyIfChanged, normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb,
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
-  tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList,
+  tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, listRevisingResults,
 } = await loadEsm('shared.js');
 
 test('round1: 浮動小数の誤差を小数第1位に丸める', () => {
@@ -272,4 +272,37 @@ test('buildIntroSteps: 一覧ページはクラス・性別の切れ目に入る
   assert.deepEqual(steps.map(s => s.type), ['athlete', 'athlete', 'classRoster', 'athlete', 'classRoster']);
   assert.equal(steps[2].className, 'C 男子');
   assert.equal(steps[2].athletes.length, 2);
+});
+
+test('isRevisingResult: 「修正」を押したまま確定し直していない（前に確定した合計点が残っている）ものだけ', () => {
+  assert.equal(isRevisingResult({ published: false, officialTotal: 59.69 }), true);
+  assert.equal(isRevisingResult({ published: false, officialTotal: 0 }), true);       // 0点でも確定したことがある
+  assert.equal(isRevisingResult({ published: true, officialTotal: 59.69 }), false);   // 確定済み
+  assert.equal(isRevisingResult({ published: false }), false);                        // 採点中（まだ一度も確定していない）
+  assert.equal(isRevisingResult({ officialTotal: 50 }), false);                       // published が無い
+  assert.equal(isRevisingResult({ published: false, officialTotal: 50, dns: true }), false);   // 棄権
+  assert.equal(isRevisingResult(null), false);
+});
+
+test('listRevisingResults: 修正中だけを、クラス・性別・登録順・ラウンド順に並べる（対象の絞り込みもできる）', () => {
+  const athletes = [
+    { id: 'a', name1: '山田 太郎', class: 'A', gender: '男子', order: 2 },
+    { id: 'b', name1: '佐藤 花子', class: 'A', gender: '女子', order: 1 },
+    { id: 'c', name1: '鈴木', name2: '田中', type: 'synchro', class: 'A', gender: '男子', order: 1 },
+  ];
+  const results = [
+    { athleteId: 'a', round: 'final', published: false, officialTotal: 30.46 },
+    { athleteId: 'a', round: 'pre1', published: false, officialTotal: 59.69 },
+    { athleteId: 'a', round: 'pre2', published: true, officialTotal: 59.5 },     // 確定済み → 出さない
+    { athleteId: 'b', round: 'pre1', published: false, officialTotal: 38.98 },
+    { athleteId: 'c', round: 'pre1', published: false, officialTotal: 40 },
+    { athleteId: 'x', round: 'pre1', published: false, officialTotal: 10 },      // 名簿にいない → 出さない
+  ];
+  const all = listRevisingResults(results, athletes);
+  assert.deepEqual(all.map(x => `${x.name}|${x.roundLabel}`), ['鈴木 / 田中|予選1', '山田 太郎|予選1', '山田 太郎|決勝', '佐藤 花子|予選1']);
+  assert.equal(all[1].total, 59.69);
+  assert.equal(all[1].cls, 'A');
+  assert.equal(all[1].gender, '男子');
+  const preOnly = listRevisingResults(results, athletes, { rounds: ['pre1', 'pre2'], athleteFilter: a => a.gender === '男子' && a.type !== 'synchro' });
+  assert.deepEqual(preOnly.map(x => `${x.athleteId}|${x.round}`), ['a|pre1']);
 });

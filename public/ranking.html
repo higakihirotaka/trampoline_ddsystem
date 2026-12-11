@@ -144,8 +144,14 @@
     .col-tm-name { width:150px; }
     .col-tm-mem  { width:150px; }
 
+    /* 修正中（CJPで「修正」を押したまま確定し直していない）の得点の警告。画面だけに出し、印刷はしない */
+    .revise-warn { background:#fff7ed; border:2px solid #f97316; color:#9a3412; border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:.85rem; font-weight:700; line-height:1.6; }
+    .revise-warn ul { margin:4px 0 0 1.2em; padding:0; font-weight:600; }
+    .menu-prog .prog-revise { color:#ea580c; margin-left:4px; }
+
     @media print {
       .controls { display:none !important; }
+      .revise-warn { display:none !important; }
       body { background:#fff; font-size:11px; }
       .print-area { padding:0; }
       /* 権利表記: 各ページの下の余白に小さく（リアルタイムスコアと同じ文言。表の領域は減らない） */
@@ -213,7 +219,7 @@
   import { getDocs, getDoc, doc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
   import { skillEDeductions, fmtSkillEDed } from "./scoring.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList } from "./shared.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, listRevisingResults } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
@@ -497,9 +503,13 @@
         isDone = a => { const r = res(a.id, 'final'); return r?.published === true || r?.dns === true; };
       }
       const done = list.filter(isDone).length;
-      el.textContent = `${done}/${list.length}`;
+      // 修正中（CJPで「修正」を押したまま確定し直していない）の演技の数
+      const rvRounds = kind === 'q' ? ['pre1', 'pre2'] : ['final'];
+      const nRevising = list.reduce((n, a) => n + rvRounds.filter(r => isRevisingResult(res(a.id, r))).length, 0);
+      el.innerHTML = `${done}/${list.length}` + (nRevising ? `<span class="prog-revise">⚠修正中${nRevising}</span>` : '');
       el.classList.toggle('done', list.length > 0 && done === list.length);
-      el.title = (kind === 'q' ? '予選' : '決勝') + ': 対象' + list.length + '人中、スコア確定' + done + '人（棄権は確定扱い）';
+      el.title = (kind === 'q' ? '予選' : '決勝') + ': 対象' + list.length + '人中、スコア確定' + done + '人（棄権は確定扱い）'
+        + (nRevising ? `\n修正中: ${nRevising}件（CJPで「修正」を押したまま確定し直していない。確定するまで順位表では得点なし）` : '');
     });
   }
 
@@ -517,8 +527,41 @@
   }
 
   window.printRanking = function() {
+    if (!confirmRevising(sheetRevising)) return;
     window.print();
   };
+
+  // ---- 修正中（CJPで「修正」を押したまま確定し直していない）の得点 ----
+  // この表は確定（published）した得点だけを使うので、修正中の得点は「得点なし」になる。
+  // 確定し忘れに気づけるよう、画面の上に警告を出し、印刷の前にも確認する（警告は印刷しない）。
+  let sheetRevising = [];   // 表示中の表に関係する修正中の得点
+  async function fetchRevising() {
+    try {
+      const snap = await getDocs(query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)));
+      return snap.docs.map(d => d.data()).filter(isRevisingResult);
+    } catch (e) { console.warn('修正中の得点の取得に失敗:', e.message); return []; }
+  }
+  // 表に関係する修正中の得点（予選の表=予選、決勝の表=予選と決勝（合計で使うことがあるため）、団体=予選）
+  function revisingForSheet(revResults, fType, fClass, fGender, fRound) {
+    const rounds = fType === 'team' || fRound === 'qualifying' ? ['pre1', 'pre2']
+      : fRound === 'final' ? ['pre1', 'pre2', 'final'] : [fRound];
+    const type = fType === 'team' ? 'individual' : fType;
+    return listRevisingResults(revResults, athletes, { rounds, athleteFilter: a =>
+      (fRound !== 'final' || a.finalOrder != null)   // 決勝の表に出るのは、試技順が決まった選手だけ
+      && (a.type || 'individual') === type && (!fClass || (a.class || a.category || '') === fClass) && (!fGender || (a.gender || '') === fGender) });
+  }
+  const revItemText = x => `${x.cls} ${x.gender} ${x.name}（${x.roundLabel}）前に確定した得点 ${Number(x.total).toFixed(2)}`;
+  function revisingWarnHtml(list) {
+    if (!list.length) return '';
+    return `<div class="revise-warn">⚠ CJP で「修正」を押したまま、確定し直していない得点が ${list.length} 件あります。確定し直すまで、この表では「得点なし」として計算しています（この警告は印刷されません）。
+      <ul>${list.map(x => `<li>${esc(revItemText(x))}</li>`).join('')}</ul></div>`;
+  }
+  function confirmRevising(list) {
+    if (!list.length) return true;
+    const lines = list.slice(0, 15).map(x => '・' + revItemText(x));
+    if (list.length > 15) lines.push(`ほか ${list.length - 15} 件`);
+    return confirm(`CJP で「修正」を押したまま、確定し直していない得点が ${list.length} 件あります。\n確定し直すまで、順位表では「得点なし」になっています。\n\n${lines.join('\n')}\n\nこのまま印刷しますか？`);
+  }
 
   // published な結果を {athleteId: {round: result}} で取得
   async function fetchResultsByAth() {
@@ -898,24 +941,29 @@
     setPrintTitle([typeLabel, fClass, fGender, fType === 'team' ? '' : roundLabel].filter(Boolean).join('_'));
     output.innerHTML = '<div class="loading">読み込み中...</div>';
     const classRules = normalizeClassRules(tourData.classRules);
-    const byAth = await fetchResultsByAth();
+    const [byAth, revResults] = await Promise.all([fetchResultsByAth(), fetchRevising()]);
+    sheetRevising = revisingForSheet(revResults, fType, fClass, fGender, fRound);
+    const warn = revisingWarnHtml(sheetRevising);
 
     // 団体カテゴリー（予選集計・ラウンド/決勝進出/リザーブ設定は不使用）
     if (fType === 'team') {
       const section = buildTeamSectionHtml(fClass, fGender, byAth, classRules);
       if (!section) { output.innerHTML = '<div class="no-data">該当するチームがいません</div>'; return; }
-      output.innerHTML = buildSheetHeaderHtml() + section;
+      output.innerHTML = warn + buildSheetHeaderHtml() + section;
       return;
     }
 
     const section = buildGroupSectionHtml(fType, fClass, fGender, fRound, byAth, classRules, nQual, nResv);
     if (!section) { output.innerHTML = '<div class="no-data">該当する選手がいません</div>'; return; }
-    output.innerHTML = buildSheetHeaderHtml() + section;
+    output.innerHTML = warn + buildSheetHeaderHtml() + section;
   };
 
   // 全クラス印刷（クラス設定順／男子→女子／予選→決勝、クラス・性別が変わるとページ送り）
   // 決勝進出人数・リザーブは大会設定（classRules）に保存済みの値をそのまま使う。
   window.printAllClasses = async function() {
+    // 印刷するのは個人・シンクロの予選と決勝なので、その全部の修正中を確かめる（決勝は、試技順が決まって表に出る選手だけ）
+    const allRevising = listRevisingResults((await fetchRevising()).filter(r => r.round !== 'final' || athletes.find(a => a.id === r.athleteId)?.finalOrder != null), athletes);
+    if (!confirmRevising(allRevising)) return;
     const output = document.getElementById('output');
     output.innerHTML = '<div class="loading">全クラスを読み込み中...</div>';
     const classRules = normalizeClassRules(tourData.classRules);
