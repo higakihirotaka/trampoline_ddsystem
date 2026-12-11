@@ -14,7 +14,7 @@ export { assertFails, assertSucceeds, F };
 export async function makeEnv(projectId = 'demo-trampoline') {
   const env = await initializeTestEnvironment({
     projectId,
-    firestore: { rules: fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8'), host: '127.0.0.1', port: 8080 },
+    firestore: { rules: fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8'), host: '127.0.0.1', port: 8081 },
   });
   // 管理者の登録（admins/{uid} があれば管理者）は、ルールを無効にして直接入れる
   await env.withSecurityRulesDisabled(async ctx => { await F.setDoc(F.doc(ctx.firestore(), 'admins', 'adm1'), { email: 'admin@example.com' }); });
