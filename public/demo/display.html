@@ -1356,7 +1356,7 @@
   import { liveFirestore } from "./live_doc.js";
   // 大会ドキュメントの監視だけ、分割（live_doc.js）に対応させる。既定（dual）では従来と同じ。それ以外の参照は、そのまま通る
   const onSnapshot = liveFirestore({ doc, getDoc, onSnapshot: fsOnSnapshot }, db).onSnapshot;
-  import { normalizeClassRules, calcBonus, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, round1, buildIntroSteps, resolveEJudgeCount, parseDDRule, calcCardDD } from "./shared.js";
+  import { normalizeClassRules, calcBonus, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, round1, buildIntroSteps, resolveEJudgeCount, parseDDRule, calcCardDD, teamRoutineComp, rankTeamList } from "./shared.js";
   import { middle2, synchroEDed, calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（CJP画面・スコアビューアと共通）
   import { startWarmupTicker, overlayConfig, overlayVisible, serverNow } from "./warmup_timer.js";
   import { displayNameFromParam, effectiveTour, resolveScene, BASE_DISPLAY } from "./venue_scene.js";
@@ -2104,60 +2104,28 @@
       return (t.class || '') === classVal && (t.gender || '') === genderVal;
     });
     const resultDocs = await _getPublishedResultDocs();
-    // 棄権・未実施は全項目0
-    const comp = r => (r.dns === true)
-      ? { total: 0, T: 0, H: 0, D: 0 }
-      : { total: r.officialTotal ?? 0, T: r.tof ?? 0, H: r.hd?.total ?? 0, D: r.officialD ?? 0 };
     const byAth = {};
     resultDocs.forEach(d => {
       const r = d.data();
       if (r.round !== 'pre1' && r.round !== 'pre2') return;
-      (byAth[r.athleteId] ||= {})[r.round] = comp(r);
+      (byAth[r.athleteId] ||= {})[r.round] = r;
     });
-    const ZERO = { total: 0, T: 0, H: 0, D: 0 };
-    const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
-
-    const teams = teamDocs.map(td => {
+    // 得点・同点の決め方は shared.js の rankTeamList（印刷用の順位表・リアルタイムスコアと同じ）。棄権・未実施は全項目0
+    const teams = rankTeamList(teamDocs.map(td => {
       const t = td.data();
-      const members = (t.memberIds || []).map(id => {
-        const ath  = athleteMap[id];
-        const name = ath ? (ath.name1 || id) : id;
-        const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
-        const p1 = p1raw || ZERO, p2 = p2raw || ZERO;
-        const p1has = p1raw != null, p2has = p2raw != null; // その本の結果が存在するか（＝演技済みか）
-        if (scoreMode === 'best') {
-          const useP2 = p2.total > p1.total;
-          const adopt = useP2 ? p2 : p1; // 採用演技（合計が高い方）
-          return { name, score: adopt.total, T: adopt.T, H: adopt.H, D: adopt.D, p1, p2, p1has, p2has, adoptRoutine: useP2 ? 2 : 1 };
-        }
-        return { name, p1, p2, p1has, p2has };
-      });
-      let score, tbT, tbH, tbD;
-      if (scoreMode === 'best') {
-        score = top3(members.map(m => m.score));
-        tbT   = top3(members.map(m => m.T));
-        tbH   = top3(members.map(m => m.H));
-        tbD   = top3(members.map(m => m.D));
-        members.sort((a, b) => b.score - a.score);
-        members.forEach((m, i) => { m._count = i < 3; }); // 上位3名を採用表示
-      } else {
-        score = top3(members.map(m => m.p1.total)) + top3(members.map(m => m.p2.total));
-        tbT   = top3(members.map(m => m.p1.T)) + top3(members.map(m => m.p2.T));
-        tbH   = top3(members.map(m => m.p1.H)) + top3(members.map(m => m.p2.H));
-        tbD   = top3(members.map(m => m.p1.D)) + top3(members.map(m => m.p2.D));
-      }
-      return { teamName: t.teamName || '—', members, score, tbT, tbH, tbD };
-    });
-    // 団体得点 → T → H → D の降順
-    teams.sort((a, b) => b.score - a.score || b.tbT - a.tbT || b.tbH - a.tbH || b.tbD - a.tbD);
-    // 同点（得点・T・H・D が完全一致）は同順位にする（ranking.htmlのbuildTeamSectionHtmlと同一ロジック）。
-    // これが無いと会場ディスプレイの団体順位だけ単純な連番になり、印刷用順位表と数字が食い違う。
-    let _trRank = 0, _trPrevKey = null;
-    teams.forEach((t, i) => {
-      const k = `${t.score}|${t.tbT}|${t.tbH}|${t.tbD}`;
-      if (k !== _trPrevKey) { _trRank = i + 1; _trPrevKey = k; }
-      t.rank = _trRank;
-    });
+      return {
+        teamName: t.teamName || '—',
+        members: (t.memberIds || []).map(id => {
+          const ath = athleteMap[id];
+          const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
+          return {
+            name: ath ? (ath.name1 || id) : id,
+            p1: teamRoutineComp(p1raw), p2: teamRoutineComp(p2raw),
+            p1has: p1raw != null, p2has: p2raw != null,   // その本の結果が存在するか（＝演技済みか）
+          };
+        }),
+      };
+    }), scoreMode);
     return { teams, scoreMode, numPre };
   }
 
@@ -2192,7 +2160,7 @@
     const pageTeams = _trTeams.slice(page * TR_PER_PAGE, page * TR_PER_PAGE + TR_PER_PAGE);
     const topScore = _trTeams[0]?.score ?? 0;   // 1位（全体の先頭）のスコア = GAP の基準
     const listHtml = pageTeams.map((t, i) => {
-      // t.rank は computeTeamRanking() で同点を同順位として付与済み
+      // t.rank は computeTeamRanking()（shared.js の rankTeamList）で同点を同順位として付与済み
       const rank = t.rank ?? (page * TR_PER_PAGE + i + 1);
       const rcls = rank <= 3 ? ` r${rank}` : '';
       const twoRtn = _trNumPre === 2;   // 予選2本ならRtn1/Rtn2で両本表示（採点方式に関係なく）
@@ -2204,7 +2172,7 @@
         if (!m) { mems += `<div class="tr-mem tr-mem-empty"></div>`; continue; }
         if (!twoRtn) {
           // 予選1本: 単一得点（best=採用スコア・不採用選手は取り消し線）。未演技は空欄
-          const cls = isBest ? (m._count ? 'count' : 'drop') : '';
+          const cls = isBest ? (m.counted ? 'count' : 'drop') : '';
           const val = isBest ? m.score : m.p1.total;
           const disp = m.p1has ? val.toFixed(2) : '';
           mems += `<div class="tr-mem ${cls}"><span class="tr-mem-name">${m.name}</span>` +
@@ -2215,9 +2183,9 @@
           const d2 = m.p2has ? m.p2.total.toFixed(2) : '';
           let memCls = '', s1 = '', s2 = '';
           if (isBest) {
-            memCls = m._count ? 'count' : 'drop';
+            memCls = m.counted ? 'count' : 'drop';
             // 取り消し線は値のある本にのみ付ける（空欄には付けない）
-            if (m._count) { if (m.adoptRoutine === 1) { if (m.p2has) s2 = 'struck'; } else { if (m.p1has) s1 = 'struck'; } }
+            if (m.counted) { if (m.adopt === 1) { if (m.p2has) s2 = 'struck'; } else { if (m.p1has) s1 = 'struck'; } }
           }
           mems += `<div class="tr-mem ${memCls}"><span class="tr-mem-name">${m.name}</span>` +
                   `<span class="tr-mem-scores"><span class="${s1}">${d1}</span><span class="${s2}">${d2}</span></span></div>`;

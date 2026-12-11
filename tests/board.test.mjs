@@ -9,7 +9,7 @@ const {
   listGroups, buildIndex, buildMeta, buildSkeleton, isAdoptable, buildAll, rowPath, nest, createBoardWriter,
   rankGroup, rankTeams, INDEX_ID, resultTime,
 } = B;
-const sharedFns = { calcQualifyingScore: S.calcQualifyingScore, calcQualifyingTb: S.calcQualifyingTb, calcFinalScore: S.calcFinalScore, compareRankEntries: S.compareRankEntries, assignRanks: S.assignRanks, extractTbScores: S.extractTbScores };
+const sharedFns = { calcQualifyingScore: S.calcQualifyingScore, calcQualifyingTb: S.calcQualifyingTb, calcFinalScore: S.calcFinalScore, compareRankEntries: S.compareRankEntries, assignRanks: S.assignRanks, extractTbScores: S.extractTbScores, rankTeamList: S.rankTeamList };
 const dd = { calcCardDD: S.calcCardDD, parseDDRule: S.parseDDRule };
 
 // ---------- 共通の入力 ----------
@@ -403,7 +403,7 @@ test('団体（ベスト方式）: 各選手のベストの上位3名の合計�
   const roster = { a: person('A'), b: person('B'), c: person('C'), d: person('D'), e: person('E') };
   const rows = { a: { pre1: rt(40), pre2: rt(48) }, b: { pre1: rt(45) }, c: { pre1: rt(30) }, d: { pre1: rt(20) }, e: { pre1: rt(35), pre2: rt(10) } };
   const teams = [{ name: '甲', members: ['a', 'b', 'c', 'd'] }, { name: '乙', members: ['e'] }];
-  const t = rankTeams(doc({ numPre: 2, scoreMode: 'best' }, roster, rows, teams));
+  const t = rankTeams(doc({ numPre: 2, scoreMode: 'best' }, roster, rows, teams), sharedFns);
   assert.deepEqual(t.map(x => [x.name, x.rank, x.score]), [['甲', 1, 123], ['乙', 2, 35]]);
   const m = t[0].members;
   assert.deepEqual(m.map(x => [x.id, x.score, x.adopt, x.counted]), [['a', 48, 2, true], ['b', 45, 1, true], ['c', 30, 1, true], ['d', 20, 1, false]]);
@@ -412,16 +412,16 @@ test('団体（ベスト方式）: 各選手のベストの上位3名の合計�
 test('団体（合計方式）: 1本目と2本目を、それぞれ上位3名。棄権は0点', () => {
   const roster = { a: person('A'), b: person('B'), c: person('C') };
   const rows = { a: { pre1: rt(10), pre2: rt(20) }, b: { pre1: rt(30), pre2: { at: 1, dns: true } }, c: { pre1: rt(5), pre2: rt(25) } };
-  const t = rankTeams(doc({ numPre: 2, scoreMode: 'total' }, roster, rows, [{ name: '甲', members: ['a', 'b', 'c'] }]));
+  const t = rankTeams(doc({ numPre: 2, scoreMode: 'total' }, roster, rows, [{ name: '甲', members: ['a', 'b', 'c'] }]), sharedFns);
   assert.equal(t[0].score, (10 + 30 + 5) + (20 + 0 + 25));
 });
 
 test('団体: 完全な同点は同順位。チームが無いクラスは空', () => {
   const roster = { a: person('A'), b: person('B') };
   const rows = { a: { pre1: rt(40) }, b: { pre1: rt(40) } };
-  const t = rankTeams(doc({}, roster, rows, [{ name: '甲', members: ['a'] }, { name: '乙', members: ['b'] }]));
+  const t = rankTeams(doc({}, roster, rows, [{ name: '甲', members: ['a'] }, { name: '乙', members: ['b'] }]), sharedFns);
   assert.deepEqual(t.map(x => x.rank), [1, 1]);
-  assert.deepEqual(rankTeams(doc({}, roster, rows)), []);
+  assert.deepEqual(rankTeams(doc({}, roster, rows), sharedFns), []);
 });
 
 test('書込: 戻り値で、新規に作ったか分かる。目次は、無いときだけ書く（読むのは1回）', async () => {

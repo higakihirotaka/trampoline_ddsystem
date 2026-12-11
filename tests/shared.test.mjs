@@ -6,7 +6,7 @@ const {
   round1, applyIfChanged, normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb,
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
-  tbOrderOf, routineTotal, isQualifyingDns,
+  tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList,
 } = await loadEsm('shared.js');
 
 test('round1: 浮動小数の誤差を小数第1位に丸める', () => {
@@ -155,6 +155,48 @@ test('isQualifyingDns: 予選の演技がどれも得点なしで、どれかが
   assert.equal(isQualifyingDns(dns, waiting, 2), true); // 2本目がまだでも、得点が1つも無いあいだは棄権の枠
   assert.equal(isQualifyingDns(waiting, waiting, 2), false);  // 演技待ち
   assert.equal(isQualifyingDns(dns, ok, 1), true);     // 予選1本なら、1本目の棄権で棄権
+});
+
+// ---------- 団体の順位 ----------
+const tc = (total, T = 0, H = 0, D = 0) => ({ total, T, H, D });
+const mem = (id, p1, p2) => ({ id, p1, p2 });
+
+test('teamRoutineComp: result から得点・T・H・D。棄権と未実施は0', () => {
+  assert.deepEqual(teamRoutineComp({ officialTotal: 50, tof: 15, hd: { total: 9 }, officialD: 12 }), tc(50, 15, 9, 12));
+  assert.deepEqual(teamRoutineComp({ officialTotal: 50, dns: true }), tc(0));
+  assert.deepEqual(teamRoutineComp(null), tc(0));
+});
+
+test('rankTeamList（ベスト方式）: 選手ごとに良い方の本、その上位3名の合計。T・H・D は、採用した本の値の上位3つの合計（今までの計算のまま）', () => {
+  const t = rankTeamList([{ name: '甲', members: [mem('a', tc(40, 1, 1, 1), tc(48, 2, 2, 2)), mem('b', tc(45, 3, 3, 3), null), mem('c', tc(30, 4, 4, 4)), mem('d', tc(20, 9, 9, 9))] }], 'best');
+  assert.equal(t[0].score, 123);
+  assert.deepEqual([t[0].T, t[0].H, t[0].D], [16, 16, 16]);   // 9（d）+4（c）+3（b）。得点で数えない d の値も入る
+  assert.deepEqual(t[0].members.map(m => [m.id, m.adopt, m.counted]), [['a', 2, true], ['b', 1, true], ['c', 1, true], ['d', 1, false]]);
+});
+
+test('rankTeamList（合計方式）: 1本目の上位3名＋2本目の上位3名。数えた本が分かる', () => {
+  const t = rankTeamList([{ members: [mem('a', tc(10), tc(20)), mem('b', tc(30), tc(1)), mem('c', tc(5), tc(25)), mem('d', tc(6), tc(2))] }], 'total');
+  assert.equal(t[0].score, (30 + 10 + 6) + (25 + 20 + 2));
+  assert.deepEqual(t[0].members.map(m => [m.id, m.c1, m.c2]), [['b', true, false], ['a', true, true], ['c', false, true], ['d', true, true]]);
+});
+
+test('rankTeamList: 同点は T → H → D。すべて同じなら同順位（次は飛ばす）', () => {
+  const t = rankTeamList([
+    { name: 'A', members: [mem('a', tc(50, 10, 9, 8))] },
+    { name: 'B', members: [mem('b', tc(50, 11, 9, 8))] },
+    { name: 'C', members: [mem('c', tc(50, 10, 9, 8))] },
+    { name: 'D', members: [mem('d', tc(40))] },
+  ], 'best');
+  assert.deepEqual(t.map(x => [x.name, x.rank]), [['B', 1], ['A', 2], ['C', 2], ['D', 4]]);
+});
+
+test('rankTeamList: 足し算の誤差で団体得点がわずかに違っても、同じ得点として比べる（個人の順位と同じく小数第3位）', () => {
+  // 28.96+44.55+22.85 = 96.35999999999999、28.94+44.57+22.85 = 96.36000000000001（どちらも 96.36）
+  const t = rankTeamList([
+    { name: 'A', members: [mem('a1', tc(28.96)), mem('a2', tc(44.55)), mem('a3', tc(22.85))] },
+    { name: 'B', members: [mem('b1', tc(28.94)), mem('b2', tc(44.57)), mem('b3', tc(22.85))] },
+  ], 'best');
+  assert.deepEqual(t.map(x => x.rank), [1, 1]);
 });
 
 test('calcBonus: 男子は6本目から、女子・混合は3本目から +0.3', () => {

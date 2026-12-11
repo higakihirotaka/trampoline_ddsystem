@@ -223,6 +223,74 @@ export function assignRanks(entries) {
 }
 
 // ============================================================
+// 団体の順位（予選のみ）
+// 印刷用の順位表（ranking.html）・会場ディスプレイ（display.html）・リアルタイムスコア（board.js）で同じ計算を使う
+// ============================================================
+
+const TEAM_ZERO = Object.freeze({ total: 0, T: 0, H: 0, D: 0 });
+
+/**
+ * 団体の計算に使う、1本の演技の得点（Firestore の result から）。棄権（dns）・未実施は全部0。
+ * @param {object|null} r  result document data
+ * @returns {{ total:number, T:number, H:number, D:number }}
+ */
+export function teamRoutineComp(r) {
+  if (!r || r.dns === true) return TEAM_ZERO;
+  return { total: r.officialTotal ?? 0, T: r.tof ?? 0, H: r.hd?.total ?? 0, D: r.officialD ?? 0 };
+}
+
+/** 団体の比べ方: 団体得点（小数第3位で比べる）→ T → H → D。個人の compareRankEntries と同じ考え方 */
+export function compareTeams(a, b) {
+  const as3 = Math.round(a.score * 1000) / 1000, bs3 = Math.round(b.score * 1000) / 1000;
+  if (bs3 !== as3) return bs3 - as3;
+  for (const k of ['T', 'H', 'D']) if (Math.abs(b[k] - a[k]) > 1e-9) return b[k] - a[k];
+  return 0;
+}
+
+/**
+ * 団体の得点と順位を付ける。上位3名の合計。
+ *  ・ベスト方式: 選手ごとに2本のうち良い方（同点なら1本目）を採用し、その上位3名
+ *  ・合計方式:   1本目の上位3名 ＋ 2本目の上位3名
+ * T・H・D も同じ選手・同じ本で合計し、同点のときに使う。得点・T・H・D がすべて同じなら同順位。
+ *
+ * 各メンバーには p1 / p2（teamRoutineComp の形）を入れて渡す。ほかの項目（名前など）はそのまま残る。
+ * 付け足すもの:
+ *   メンバー: ベスト方式 → score, T, H, D, adopt（採用した本 1/2）, counted（上位3名か）
+ *             合計方式   → c1, c2（その本が上位3名に入ったか）
+ *             メンバーは、ベスト方式は採用点の高い順、合計方式は2本の合計の高い順に並べ替える
+ *   チーム:   score, T, H, D, rank。チームは順位の順に並べ替えて返す
+ * @param {Array<{ members: Array<{ p1, p2 }> }>} teams
+ * @param {'best'|'total'} scoreMode
+ * @returns {Array} 同じチームの配列（並べ替え済み）
+ */
+export function rankTeamList(teams, scoreMode) {
+  const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
+  for (const t of teams) {
+    const ms = t.members;
+    for (const m of ms) { m.p1 ||= TEAM_ZERO; m.p2 ||= TEAM_ZERO; }
+    if (scoreMode === 'best') {
+      for (const m of ms) {
+        const use2 = m.p2.total > m.p1.total, ad = use2 ? m.p2 : m.p1;
+        Object.assign(m, { score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1 });
+      }
+      for (const k of ['score', 'T', 'H', 'D']) t[k] = top3(ms.map(m => m[k]));
+      ms.sort((a, b) => b.score - a.score);
+      ms.forEach((m, i) => { m.counted = i < 3; });
+    } else {
+      t.score = top3(ms.map(m => m.p1.total)) + top3(ms.map(m => m.p2.total));
+      for (const k of ['T', 'H', 'D']) t[k] = top3(ms.map(m => m.p1[k])) + top3(ms.map(m => m.p2[k]));
+      const in1 = new Set([...ms].sort((a, b) => b.p1.total - a.p1.total).slice(0, 3));
+      const in2 = new Set([...ms].sort((a, b) => b.p2.total - a.p2.total).slice(0, 3));
+      ms.forEach(m => { m.c1 = in1.has(m); m.c2 = in2.has(m); });
+      ms.sort((a, b) => (b.p1.total + b.p2.total) - (a.p1.total + a.p2.total));
+    }
+  }
+  teams.sort(compareTeams);
+  teams.forEach((t, i) => { t.rank = i > 0 && compareTeams(t, teams[i - 1]) === 0 ? teams[i - 1].rank : i + 1; });
+  return teams;
+}
+
+// ============================================================
 
 /**
  * トランポリン競技ボーナス点計算 (FIG規則)

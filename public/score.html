@@ -925,7 +925,7 @@
 <script type="module">
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { db } from "./firebase-config.js";
-import { calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, extractTbScores } from "./shared.js";
+import { calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, extractTbScores, rankTeamList } from "./shared.js";
 import { INDEX_ID, BOARD_COLLECTION, rankGroup, rankTeams } from "./board.js";
 
 // 観客・コーチ向けの公開スコアページ（docs/realtime-score-spec.md）。
@@ -933,7 +933,7 @@ import { INDEX_ID, BOARD_COLLECTION, rankGroup, rankTeams } from "./board.js";
 const params = new URLSearchParams(location.search);
 const eventId = params.get('event') || '';
 
-const SHARED = { calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, extractTbScores };
+const SHARED = { calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, extractTbScores, rankTeamList };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const f2 = v => v != null ? Number(v).toFixed(2) : null;
@@ -1076,7 +1076,7 @@ function waitingRow(r, g, label) {
 }
 
 function teamHtml(d) {
-  const teams = rankTeams(d);
+  const teams = rankTeams(d, SHARED);
   const rule = d.meta?.rule || {}, scoreMode = rule.scoreMode || 'best', two = (rule.numPre ?? 1) >= 2;
   const cell = (has, v, use) => `<span><i style="font-style:normal" class="${use ? 'use' : 'drop'}">${has ? f2(v) : '–'}</i></span>`;
   // 一覧は1行（順位・チーム名・得点）。タップで、選手ごとの得点を開く

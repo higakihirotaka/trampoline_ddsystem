@@ -491,43 +491,24 @@ export function rankGroup(doc, phase, S) {
 }
 
 /**
- * 団体の順位（予選のみ）。上位3名の合計。ベスト方式は2本のうち良い方、合計方式は1本目と2本目をそれぞれ上位3名。
- * 同点は、合計→T→H→D の順で比べ、すべて同じなら同順位（ranking.html と同じ）。
+ * 団体の順位（予選のみ）。得点・同点の決め方は shared.js の rankTeamList（印刷用の順位表・会場ディスプレイと同じ）。
+ * 上位3名の合計。ベスト方式は2本のうち良い方、合計方式は1本目と2本目をそれぞれ上位3名。棄権・未実施は0点。
+ * @param {object} doc  表示用データ（meta.rule / meta.roster / meta.teams / rows）
+ * @param {{ rankTeamList: Function }} S  shared.js の関数
  * @returns {Array<{ rank, name, score, T, H, D, members: Array }>}
  */
-export function rankTeams(doc) {
+export function rankTeams(doc, S) {
   const rule = doc?.meta?.rule || {};
   const scoreMode = rule.scoreMode || 'best', numPre = rule.numPre ?? 1;
   const roster = doc?.meta?.roster || {}, rows = doc?.rows || {};
-  const ZERO = { total: 0, T: 0, H: 0, D: 0 };
-  const comp = r => (!r || r.dns === true) ? ZERO : { total: r.total ?? 0, T: r.tof ?? 0, H: r.hd ?? 0, D: r.d ?? 0 };
-  const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
-  const teams = (doc?.meta?.teams || []).map(t => {
-    const members = (t.members || []).map(id => {
+  const comp = r => (!r || r.dns === true) ? null : { total: r.total ?? 0, T: r.tof ?? 0, H: r.hd ?? 0, D: r.d ?? 0 };   // null は0点（rankTeamList が0にする）
+  const teams = (doc?.meta?.teams || []).map(t => ({
+    name: t.name || '–', numPre,
+    members: (t.members || []).map(id => {
       const raw1 = rows[id]?.pre1, raw2 = rows[id]?.pre2;
-      const p1 = comp(raw1), p2 = comp(raw2);
-      const base = { id, name: roster[id]?.n1 || id, p1, p2, has1: raw1 != null, has2: raw2 != null };
-      if (scoreMode === 'best') { const use2 = p2.total > p1.total; const ad = use2 ? p2 : p1; return { ...base, score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1 }; }
-      return base;
-    });
-    let score, T, H, D;
-    if (scoreMode === 'best') {
-      score = top3(members.map(m => m.score)); T = top3(members.map(m => m.T)); H = top3(members.map(m => m.H)); D = top3(members.map(m => m.D));
-      members.sort((a, b) => b.score - a.score); members.forEach((m, i) => { m.counted = i < 3; });
-    } else {
-      score = top3(members.map(m => m.p1.total)) + top3(members.map(m => m.p2.total));
-      T = top3(members.map(m => m.p1.T)) + top3(members.map(m => m.p2.T));
-      H = top3(members.map(m => m.p1.H)) + top3(members.map(m => m.p2.H));
-      D = top3(members.map(m => m.p1.D)) + top3(members.map(m => m.p2.D));
-      const i1 = [...members].sort((a, b) => b.p1.total - a.p1.total).slice(0, 3).map(m => m.id);
-      const i2 = [...members].sort((a, b) => b.p2.total - a.p2.total).slice(0, 3).map(m => m.id);
-      members.forEach(m => { m.c1 = i1.includes(m.id); m.c2 = i2.includes(m.id); });
-      members.sort((a, b) => (b.p1.total + b.p2.total) - (a.p1.total + a.p2.total));
-    }
-    return { name: t.name || '–', members, score, T, H, D, numPre };
-  });
-  teams.sort((a, b) => b.score - a.score || b.T - a.T || b.H - a.H || b.D - a.D);
-  let rank = 0, prev = null;
-  teams.forEach((t, i) => { const k = `${t.score}|${t.T}|${t.H}|${t.D}`; if (k !== prev) { rank = i + 1; prev = k; } t.rank = rank; });
+      return { id, name: roster[id]?.n1 || id, p1: comp(raw1), p2: comp(raw2), has1: raw1 != null, has2: raw2 != null };
+    }),
+  }));
+  S.rankTeamList(teams, scoreMode);
   return teams;
 }
