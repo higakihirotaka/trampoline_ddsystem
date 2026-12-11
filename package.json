@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "start": "node server.js",
-    "test:emulator": "firebase emulators:exec --only firestore --project demo-trampoline \"node --test tests/emulator/*.test.mjs\""
+    "test:emulator": "firebase emulators:exec --only firestore --project demo-trampoline \"node --test tests/emulator/*.test.mjs\"",
+    "backup": "node tools/backup_firestore.mjs"
   },
   "repository": {
     "type": "git",

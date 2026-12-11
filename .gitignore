@@ -81,3 +81,6 @@ nul
 # 以前 export_code.ps1（削除済み）が作っていたソース一覧。手元に残っていても管理しない
 public/gemini_review_code.txt
 tools/demo_raw.json
+
+# tools/backup_firestore.mjs の書き出し先（選手の氏名などを含むので git に入れない）
+backups/
