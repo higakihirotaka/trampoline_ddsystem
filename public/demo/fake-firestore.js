@@ -39,11 +39,13 @@ const clone = v => {
   return v;
 };
 
-/** 保存用のデータに含まれる {__ts: ミリ秒} を Timestamp にする（ダミーデータの取り込み用） */
+/** 保存用のデータに含まれる {__ts: ミリ秒} や {__rel: ページを開いた時刻からの差（ミリ秒）} を Timestamp にする（ダミーデータの取り込み用） */
+const LOADED_AT = Date.now();
 const revive = v => {
   if (Array.isArray(v)) return v.map(revive);
   if (isPlain(v)) {
     if (Object.keys(v).length === 1 && typeof v.__ts === 'number') return new Timestamp(v.__ts);
+    if (Object.keys(v).length === 1 && typeof v.__rel === 'number') return new Timestamp(LOADED_AT + v.__rel);
     const o = {}; for (const k of Object.keys(v)) o[k] = revive(v[k]); return o;
   }
   return v;

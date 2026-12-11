@@ -16,7 +16,10 @@ const R = JSON.parse(fs.readFileSync(RAW, 'utf8'));
 
 const REAL_EVENT = R.tour.id || R.eventId;
 const EVENT = 'demo';
-const ts = ms => ({ __ts: ms });
+// 日時は「デモのページを開いた時刻からの差（ミリ秒）」で書く（{__rel: 差}）。ページを開いたときに fake-firestore.js が実際の時刻に直す。
+// 作った瞬間の時刻（Date.now()）を書き込むと、作り直すたびに中身が変わってしまうため。NOW = 0 は「ページを開いた時刻」。
+const NOW = 0;
+const ts = ms => ({ __rel: ms });
 
 // ---------- ダミーデータ ----------
 const swapEvent = v => JSON.parse(JSON.stringify(v).split(REAL_EVENT).join(EVENT));
@@ -44,7 +47,7 @@ const tourBase = () => {
     introSettings,
     // 審判の割り当て（judgeConfig.classes には、担当審判の氏名が入っている）は含めない。並び順の設定だけ残す
     judgeConfig: { rosterOrder: t.judgeConfig?.rosterOrder || {}, rosterHidden: t.judgeConfig?.rosterHidden || {}, staff },
-    venueScreen: 'score', venueScreenAt: ts(Date.now()), calculating: false, inquiry: false,
+    venueScreen: 'score', venueScreenAt: ts(NOW), calculating: false, inquiry: false,
     rankingCarousel: { active: false }, liveState: {},
   };
 };
@@ -60,7 +63,7 @@ const skillDocs = Object.fromEntries(R.skillMaster.map(s => {
 }));
 
 // 得点表示: 決勝の選手が試技順に確定していき、中田選手が確定した直後（順位が出る）
-const STEP = 3 * 60 * 1000, T0 = Date.now() - 60 * 1000 - STEP * nakata.finalOrder;
+const STEP = 3 * 60 * 1000, T0 = NOW - 60 * 1000 - STEP * nakata.finalOrder;
 const displayDocs = () => {
   const done = finalists.filter(a => a.finalOrder <= nakata.finalOrder);
   const pub = new Map(done.map(a => [a.id, T0 + STEP * a.finalOrder]));
@@ -231,7 +234,7 @@ fs.writeFileSync(path.join(OUT, 'd_calc.html'), patch(read('d_calc.html'), {
 const lastAth = finalists[finalists.length - 1];
 if (!lastAth.name1.includes('中山')) throw new Error('決勝の最後の選手が中山選手ではありません: ' + lastAth.name1);
 const lastResultId = `${EVENT}_${lastAth.id}_final`;
-const T1 = Date.now() - 60 * 1000 - STEP * lastAth.finalOrder;
+const T1 = NOW - 60 * 1000 - STEP * lastAth.finalOrder;
 const studyDocs = () => {
   const docs = {
     [`tournaments/${EVENT}`]: tourBase(),
