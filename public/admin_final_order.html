@@ -247,7 +247,7 @@
 
 <script type="module">
   import { db } from "./firebase-config.js";
-  import { doc, getDocs, collection, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { doc, getDocs, collection, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { ensureAdmin, logout } from "./auth.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
   import { boardSyncMeta } from "./board_client.js";   // 公開スコアボードの名簿（決勝試技順）を書き直す（失敗しても保存は止めない）

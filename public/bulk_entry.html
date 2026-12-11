@@ -139,7 +139,7 @@
     import { ensureAdmin, logout, getTournamentDetails, bulkSaveSubmissions, bulkClearSubmissions } from './auth.js';
     import { getAthletes, getSkills } from './cache.js';
     import { db } from "./firebase-config.js";
-    import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
     const params = new URLSearchParams(location.search);
     const eventId = params.get('event')?.trim();

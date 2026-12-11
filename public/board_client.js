@@ -8,7 +8,7 @@
  * 渡さなければ、必要になったときだけ、Firestore から読む。
  */
 import { db } from "./firebase-config.js";
-import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { calcCardDD, parseDDRule } from "./shared.js";
 import * as Board from "./board.js";
 

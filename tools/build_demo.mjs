@@ -140,7 +140,7 @@ const badge = langButtons => `
 <div id="demo-badge"><b>DEMO</b><a href="index.html" title="デモ一覧に戻る">ダミーデータ ・ ← デモ一覧</a>${langButtons ? '<span class="lang" role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></span>' : ''}</div>`;
 
 const patch = (html, { params, dataFile, back = [], usesFirestore = true, edits = [], replaceAll = [], langButtons = true, showBadge = true }) => {
-  const g = 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  const g = 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';   // 本物の画面と同じ版（上げたらここも）
   if (usesFirestore && !html.includes(g)) throw new Error('firestore import not found');
   html = html.split(g).join('./fake-firestore.js');
   // URL の初期値（本物の画面は ?event=…&panel=… を読む）
