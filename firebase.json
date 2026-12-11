@@ -12,8 +12,7 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "gemini_review_code.txt",
-      "export_code.ps1"
+      "gemini_review_code.txt"
     ],
     "headers": [
       {

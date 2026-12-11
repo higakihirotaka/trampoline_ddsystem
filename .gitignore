@@ -78,6 +78,6 @@ nul
 .tmp.driveupload/
 .tmp.drivedownload/
 
-# export_code.ps1 が生成するソース一覧（コード変更のたびに古くなるため管理しない。必要なら export_code.ps1 で作り直す）
+# 以前 export_code.ps1（削除済み）が作っていたソース一覧。手元に残っていても管理しない
 public/gemini_review_code.txt
 tools/demo_raw.json
