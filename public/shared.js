@@ -591,6 +591,120 @@ export function filterHiddenJudgeRosterGroups(groups, hiddenLeafKeys) {
 }
 
 // ============================================================
+//  審判配置（judge_config.html）: 名簿・進行表・重複の確認
+// ============================================================
+
+/** 審判配置の台（進行表の列） */
+export const JUDGE_PANELS = ['A', 'B'];
+
+/**
+ * 同じ人かどうかを比べるための名前のキー。全角・半角をそろえ、空白（全角空白も）をすべて取る。
+ * 「山本 宜史」と「山本宜史」は同じ人として扱う。
+ */
+export function judgeNameKey(name) {
+  return String(name ?? '').normalize('NFKC').replace(/\s+/g, '');
+}
+
+/** 審判配置の「枠」（種目・クラス・性別・予選/決勝）を、種目をまたいで一意に表すキー */
+export function judgeBlockKey(type, cls, gender, round) {
+  return `${type}::${cls}::${gender}::${round}`;
+}
+
+/** 役割キーの並び順（CJP → E1… → H5・H6 → D7・D8） */
+export function judgeRoleRank(key) {
+  const m = String(key).match(/^([ehd])(\d+)$/);
+  if (key === 'cjp') return 0;
+  if (!m) return 999;
+  return ({ e: 100, h: 200, d: 300 })[m[1]] + Number(m[2]);
+}
+
+/**
+ * 審判の重なりを探す。
+ *   dup:  同じ枠（まとめた枠を含む）の中で、同じ人が2つ以上の役割に入っている
+ *   time: 進行表で時間が重なる、別の枠（別の台）に同じ人が入っている
+ * units: [{ id, assign: { 役割キー: 氏名 }, panel?, start?, span? }]
+ *   panel が null / undefined の枠は進行表に置いていないので、時間の重なりは調べない。
+ *   start は0始まりの時間帯の番号、span はその枠が続く時間帯の数。
+ * @returns {{ issues: Array, cells: Map<string, Set<'dup'|'time'>> }}  cells のキーは `${unitId}|${役割キー}`
+ */
+export function findJudgeConflicts(units) {
+  const issues = [];
+  const cells = new Map();
+  const mark = (unitId, role, kind) => {
+    const k = `${unitId}|${role}`;
+    if (!cells.has(k)) cells.set(k, new Set());
+    cells.get(k).add(kind);
+  };
+  // 枠ごとに、人 → その人が入っている役割
+  const people = units.map(u => {
+    const m = new Map();
+    for (const [role, name] of Object.entries(u.assign || {})) {
+      const key = judgeNameKey(name);
+      if (!key) continue;
+      if (!m.has(key)) m.set(key, { name: String(name).trim(), roles: [] });
+      m.get(key).roles.push(role);
+    }
+    for (const v of m.values()) v.roles.sort((a, b) => judgeRoleRank(a) - judgeRoleRank(b));
+    return m;
+  });
+  units.forEach((u, i) => {
+    for (const { name, roles } of people[i].values()) {
+      if (roles.length < 2) continue;
+      issues.push({ kind: 'dup', name, unitId: u.id, roles });
+      roles.forEach(r => mark(u.id, r, 'dup'));
+    }
+  });
+  const placed = (u) => u.panel != null && Number.isFinite(u.start) && u.span > 0;
+  for (let i = 0; i < units.length; i++) {
+    const a = units[i];
+    if (!placed(a)) continue;
+    for (let j = i + 1; j < units.length; j++) {
+      const b = units[j];
+      if (!placed(b)) continue;
+      if (!(a.start < b.start + b.span && b.start < a.start + a.span)) continue;
+      for (const [key, pa] of people[i]) {
+        const pb = people[j].get(key);
+        if (!pb) continue;
+        issues.push({ kind: 'time', name: pa.name, a: { unitId: a.id, roles: pa.roles }, b: { unitId: b.id, roles: pb.roles } });
+        pa.roles.forEach(r => mark(a.id, r, 'time'));
+        pb.roles.forEach(r => mark(b.id, r, 'time'));
+      }
+    }
+  }
+  return { issues, cells };
+}
+
+/**
+ * 進行表の枠を、同じ台で時間が重ならないように置けるか。
+ * items: [{ panel, start, span }]、ignore: 調べない（動かしている）item
+ */
+export function canPlaceJudgeItem(items, panel, start, span, slots, ignore = null) {
+  if (start < 0 || span < 1 || start + span > slots) return false;
+  return !items.some(it => it !== ignore && it.panel === panel && start < it.start + it.span && it.start < start + span);
+}
+
+/**
+ * 審判構成画面（judge_roster.html）の表示順を、進行表から作る。
+ * 進行表の枠を「始まる時間帯 → 台」の順に並べ、そのあとに進行表に置いていない枠を、渡した順のまま続ける。
+ * @param {Array<{ panel, start, blocks: string[] }>} items  blocks は judgeBlockKey の配列
+ * @param {string[]} unplacedKeys  進行表に置いていない枠（judgeBlockKey）
+ * @returns {{ individual: string[], synchro: string[] }}  judgeRosterLeafKey の配列（種目ごと）
+ */
+export function rosterOrderFromSchedule(items, unplacedKeys = []) {
+  const sorted = [...items].sort((a, b) => (a.start - b.start) || (JUDGE_PANELS.indexOf(a.panel) - JUDGE_PANELS.indexOf(b.panel)));
+  const out = { individual: [], synchro: [] };
+  const seen = new Set();
+  for (const key of [...sorted.flatMap(it => it.blocks || []), ...unplacedKeys]) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [type, cls, gender, round] = key.split('::');
+    if (!out[type]) out[type] = [];
+    out[type].push(judgeRosterLeafKey(cls, gender, round));
+  }
+  return out;
+}
+
+// ============================================================
 //  選手紹介ループ（display_control.html の進行役 / display.html の描画役、共用）
 // ============================================================
 

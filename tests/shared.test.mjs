@@ -7,6 +7,7 @@ const {
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
   tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, listRevisingResults,
+  judgeNameKey, judgeBlockKey, judgeRoleRank, findJudgeConflicts, canPlaceJudgeItem, rosterOrderFromSchedule,
 } = await loadEsm('shared.js');
 
 test('round1: 浮動小数の誤差を小数第1位に丸める', () => {
@@ -305,4 +306,56 @@ test('listRevisingResults: 修正中だけを、クラス・性別・登録順�
   assert.equal(all[1].gender, '男子');
   const preOnly = listRevisingResults(results, athletes, { rounds: ['pre1', 'pre2'], athleteFilter: a => a.gender === '男子' && a.type !== 'synchro' });
   assert.deepEqual(preOnly.map(x => `${x.athleteId}|${x.round}`), ['a|pre1']);
+});
+
+test('judgeNameKey: 空白（全角も）と全角・半角の違いを無視する', () => {
+  assert.equal(judgeNameKey('山本 宜史'), judgeNameKey('山本宜史'));
+  assert.equal(judgeNameKey('山本　宜史 '), '山本宜史');
+  assert.equal(judgeNameKey('ＡＢＣ'), 'ABC');
+  assert.equal(judgeNameKey(null), '');
+});
+
+test('judgeRoleRank: CJP → E → H → D の順', () => {
+  const keys = ['d8', 'e10', 'h5', 'cjp', 'e2', 'd7', 'e1'];
+  assert.deepEqual(keys.sort((a, b) => judgeRoleRank(a) - judgeRoleRank(b)), ['cjp', 'e1', 'e2', 'e10', 'h5', 'd7', 'd8']);
+});
+
+test('findJudgeConflicts: 同じ枠で2役と、時間が重なる別の台の掛け持ちを見つける', () => {
+  const units = [
+    { id: 'u1', panel: 'A', start: 0, span: 2, assign: { cjp: '佐藤', e1: '鈴木', e2: '鈴木 ' } },     // 鈴木が2役
+    { id: 'u2', panel: 'B', start: 1, span: 1, assign: { cjp: '高橋', e1: '佐藤' } },                  // 時間帯2で u1 と重なる → 佐藤
+    { id: 'u3', panel: 'B', start: 2, span: 1, assign: { cjp: '佐藤', e1: '' } },                      // u1 は時間帯1〜2なので重ならない
+    { id: 'u4', assign: { cjp: '佐藤' } },                                                              // 進行表に置いていない → 時間は調べない
+  ];
+  const { issues, cells } = findJudgeConflicts(units);
+  assert.deepEqual(issues.map(x => x.kind + ':' + x.name), ['dup:鈴木', 'time:佐藤']);
+  assert.deepEqual(issues[0].roles, ['e1', 'e2']);
+  assert.deepEqual(issues[1].a, { unitId: 'u1', roles: ['cjp'] });
+  assert.deepEqual(issues[1].b, { unitId: 'u2', roles: ['e1'] });
+  assert.deepEqual([...cells.get('u1|e2')], ['dup']);
+  assert.deepEqual([...cells.get('u2|e1')], ['time']);
+  assert.equal(cells.has('u3|cjp'), false);
+  assert.equal(cells.has('u4|cjp'), false);
+});
+
+test('canPlaceJudgeItem: 同じ台で時間が重なる置き方と、進行表からはみ出す置き方を断る', () => {
+  const a = { panel: 'A', start: 0, span: 2 }, b = { panel: 'B', start: 0, span: 1 };
+  const items = [a, b];
+  assert.equal(canPlaceJudgeItem(items, 'A', 1, 1, 6), false);        // a と重なる
+  assert.equal(canPlaceJudgeItem(items, 'A', 2, 1, 6), true);
+  assert.equal(canPlaceJudgeItem(items, 'B', 1, 2, 6), true);
+  assert.equal(canPlaceJudgeItem(items, 'B', 5, 2, 6), false);        // はみ出す
+  assert.equal(canPlaceJudgeItem(items, 'A', 1, 2, 6, a), true);      // a 自身は数えない（a を動かすとき）
+});
+
+test('rosterOrderFromSchedule: 時間帯 → 台の順、そのあとに進行表に置いていない枠', () => {
+  const k = (t, c, g, r) => judgeBlockKey(t, c, g, r);
+  const items = [
+    { panel: 'B', start: 0, blocks: [k('individual', 'A', '女子', '予選')] },
+    { panel: 'A', start: 1, blocks: [k('individual', 'B', '男子', '予選'), k('synchro', 'A', '男子', '予選')] },
+    { panel: 'A', start: 0, blocks: [k('individual', 'A', '男子', '予選')] },
+  ];
+  const out = rosterOrderFromSchedule(items, [k('individual', 'A', '男子', '決勝'), k('individual', 'A', '男子', '予選')]);
+  assert.deepEqual(out.individual, ['A::男子::予選', 'A::女子::予選', 'B::男子::予選', 'A::男子::決勝']);
+  assert.deepEqual(out.synchro, ['A::男子::予選']);
 });
