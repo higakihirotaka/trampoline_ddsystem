@@ -132,6 +132,14 @@ test('assignRanks: 浮動小数の誤差で同点が崩れない', () => {
   assert.deepEqual(list.map(r => r.rank), [1, 1]);
 });
 
+test('assignRanks: 決勝は、決勝の得点と T・H・D がすべて同じなら同順位（予選の合計が違っても比べない）', () => {
+  // 会場ディスプレイの得点画面の RANK も、この順位を使う（以前は独自の判定で、予選の合計の差で順位を分けていた）
+  const fin = (total, tb, pre1, pre2) => ({ qualScore: total, total, tbSum: null, tb, pre1, pre2 });
+  const list = [fin(55.5, { tof: 16, hd: 9, diff: 15 }, 54, 53), fin(55.5, { tof: 16, hd: 9, diff: 15 }, 50, 49)].sort(compareRankEntries);
+  assignRanks(list);
+  assert.deepEqual(list.map(r => r.rank), [1, 1]);
+});
+
 test('calcBonus: 男子は6本目から、女子・混合は3本目から +0.3', () => {
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
   near(calcBonus('男子', 5), 0); near(calcBonus('男子', 6), 0.3); near(calcBonus('男子', 8), 0.9);

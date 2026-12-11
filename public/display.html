@@ -1458,38 +1458,14 @@
     } catch { return {}; }
   }
 
-  // ---- 順位計算（タイブレーク対応）----
-  // タイブレーク: 個人=T→H→D, シンクロ=S(=tof)→H→D
-  // extractTbScores は shared.js の共通実装を使用
-
+  // ---- 得点画面の順位（RANK）----
+  // 順位表（fetchRankingEntriesFor）で付けた順位をそのまま使う。同点の決め方は shared.js の assignRanks（クラスごとのタイブレーク設定に従う）で、
+  // 印刷用の順位表・リアルタイムスコアと同じ。追加の Firestore 読み込みなし（_rankingCache 共用）。
+  // （以前はここだけ独自の同点判定で、決勝でも予選の合計を比べたり、クラスのタイブレーク設定を見なかったりして、順位表と数字がずれることがあった）
   async function calcRank(ath, round) {
-    // fetchRankingEntriesFor の結果を流用（タイブレーク T→H→D 適用済みソート）
-    // 同点時も正確な順位を返す。追加 Firestore クエリなし（_rankingCache 共用）。
-    const classVal  = ath.class  || '';
-    const genderVal = ath.gender || '';
-    const typeVal   = ath.type   || 'individual';
     try {
-      const entries = await fetchRankingEntriesFor(classVal, genderVal, typeVal, round);
-      const idx = entries.findIndex(e => e.id === ath.id);
-      if (idx < 0) return null;
-      // ソート済みリストで「自分と真の同点でない上位選手」の数をカウント → rank
-      const cur = entries[idx];
-      function areTied(x) {
-        if (Math.abs((x.total ?? -Infinity) - (cur.total ?? -Infinity)) > 1e-9) return false;
-        // 予選2本ベスト採用時：2本合計も同じか
-        if (Math.abs(((x.pre1 ?? 0) + (x.pre2 ?? 0)) - ((cur.pre1 ?? 0) + (cur.pre2 ?? 0))) > 1e-9) return false;
-        // T（ToF/Syn）→ H → D
-        for (const k of ['tof', 'hd', 'diff']) {
-          const vx = x.tb?.[k], vy = cur.tb?.[k];
-          if (vx != null && vy != null && Math.abs(vx - vy) > 1e-9) return false;
-        }
-        return true;
-      }
-      let rank = 1;
-      for (let i = 0; i < idx; i++) {
-        if (!areTied(entries[i])) rank++;
-      }
-      return rank;
+      const entries = await fetchRankingEntriesFor(ath.class || '', ath.gender || '', ath.type || 'individual', round);
+      return entries.find(e => e.id === ath.id)?.rank ?? null;
     } catch { return null; }
   }
 
