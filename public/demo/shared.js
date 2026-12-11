@@ -135,6 +135,30 @@ export function calcFinalScore(qualPre, final, finalScoreMode) {
 }
 
 /**
+ * 1本の演技の得点（officialTotal）。棄権（dns）の演技は得点なし（null）。
+ * 棄権の登録は、前に確定した得点を残したまま行われることがあるため、officialTotal だけを見てはいけない。
+ * @param {object|null} result  Firestore result document data
+ * @returns {number|null}
+ */
+export function routineTotal(result) {
+  if (!result || result.dns === true) return null;
+  return result.officialTotal ?? null;
+}
+
+/**
+ * 予選の棄権（順位の対象外）か。予選の演技がどれも得点なしで、どれかが棄権のとき。
+ * 1本でも得点があれば棄権ではなく、残りの得点で順位を付ける（ベスト採用ならその1本、合計採用なら棄権の演技は0点）。
+ * @param {object|null} pre1r
+ * @param {object|null} pre2r
+ * @param {number} numPre  予選本数
+ * @returns {boolean}
+ */
+export function isQualifyingDns(pre1r, pre2r, numPre) {
+  const rs = numPre >= 2 ? [pre1r, pre2r] : [pre1r];
+  return rs.some(r => r?.dns === true) && rs.every(r => routineTotal(r) == null);
+}
+
+/**
  * タイブレーク（同点のときの順位の決め方）の項目と、既定の順番。
  *   sum  = 2本の合計（予選がベスト採用・2本のときだけ使う。合計採用・1本・決勝では、使わない）
  *   tof  = T（個人=ToF / シンクロ=Syn）

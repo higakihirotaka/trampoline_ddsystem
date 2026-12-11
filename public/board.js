@@ -465,7 +465,8 @@ export function rankGroup(doc, phase, S) {
     let qualScore, tbSum = null, tb;
     if (phase === 'qual') { qualScore = qualPart; ({ tbSum, tb } = S.calcQualifyingTb(t1, t2, p1r, p2r, numPre, scoreMode)); }
     else { qualScore = S.calcFinalScore(qualPart, tf, finalScoreMode); tb = S.extractTbScores(fr); }
-    const isDns = phase === 'qual' ? (p1?.dns === true || p2?.dns === true) : fin?.dns === true;
+    // 予選の棄権は、予選の演技がどれも得点なしのときだけ（1本でも得点があれば、その得点で順位を付ける。shared.js の isQualifyingDns と同じ。asResult が棄権の得点を null にしている）
+    const isDns = phase === 'qual' ? (qualPart == null && [p1, numPre >= 2 ? p2 : null].some(p => p?.dns === true)) : fin?.dns === true;
     if (isDns) qualScore = null;
     let adopted = -1;
     if (phase === 'qual' && numPre >= 2 && scoreMode === 'best') {

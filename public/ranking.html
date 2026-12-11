@@ -212,7 +212,7 @@
 <script type="module">
   import { getDocs, getDoc, doc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
@@ -453,7 +453,7 @@
 
   // ---- クラス別の「スコア確定人数」表示（管理者メニュー ?from=admin のみ） ----
   // 選手N人中、確定したM人を M/N で表示する。resultsを監視して自動更新（入力欄を作り直さず、数字だけ差し替える）。
-  //  ・予選: 予選本数（qualifyingRoutines。既定2）がすべて確定（published）で「確定」。どれかが棄権(dns)なら確定扱い。
+  //  ・予選: 予選本数（qualifyingRoutines。既定2）がすべて確定（published）か棄権(dns)で「確定」。
   //  ・決勝: 決勝進出者（isInFinal または finalOrder あり。決勝のみクラスは全員）の決勝が確定または棄権で「確定」。
   let progResults = null;   // null=未取得 / {docId: data}
   let unsubProg = null;
@@ -490,7 +490,7 @@
         const n = rule.qualifyingRoutines === 1 ? 1 : 2;
         const rounds = Array.from({ length: n }, (_, i) => 'pre' + (i + 1));
         list = group;
-        isDone = a => { const rs = rounds.map(r => res(a.id, r)); return rs.some(r => r?.dns === true) || rs.every(r => r?.published === true); };
+        isDone = a => { const rs = rounds.map(r => res(a.id, r)); return rs.every(r => r?.published === true || r?.dns === true); };   // 1本棄権でも、もう1本が終わるまでは未確定（残りの1本で順位を付けるため）
       } else {
         list = rule.finalOnly === true ? group : group.filter(a => a.isInFinal === true || a.finalOrder != null);
         isDone = a => { const r = res(a.id, 'final'); return r?.published === true || r?.dns === true; };
@@ -590,9 +590,10 @@
       const pre1r = rMap['pre1'] || null;
       const pre2r = rMap['pre2'] || null;
       const finr  = rMap['final'] || null;
-      const pre1  = pre1r?.officialTotal ?? null;
-      const pre2  = pre2r?.officialTotal ?? null;
-      const final = finr?.officialTotal ?? null;
+      // 棄権（dns）の演技は得点なし（前に確定した得点が残っていても使わない）
+      const pre1  = routineTotal(pre1r);
+      const pre2  = routineTotal(pre2r);
+      const final = routineTotal(finr);
 
       let qualScore, tbSum, tb;
       if (fRound === 'qualifying') {
@@ -608,9 +609,10 @@
         tbSum = null; tb = extractTbScores(finr);
       }
 
-      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い
+      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い。
+      // 予選（2本）は、どちらも得点なしのときだけ。1本でも得点があれば、その得点で順位を付ける（shared.js の isQualifyingDns）
       const isDns = (() => {
-        if (fRound === 'qualifying') return pre1r?.dns === true || pre2r?.dns === true;
+        if (fRound === 'qualifying') return isQualifyingDns(pre1r, pre2r, numPre);
         if (fRound === 'pre1')  return pre1r?.dns === true;
         if (fRound === 'pre2')  return pre2r?.dns === true;
         if (fRound === 'final') return finr?.dns  === true;
@@ -728,6 +730,20 @@
             ${emptySkills}
             <td></td><td></td><td></td><td></td><td></td><td></td>
             ${dnsTotalCell}
+          </tr>`;
+          return;
+        }
+
+        // 1本だけ棄権した演技（もう1本の得点で順位を付けている）: その演技の行は DNS とだけ出す（前に確定した得点が残っていても出さない）
+        if (res?.dns === true) {
+          blk += `<tr class="${rowCls}">
+            ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="rank-num">${rank}</span>${qmark}</td>` : ''}
+            ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
+            ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
+            ${Array(11).fill('<td></td>').join('')}
+            <td></td><td></td><td></td><td></td><td></td>
+            <td class="score-val"><span class="dns-badge">DNS</span></td>
+            ${isFirst && showTotalCol ? totalCell : ''}
           </tr>`;
           return;
         }

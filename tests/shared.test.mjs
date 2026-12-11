@@ -6,7 +6,7 @@ const {
   round1, applyIfChanged, normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb,
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
-  tbOrderOf,
+  tbOrderOf, routineTotal, isQualifyingDns,
 } = await loadEsm('shared.js');
 
 test('round1: 浮動小数の誤差を小数第1位に丸める', () => {
@@ -138,6 +138,23 @@ test('assignRanks: 決勝は、決勝の得点と T・H・D がすべて同じ�
   const list = [fin(55.5, { tof: 16, hd: 9, diff: 15 }, 54, 53), fin(55.5, { tof: 16, hd: 9, diff: 15 }, 50, 49)].sort(compareRankEntries);
   assignRanks(list);
   assert.deepEqual(list.map(r => r.rank), [1, 1]);
+});
+
+test('routineTotal: 棄権（dns）の演技は、前に確定した得点が残っていても得点なし', () => {
+  assert.equal(routineTotal({ officialTotal: 50.1 }), 50.1);
+  assert.equal(routineTotal({ officialTotal: 50.1, dns: true }), null);
+  assert.equal(routineTotal({}), null);
+  assert.equal(routineTotal(null), null);
+});
+
+test('isQualifyingDns: 予選の演技がどれも得点なしで、どれかが棄権のときだけ棄権（1本でも得点があれば順位を付ける）', () => {
+  const ok = { officialTotal: 45 }, dns = { dns: true, officialTotal: 40 }, waiting = null;
+  assert.equal(isQualifyingDns(dns, ok, 2), false);    // 1本目棄権・2本目は得点あり → 2本目で順位
+  assert.equal(isQualifyingDns(ok, dns, 2), false);
+  assert.equal(isQualifyingDns(dns, dns, 2), true);
+  assert.equal(isQualifyingDns(dns, waiting, 2), true); // 2本目がまだでも、得点が1つも無いあいだは棄権の枠
+  assert.equal(isQualifyingDns(waiting, waiting, 2), false);  // 演技待ち
+  assert.equal(isQualifyingDns(dns, ok, 1), true);     // 予選1本なら、1本目の棄権で棄権
 });
 
 test('calcBonus: 男子は6本目から、女子・混合は3本目から +0.3', () => {

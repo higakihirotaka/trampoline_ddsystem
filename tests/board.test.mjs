@@ -364,6 +364,17 @@ test('順位: 1本目だけ確定の途中経過でも順位が付く。修正�
   assert.deepEqual(r.ranked.map(x => [x.id, x.qualScore]), [['b', 41], ['a', 40]]);
 });
 
+test('順位: 予選2本で1本だけ棄権なら、残りの1本で順位を付ける（両方棄権なら棄権の枠）', () => {
+  const roster = { a: person('A'), b: person('B'), c: person('C') };
+  const rows = { a: { pre1: { at: 1, dns: true }, pre2: rt(45) }, b: { pre1: rt(44), pre2: { at: 1, dns: true } }, c: { pre1: { at: 1, dns: true }, pre2: { at: 1, dns: true } } };
+  const best = rankGroup(doc({ numPre: 2, scoreMode: 'best' }, roster, rows), 'qual', sharedFns);
+  assert.deepEqual(best.ranked.map(x => [x.id, x.qualScore, x.rank, x.adopted]), [['a', 45, 1, 1], ['b', 44, 2, 0]]);
+  assert.deepEqual(best.dns.map(x => x.id), ['c']);
+  // 合計方式: 棄権した演技は0点（残りの1本だけの合計）
+  const total = rankGroup(doc({ numPre: 2, scoreMode: 'total' }, roster, rows), 'qual', sharedFns);
+  assert.deepEqual(total.ranked.map(x => [x.id, x.qualScore]), [['a', 45], ['b', 44]]);
+});
+
 test('Qマーク: 予選で、決勝試技順がある選手。決勝のないクラス・決勝のみのクラスには付けない', () => {
   const roster = { a: person('A', 1), b: person('B') };
   const rows = { a: { pre1: rt(50) }, b: { pre1: rt(40) } };

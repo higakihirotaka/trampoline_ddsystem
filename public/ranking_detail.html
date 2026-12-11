@@ -265,7 +265,7 @@
 <script type="module">
   import { getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
@@ -505,9 +505,10 @@
       const pre1r = rMap['pre1'] || null;
       const pre2r = rMap['pre2'] || null;
       const finr  = rMap['final'] || null;
-      const pre1  = pre1r?.officialTotal ?? null;
-      const pre2  = pre2r?.officialTotal ?? null;
-      const final = finr?.officialTotal ?? null;
+      // 棄権（dns）の演技は得点なし（前に確定した得点が残っていても使わない）
+      const pre1  = routineTotal(pre1r);
+      const pre2  = routineTotal(pre2r);
+      const final = routineTotal(finr);
 
       let qualScore, tbSum, tb;
       if (fRound === 'qualifying') {
@@ -523,9 +524,10 @@
         tbSum = null; tb = extractTbScores(finr);
       }
 
-      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い
+      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い。
+      // 予選（2本）は、どちらも得点なしのときだけ。1本でも得点があれば、その得点で順位を付ける（shared.js の isQualifyingDns）
       const isDns = (() => {
-        if (fRound === 'qualifying') return pre1r?.dns === true || pre2r?.dns === true;
+        if (fRound === 'qualifying') return isQualifyingDns(pre1r, pre2r, numPre);
         if (fRound === 'pre1')  return pre1r?.dns === true;
         if (fRound === 'pre2')  return pre2r?.dns === true;
         if (fRound === 'final') return finr?.dns  === true;
@@ -638,7 +640,9 @@
             tofs = Array(10).fill(null), hds = Array(10).fill(null), land = null, vLimit = 10,
             dCounted = Array(10).fill(false);
         let diff = null, exe = null, tofT = null, hdT = null, pen = null, score = null, penReasons = [];
-        if (res) {
+        // 1本だけ棄権した演技（もう1本の得点で順位を付けている）: 中身は空にして、得点の欄に DNS とだけ出す
+        if (res?.dns === true) score = '<span class="dns-badge">DNS</span>';
+        else if (res) {
           const det = getDetailPerSkill(res, _sectionRule);
           dCodes = det.dCodes; eDeds = det.skills; tofs = det.tofs; hds = det.hds; land = det.land; dCounted = det.dCounted;
           vLimit = res.validCount ?? 10;

@@ -251,7 +251,7 @@
   import { ensureAdmin, logout } from "./auth.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
   import { boardSyncMeta } from "./board_client.js";   // 公開スコアボードの名簿（決勝試技順）を書き直す（失敗しても保存は止めない）
-  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks, tbOrderOf } from "./shared.js";
+  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns } from "./shared.js";
 
   const params  = new URLSearchParams(location.search);
   const eventId = params.get('event');
@@ -442,15 +442,15 @@
       const rMap  = resultsByAth[a.id] || {};
       const pre1r = rMap['pre1'] || null;
       const pre2r = rMap['pre2'] || null;
-      const pre1  = pre1r?.officialTotal ?? null;
-      const pre2  = pre2r?.officialTotal ?? null;
+      // 棄権（dns）の演技は得点なし。棄権登録は既存の確定スコアをmergeで残したまま行われるため、
+      // officialTotal だけを見ると棄権した演技の得点を使ってしまう（shared.js の routineTotal で除く）。
+      const pre1  = routineTotal(pre1r);
+      const pre2  = routineTotal(pre2r);
       let qualScore         = calcQualifyingScore(pre1, pre2, numPre, scoreMode);
       const { tbSum, tb }   = calcQualifyingTb(pre1, pre2, pre1r, pre2r, numPre, scoreMode);
-      // DNS（棄権）チェック: 棄権登録は既存の確定スコアをmergeで残したまま行われるため、
-      // officialTotalの有無だけでは判定できない。ranking.htmlと同じくdns:trueなら
-      // qualScoreをnullにして最下位・決勝進出対象外にする（そうしないと棄権した選手が
-      // 決勝進出者に選ばれてしまう）。
-      const isDns = pre1r?.dns === true || pre2r?.dns === true;
+      // 予選の棄権: どちらも得点なしのときだけ最下位・決勝進出対象外。1本でも得点があれば、その得点で順位を付ける
+      // （ranking.html・リアルタイムスコア・会場ディスプレイと同じ。shared.js の isQualifyingDns）
+      const isDns = isQualifyingDns(pre1r, pre2r, numPre);
       if (isDns) qualScore = null;
       return { a, pre1, pre2, qualScore, tbSum, tb, isDns, tbOrder };
     }).sort(compareRankEntries);
