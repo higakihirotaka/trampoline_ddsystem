@@ -6,86 +6,130 @@
     <title>管理メニュー - Trampoline System</title>
     <style>
         :root {
-            --bg: #f4f5f7; --surface: #fff; --line: #e3e6ea; --line-strong: #cfd4da;
-            --text: #1f2933; --sub: #616e7c; --faint: #9aa5b1;
-            --accent: #1a5fb4; --accent-bg: #eef3fb;
-            --ok: #1e7a3c; --ok-bg: #e9f5ec; --warn: #a15c00; --warn-bg: #fff4e0; --end: #616e7c; --end-bg: #eef0f2;
+            --bg: #f3f4f6; --surface: #fff; --line: #e4e7eb; --line-strong: #d0d5dc;
+            --text: #1b2430; --sub: #5c6876; --faint: #98a2ae;
+            --ink: #17202b; --ink-2: #222e3c; --ink-line: rgba(255,255,255,0.12); --ink-sub: #a8b3bf;
+            --accent: #2563c9; --accent-bg: #edf3fc; --accent-line: #c9daf5;
+            --ok: #1f7a43; --ok-bg: #e7f4ec; --warn: #9a5b00; --warn-bg: #fff3dc;
         }
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
         body {
             margin: 0; background: var(--bg); color: var(--text);
             font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
-            font-size: 15px; line-height: 1.5;
+            font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
         }
+        h1, h2, .t, .qt { font-feature-settings: "palt"; }
         a { color: inherit; text-decoration: none; }
+        svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-        /* ---- 上の帯 ---- */
-        .top { background: var(--surface); border-bottom: 1px solid var(--line); }
-        .top-in { max-width: 1240px; margin: 0 auto; padding: 14px 24px 16px; }
-        .top-row { display: flex; align-items: center; gap: 16px; font-size: 0.85rem; color: var(--sub); }
-        .top-row .back:hover, .top-row .lnk:hover { color: var(--accent); }
+        /* ===== 上の帯（濃い色）===== */
+        .top { background: var(--ink); color: #fff; }
+        .top-in { max-width: 1240px; margin: 0 auto; padding: 14px 28px 0; }
+        .top-row { display: flex; align-items: center; gap: 18px; font-size: 0.82rem; color: var(--ink-sub); }
+        .top-row a:hover { color: #fff; }
         .top-row .sp { flex: 1; }
-        .top-row .user { color: var(--faint); }
-        .top-row button { font: inherit; background: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 3px 10px; color: var(--sub); cursor: pointer; }
-        .top-row button:hover { border-color: var(--accent); color: var(--accent); }
-        h1 { margin: 12px 0 2px; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; }
-        .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.88rem; color: var(--sub); }
-        .meta b { font-weight: 600; color: var(--text); }
+        .top-row button { font: inherit; background: none; border: 1px solid var(--ink-line); border-radius: 6px; padding: 3px 10px; color: var(--ink-sub); cursor: pointer; }
+        .top-row button:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+        .title-row { display: flex; align-items: flex-end; gap: 20px; padding: 22px 0 20px; }
+        .title-row .tx { flex: 1; min-width: 0; }
+        .eyebrow { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-sub); margin-bottom: 4px; }
+        h1 { margin: 0; font-size: 1.85rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.02em; }
+        .meta { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 8px; font-size: 0.88rem; color: var(--ink-sub); }
+        .meta span + span::before { content: ""; display: inline-block; width: 1px; height: 0.85em; background: var(--ink-line); margin: 0 14px; vertical-align: -1px; }
+        .meta b { color: #fff; font-weight: 600; }
+        .countdown { text-align: right; white-space: nowrap; }
+        .countdown .k { font-size: 0.75rem; color: var(--ink-sub); }
+        .countdown .v { font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .countdown .v small { font-size: 0.85rem; font-weight: 600; margin-left: 2px; }
+        .countdown.live .v { color: #7fd3a0; }
 
-        .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
-
-        /* ---- 締め切り ---- */
-        .deadlines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-        .dl { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
-        .dl:hover { border-color: var(--accent); }
-        .dl .k { font-size: 0.78rem; color: var(--sub); }
-        .dl .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+        /* 締め切り（帯の下段） */
+        .deadlines { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink-line); }
+        .dl { display: flex; align-items: center; gap: 12px; padding: 14px 20px 16px; transition: background .15s; }
+        .dl:first-child { padding-left: 0; }
+        .dl + .dl { border-left: 1px solid var(--ink-line); }
+        .dl:hover { background: var(--ink-2); }
         .dl .tx { flex: 1; min-width: 0; }
-        .st { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
-        .st.open { color: var(--ok); background: var(--ok-bg); }
-        .st.soon { color: var(--warn); background: var(--warn-bg); }
-        .st.closed, .st.none { color: var(--end); background: var(--end-bg); }
+        .dl .k { font-size: 0.75rem; color: var(--ink-sub); }
+        .dl .v { font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+        .st { font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+        .st.open { color: #9be3b5; background: rgba(76, 175, 110, 0.18); }
+        .st.soon { color: #ffd38a; background: rgba(255, 179, 64, 0.18); }
+        .st.closed, .st.none { color: var(--ink-sub); background: rgba(255,255,255,0.07); }
 
-        /* ---- 当日よく使う ---- */
-        .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
-        .quick .lb { font-size: 0.8rem; color: var(--sub); margin-right: 4px; }
-        .quick a { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 0.9rem; }
-        .quick a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 28px 56px; }
+        .sec-head { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; }
+        .sec-head h2 { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; color: var(--sub); }
+        .sec-head .sp { flex: 1; }
 
-        /* ---- 検索 ---- */
-        .find { position: relative; margin-bottom: 18px; }
-        .find input { width: 100%; font: inherit; padding: 10px 14px 10px 38px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+        /* ===== 当日よく使う ===== */
+        .quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 32px; }
+        .quick a { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); transition: border-color .15s, box-shadow .15s; }
+        .quick a:hover { border-color: var(--accent-line); box-shadow: 0 2px 10px rgba(37,99,201,0.10); }
+        .quick .ic { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; flex: none; }
+        .quick .qt { font-weight: 700; font-size: 0.92rem; line-height: 1.3; }
+        .quick .qs { font-size: 0.74rem; color: var(--sub); margin-top: 1px; }
+
+        /* ===== 画面さがし ===== */
+        .find { position: relative; width: min(380px, 100%); }
+        .find input { width: 100%; font: inherit; font-size: 0.9rem; padding: 8px 40px 8px 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
         .find input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-        .find svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
-        .find kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 0.75rem/1 inherit; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 4px; padding: 3px 6px; }
-        .nohit { display: none; color: var(--sub); padding: 24px 4px; }
+        .find svg.i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--faint); }
+        .find kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 0.72rem/1 inherit; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 4px; padding: 3px 6px; background: var(--bg); }
+        .find input:not(:placeholder-shown) + kbd { display: none; }
+        .nohit { display: none; color: var(--sub); padding: 28px 4px; }
 
-        /* ---- 段階ごとの一覧 ---- */
+        /* ===== 段階ごとの一覧 ===== */
         .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
-        .phase { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-        .phase h2 { margin: 0; padding: 11px 16px; font-size: 0.95rem; font-weight: 700; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; }
-        .phase h2 .n { font-size: 0.78rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-        .phase h2 .when { margin-left: auto; font-size: 0.75rem; font-weight: 400; color: var(--faint); }
-        .phase ul { list-style: none; margin: 0; padding: 4px 0; }
-        .phase li a { display: block; padding: 8px 16px; border-left: 3px solid transparent; }
-        .phase li a:hover, .phase li a:focus-visible { background: var(--accent-bg); border-left-color: var(--accent); outline: none; }
+        .phase { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+        .ph-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; }
+        .ph-head .ic { width: 34px; height: 34px; border-radius: 8px; background: var(--bg); color: var(--sub); display: grid; place-items: center; flex: none; }
+        .ph-head .tx { flex: 1; min-width: 0; }
+        .ph-head .n { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .ph-head h2 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+        .ph-head .when { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }
+        .phase.now { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), 0 2px 10px rgba(37,99,201,0.08); }
+        .phase.now .ic { background: var(--accent-bg); color: var(--accent); }
+        .phase.now .n { color: var(--accent); }
+        .phase.now .when { color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; font-weight: 600; }
+        .phase ul { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--line); }
+        .phase li a { display: flex; align-items: center; gap: 10px; padding: 9px 16px; position: relative; }
+        .phase li + li a::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; border-top: 1px solid #f0f2f4; }
+        .phase li a .tx { flex: 1; min-width: 0; }
+        .phase li a .chev { color: var(--line-strong); transition: color .15s, transform .15s; }
+        .phase li a:hover, .phase li a:focus-visible { background: #f7f9fc; outline: none; }
         .phase li a:hover .t { color: var(--accent); }
+        .phase li a:hover .chev { color: var(--accent); transform: translateX(2px); }
         .t { font-weight: 600; font-size: 0.93rem; }
-        .t .ext { font-size: 0.75rem; font-weight: 400; color: var(--faint); margin-left: 4px; }
-        .t .tag { font-size: 0.7rem; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-        .d { font-size: 0.8rem; color: var(--sub); margin-top: 1px; }
-        .first-hit a { background: var(--accent-bg); border-left-color: var(--accent); }
+        .t .ext { font-size: 0.72rem; font-weight: 400; color: var(--faint); margin-left: 6px; }
+        .t .tag { font-size: 0.68rem; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+        .d { font-size: 0.78rem; color: var(--sub); margin-top: 1px; }
+        .first-hit a { background: var(--accent-bg) !important; }
 
         .msg { text-align: center; padding: 60px 20px; color: var(--sub); }
         .msg button { margin-top: 16px; font: inherit; font-weight: 600; padding: 9px 24px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
 
+        @media (max-width: 1100px) { .quick { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 1000px) { .phases { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 680px) {
-            .top-in, .wrap { padding-left: 14px; padding-right: 14px; }
-            .phases, .deadlines { grid-template-columns: 1fr; }
-            .top-row .user { display: none; }
-            .find kbd { display: none; }
+            .top-in, .wrap { padding-left: 16px; padding-right: 16px; }
+            .title-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .countdown { text-align: left; }
+            h1 { font-size: 1.45rem; }
+            .meta { flex-direction: column; }
+            .meta span + span::before { display: none; }
+            .deadlines { grid-template-columns: 1fr; }
+            .dl, .dl:first-child { padding: 10px 0; }
+            .dl + .dl { border-left: none; border-top: 1px solid var(--ink-line); }
+            .quick { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .quick a { padding: 10px 12px; gap: 10px; }
+            .quick .ic { width: 32px; height: 32px; }
+            .quick .qt { font-size: 0.84rem; }
+            .quick .qs { display: none; }
+            .phases { grid-template-columns: 1fr; }
+            .sec-head { flex-wrap: wrap; }
+            .top-row .user, .find kbd { display: none; }
         }
     </style>
 </head>
@@ -93,14 +137,21 @@
 <header class="top">
     <div class="top-in">
         <div class="top-row">
-            <a href="admin_index.html" class="back">← 大会一覧</a>
+            <a href="admin_index.html">← 大会一覧</a>
             <span class="sp"></span>
-            <a href="readme.html" class="lnk">使い方（Readme）</a>
+            <a href="readme.html">使い方（Readme）</a>
             <span id="user" class="user"></span>
             <button id="logout-btn" type="button" hidden>ログアウト</button>
         </div>
-        <h1 id="event-name">読み込み中…</h1>
-        <div id="meta" class="meta"></div>
+        <div class="title-row">
+            <div class="tx">
+                <div class="eyebrow">管理メニュー</div>
+                <h1 id="event-name">読み込み中…</h1>
+                <div id="meta" class="meta"></div>
+            </div>
+            <div id="countdown" class="countdown"></div>
+        </div>
+        <div id="deadlines" class="deadlines"></div>
     </div>
 </header>
 
@@ -113,10 +164,27 @@
     const q = `event=${encodeURIComponent(eventId ?? '')}`;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+    // ---- 線のアイコン（同じ太さ・同じ大きさでそろえる）----
+    const ICON = {
+        prep:    '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',
+        card:    '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+        judge:   '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 12.5l2 2 4-4"/>',
+        stop:    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/>',
+        display: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+        control: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+        record:  '<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/><path d="M9 17l1-3 4.5-4.5 2 2L12 16z"/>',
+        trophy:  '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/>',
+        rank:    '<path d="M4 20h16"/><path d="M6 20v-8h4v8M10 20V6h4v14M14 20v-5h4v5"/>',
+        tools:   '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+        search:  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+        chev:    '<path d="M9 6l6 6-6 6"/>',
+    };
+    const svg = (name, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
+
     // ---- メニューの中身（大会の流れの順）----
-    // k は検索用の別名。ext は新しいタブで開く画面。
+    // k は検索用の別名。ext は新しいタブで開く画面。day は大会当日に強調する段階。
     const PHASES = [
-        { title: '大会前の準備', when: '数週間前〜', items: [
+        { title: '大会前の準備', when: '数週間前〜', icon: 'prep', items: [
             { t: '大会設定', d: '大会名・会期・会場・クラス', href: `settings.html?${q}`, k: '日程 日付 会場名' },
             { t: 'クラス別設定', d: '予選本数・決勝・審判の人数・タイブレーク', href: `class_rules.html?${q}`, k: 'ルール 同点 順位の決め方' },
             { t: '選手管理', d: '選手の登録・CSV読み込み・グループ分け', href: `athlete_management.html?${q}`, k: '名簿 エントリー' },
@@ -124,7 +192,7 @@
             { t: '審判構成設定', d: '審判員の名簿・進行表・クラスごとの配置', href: `judge_config.html?${q}`, k: '審判 配置 表示順 ジャッジ' },
             { t: 'URL生成', d: '審判・会場ディスプレイ・選手入力のURLとQRコード', href: `admin_url_gen.html?${q}`, k: 'QR 配布 リンク' },
         ]},
-        { title: '競技カード', when: '提出〜締切', items: [
+        { title: '競技カード', when: '提出〜締切', icon: 'card', items: [
             { t: '締め切り時間の設定', d: '提出・修正・決勝カードの締め切り', href: `deadline_settings.html?${q}`, k: '期限 締切' },
             { t: '所属別入力リンク', d: '学校・クラブごとの入力ページを発行', href: `club_link_admin.html?${q}`, k: 'URL リンク 学校 クラブ' },
             { t: '選手入力画面', d: '選手が競技カードを入力する一覧ページ', href: `event.html?${q}&from=admin`, k: '入力 DDカード' },
@@ -133,23 +201,23 @@
             { t: '競技カード一括登録', d: 'CSVから演技構成をまとめて登録', href: `bulk_entry.html?${q}`, k: 'CSV インポート' },
             { t: 'DDカード直接編集', d: '選手のカードを管理者が直す', href: `admin_card_edit.html?${q}`, k: '修正 編集', tag: '緊急用' },
         ]},
-        { title: '当日・競技中', when: '大会当日', items: [
+        { title: '当日・競技中', when: '大会当日', icon: 'stop', day: true, items: [
             { t: '審判員画面（役割選択）', d: 'CJP・E・D・T など、審判の画面を開く', href: `judge_role_select.html?${q}`, k: 'CJP 採点 ジャッジ E D T HD' },
             { t: '審判共有用メニュー', d: '審判員に配る、情報と入力画面のまとめ', href: `judge_menu.html?${q}`, k: '審判 共有' },
             { t: '記録主任', d: '確定した記録を PANEL A/B 横断で直す', href: `judge_cjp.html?${q}&mode=recorder`, k: '修正 記録 訂正' },
             { t: '棄権登録', d: 'ラウンドごとの棄権（DNS）', href: `admin_dns.html?${q}`, k: 'DNS 欠場 棄権' },
             { t: 'HDTS接続テスト', d: 'QIRA との通信を確かめる', href: 'hdts_test.html', k: 'QIRA HD 接続' },
         ]},
-        { title: '会場の画面', when: '大会当日', items: [
+        { title: '会場の画面', when: '大会当日', icon: 'display', day: true, items: [
             { t: '会場ディスプレイ', d: '選手・得点・順位を会場に映す', href: `display.html?${q}`, ext: true, k: 'プロジェクター モニター 表示' },
             { t: '大会画面コントロール', d: '会場ディスプレイの切り替え・タイマー・順位表', href: `display_control.html?${q}`, k: 'タイマー 表彰式 選手紹介 表示' },
             { t: 'リアルタイムスコア', d: '観客・コーチ向けの速報ページの URL と QR', href: `admin_public_board.html?${q}`, k: '速報 公開 QR' },
         ]},
-        { title: '決勝・結果', when: '予選のあと', items: [
+        { title: '決勝・結果', when: '予選のあと', icon: 'trophy', day: true, items: [
             { t: '決勝試技順処理', d: '予選の結果から決勝の試技順を決める', href: `admin_final_order.html?${q}`, k: '決勝 試技順 スタートリスト' },
             { t: '順位表', d: 'クラス・ラウンドごとの順位表の表示と印刷', href: `ranking.html?${q}&from=admin`, k: '結果 印刷 PDF 成績' },
         ]},
-        { title: 'ツール・資料', when: 'いつでも', items: [
+        { title: 'ツール・資料', when: 'いつでも', icon: 'tools', items: [
             { t: '技マスター', d: '技の一覧と DD 値', href: 'skill_master.html', k: '技 DD 難度' },
             { t: 'D計算用', d: '技を入力して DD を計算し、CSV で保存', href: `d_calc.html?${q}`, k: '難度 計算' },
             { t: '動画検証（ToF計測）', d: '動画から滞空時間を測り、CSV で保存', href: `flight_timer.html?${q}`, k: 'ToF 動画 滞空時間 トランポリン動画検証システム' },
@@ -157,7 +225,13 @@
         ]},
     ];
     // 当日によく開く画面（上の段にまとめて出す）
-    const QUICK = ['審判員画面（役割選択）', '大会画面コントロール', '会場ディスプレイ', '記録主任', '順位表'];
+    const QUICK = [
+        { t: '審判員画面（役割選択）', label: '審判員画面', sub: 'CJP・E・D・T', icon: 'judge' },
+        { t: '大会画面コントロール', label: '大会画面コントロール', sub: '会場の表示を切り替え', icon: 'control' },
+        { t: '会場ディスプレイ', label: '会場ディスプレイ', sub: '新しいタブで開く', icon: 'display' },
+        { t: '記録主任', label: '記録主任', sub: '確定した記録を直す', icon: 'record' },
+        { t: '順位表', label: '順位表', sub: '表示・印刷', icon: 'rank' },
+    ];
 
     // ---- 日付・締め切り ----
     const WD = ['日', '月', '火', '水', '木', '金', '土'];
@@ -166,12 +240,25 @@
         return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0)) : null;
     }
     const md = d => `${d.getMonth() + 1}月${d.getDate()}日(${WD[d.getDay()]})`;
-    function period(tour) {
-        const s = parseLocal(tour.start_date || tour.startDate), e = parseLocal(tour.end_date || tour.endDate);
+    const dayIndex = d => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    function dates(tour) {
+        const s = parseLocal(tour.start_date || tour.startDate);
+        const e = parseLocal(tour.end_date || tour.endDate) || s;
+        return { s, e: e && s && e < s ? s : e };
+    }
+    function period({ s, e }) {
         if (!s) return '';
         const head = `${s.getFullYear()}年${md(s)}`;
-        if (!e || +e === +s) return head;
+        if (+e === +s) return head;
         return head + '〜' + (e.getFullYear() !== s.getFullYear() ? `${e.getFullYear()}年` : '') + md(e);
+    }
+    // 大会までの日数 / 当日なら何日目 / 終わったか
+    function countdown({ s, e }) {
+        if (!s) return { html: '', live: false };
+        const today = dayIndex(new Date()), a = dayIndex(s), b = dayIndex(e);
+        if (today < a) return { html: `<div class="k">大会まで</div><div class="v">あと ${a - today}<small>日</small></div>`, live: false };
+        if (today <= b) return { html: `<div class="k">大会当日</div><div class="v">${today - a + 1}<small>日目</small></div>`, live: true };
+        return { html: `<div class="k">大会</div><div class="v">終了</div>`, live: false };
     }
     function deadlineBox(label, value, noneText) {
         let v, st;
@@ -198,39 +285,60 @@
     function render(tour) {
         document.title = `${tour.name} - 管理メニュー`;
         document.getElementById('event-name').textContent = tour.name;
+        const dt = dates(tour);
         const ind = tour.classes?.individual?.length ?? 0, syn = tour.classes?.synchro?.length ?? 0;
         const meta = [];
-        const p = period(tour); if (p) meta.push(`<span><b>${esc(p)}</b></span>`);
+        const p = period(dt); if (p) meta.push(`<span><b>${esc(p)}</b></span>`);
         if (tour.venue) meta.push(`<span>${esc(tour.venue)}</span>`);
         if (ind || syn) meta.push(`<span>個人 ${ind}クラス・シンクロ ${syn}クラス</span>`);
         document.getElementById('meta').innerHTML = meta.join('');
 
-        const quick = QUICK.map(t => ALL.find(it => it.t === t)).filter(Boolean)
-            .map(it => `<a ${linkAttrs(it)}>${esc(it.t.replace('（役割選択）', ''))}${it.ext ? ' ↗' : ''}</a>`).join('');
+        const cd = countdown(dt);
+        const cdEl = document.getElementById('countdown');
+        cdEl.innerHTML = cd.html;
+        cdEl.classList.toggle('live', cd.live);
 
-        let n = 0;
-        const phases = PHASES.map(ph => `
-            <section class="phase">
-                <h2><span class="n">${String(++n).padStart(2, '0')}</span>${esc(ph.title)}<span class="when">${esc(ph.when)}</span></h2>
+        document.getElementById('deadlines').innerHTML =
+            deadlineBox('競技カード 提出締切', tour.submissionDeadline) +
+            deadlineBox('競技カード 修正締切', tour.revisionDeadline, tour.revisionDeadlineMode === 'none' ? '修正の期間なし' : '') +
+            deadlineBox('決勝カード 締切', tour.finalSubmissionDeadline);
+
+        const quick = QUICK.map(qk => {
+            const it = ALL.find(x => x.t === qk.t);
+            return it ? `<a ${linkAttrs(it)}><span class="ic">${svg(qk.icon)}</span><span><div class="qt">${esc(qk.label)}</div><div class="qs">${esc(qk.sub)}</div></span></a>` : '';
+        }).join('');
+
+        const phases = PHASES.map((ph, i) => `
+            <section class="phase${cd.live && ph.day ? ' now' : ''}">
+                <div class="ph-head">
+                    <span class="ic">${svg(ph.icon)}</span>
+                    <div class="tx"><div class="n">STEP ${String(i + 1).padStart(2, '0')}</div><h2>${esc(ph.title)}</h2></div>
+                    <span class="when">${cd.live && ph.day ? '今日' : esc(ph.when)}</span>
+                </div>
                 <ul>${ph.items.map(it => `
                     <li data-s="${esc((it.t + ' ' + it.d + ' ' + (it.k ?? '')).toLowerCase())}"><a ${linkAttrs(it)}>
-                        <div class="t">${esc(it.t)}${it.ext ? '<span class="ext">新しいタブ ↗</span>' : ''}${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}</div>
-                        <div class="d">${esc(it.d)}</div>
+                        <div class="tx">
+                            <div class="t">${esc(it.t)}${it.ext ? '<span class="ext">新しいタブ ↗</span>' : ''}${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}</div>
+                            <div class="d">${esc(it.d)}</div>
+                        </div>
+                        ${svg('chev', 'chev')}
                     </a></li>`).join('')}
                 </ul>
             </section>`).join('');
 
         document.getElementById('main').innerHTML = `
-            <div class="deadlines">
-                ${deadlineBox('競技カード 提出締切', tour.submissionDeadline)}
-                ${deadlineBox('競技カード 修正締切', tour.revisionDeadline, tour.revisionDeadlineMode === 'none' ? '修正の期間なし' : '')}
-                ${deadlineBox('決勝カード 締切', tour.finalSubmissionDeadline)}
+            <div id="quick-wrap">
+                <div class="sec-head"><h2>当日よく使う</h2></div>
+                <nav class="quick">${quick}</nav>
             </div>
-            <nav class="quick" id="quick"><span class="lb">当日よく使う</span>${quick}</nav>
-            <div class="find">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
-                <input id="find" type="search" placeholder="画面をさがす（例: 締切、DNS、印刷）" autocomplete="off">
-                <kbd>/</kbd>
+            <div class="sec-head">
+                <h2>すべての画面</h2>
+                <span class="sp"></span>
+                <div class="find">
+                    ${svg('search')}
+                    <input id="find" type="search" placeholder="画面をさがす（例: 締切、DNS、印刷）" autocomplete="off">
+                    <kbd>/</kbd>
+                </div>
             </div>
             <div class="phases" id="phases">${phases}</div>
             <div class="nohit" id="nohit">当てはまる画面がありません。</div>`;
@@ -254,7 +362,7 @@
             });
             if (first) first.classList.add('first-hit');
             document.querySelectorAll('.phase').forEach(s => { s.hidden = !s.querySelector('li:not([hidden])'); });
-            document.getElementById('quick').hidden = words.length > 0;
+            document.getElementById('quick-wrap').hidden = words.length > 0;
             document.getElementById('nohit').style.display = rows.some(li => !li.hidden) ? 'none' : 'block';
         };
         input.addEventListener('input', apply);
