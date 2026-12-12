@@ -36,6 +36,78 @@
       --col-gap: 0.6cqw;
       --frame-pad-x: 3cqw;
     }
+    /* ---- 色テーマ: 大会ロゴパターン「墨と金」（大会画面コントロールから選択）: 上山杯 / ドリーマーズカップ ----
+       背景を墨色、強調色を金にして、大会ロゴを、大会名の帯（文字の代わり）・大会タイトル画面・背景いっぱいの透かしに使う。
+       上山杯: 黒い筆文字の PNG を mask にして金色で塗る。
+       ドリーマーズカップ: 帯は横長ロゴ（オレンジの札）をそのまま、タイトル画面はメインロゴ（黒い所を生成り色にしたもの）、透かしは2段の文字ロゴを金色で。
+       ほかのパターンには影響しない。 */
+    :root{
+      --ueyama-logo: url("logo_ueyama.png");
+      --dreamers-text: url("logo_dreamers_text.png");    /* 2段の文字ロゴ（黒・透過）1400×802 */
+      --dreamers-main: url("logo_dreamers_main.png");    /* メインロゴ（カラー）1000×1106 */
+      --dreamers-wide: url("logo_dreamers_wide.png");    /* 横長の文字ロゴ（オレンジの札）1400×388 */
+    }
+    :root[data-theme="ueyama"], :root[data-theme="dreamers"]{
+      --accent-cyan: #f1e4c3;
+      --accent-rgb: 241,228,195;
+      --accent-gold: #d9b25f;
+      --gold-rgb: 217,178,95;
+      --bg-grad-1: #2b2519;
+      --bg-grad-alt-1: #231e14;
+      --bg-grad-2: #050403;
+      --bg-logo-1: #1b170f;
+      --bg-logo-2: #050403;
+      --text-muted: #d9cfb8;
+      --dns-color: #e040fb;
+      --alert-red: #ff3d3d;
+      --border-ui: rgba(217,178,95,0.35);
+    }
+    /* 大会名の帯: 大会名の文字の代わりに、ロゴだけを真ん中に（文字は大きさ0で隠す） */
+    :root[data-theme="ueyama"] .convention-header,
+    :root[data-theme="dreamers"] .convention-header{ font-size:0; letter-spacing:0; }
+    :root[data-theme="ueyama"] .convention-header::before{
+      content:""; flex-shrink:0; height:3.0cqw; aspect-ratio:1200/489;
+      background:var(--accent-gold);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    :root[data-theme="dreamers"] .convention-header::before{
+      content:""; flex-shrink:0; height:5.0cqw; aspect-ratio:1400/388;
+      background: var(--dreamers-wide) center / contain no-repeat;
+    }
+    /* 横長ロゴを大きく見せるため、帯を高くして下の合計点の段を少し詰める（合計は100%のまま） */
+    :root[data-theme="dreamers"] .monitor-frame{ grid-template-rows: 9.5% 17.5% 40% 10% 19% 4%; }
+    /* 大会タイトル画面: 文字のタイトル（1〜3行）の代わりに、ロゴを大きく出す */
+    .vs-title-logo{ display:none; }
+    :root[data-theme="ueyama"] .vs-title-logo{
+      display:block; width:min(66vw, 150vh); aspect-ratio:1200/489;
+      background:var(--accent-gold);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    :root[data-theme="dreamers"] .vs-title-logo{
+      display:block; height:min(66vh, 50vw); aspect-ratio:1000/1106;
+      background: var(--dreamers-main) center / contain no-repeat;
+      filter: drop-shadow(0 0 4vh rgba(var(--gold-rgb),0.25));
+    }
+    :root[data-theme="ueyama"] #vs-title .vs-title-name,
+    :root[data-theme="dreamers"] #vs-title .vs-title-name{ display:none !important; }
+    /* 背景いっぱいの透かし（得点表示と順位表）: 真ん中に少し傾けて、うっすら金色 */
+    :root[data-theme="ueyama"] .monitor-frame,
+    :root[data-theme="dreamers"] .monitor-frame{ isolation:isolate; }
+    :root[data-theme="ueyama"] .monitor-frame::before,
+    :root[data-theme="ueyama"] #ranking-overlay::before,
+    :root[data-theme="dreamers"] .monitor-frame::before,
+    :root[data-theme="dreamers"] #ranking-overlay::before{
+      content:""; position:absolute; z-index:-1; pointer-events:none;
+      left:50%; top:50%; width:112cqw; aspect-ratio:1200/489;
+      background:var(--accent-gold); opacity:.09; transform:translate(-50%,-44%) rotate(-6deg);
+      -webkit-mask: var(--ueyama-logo) center / contain no-repeat; mask: var(--ueyama-logo) center / contain no-repeat;
+    }
+    /* ドリーマーズカップの透かしは2段の文字ロゴ（縦に長いので、画面に収まる幅に） */
+    :root[data-theme="dreamers"] .monitor-frame::before,
+    :root[data-theme="dreamers"] #ranking-overlay::before{
+      width:86cqw; aspect-ratio:1400/802; transform:translate(-50%,-48%) rotate(-6deg);
+      -webkit-mask-image: var(--dreamers-text); mask-image: var(--dreamers-text);
+    }
     /* ---- 色テーマ: 赤パターン（大会画面コントロールから選択） ---- */
     /* 大会ロゴ(#E7354F)に合わせたフラット背景。グラデーションは使わず、全背景変数を同色にする。
        背景自体が赤なので、アクセント(枠線・光彩・見出し)は白系に置き換えて視認性を確保する。 */
@@ -458,6 +530,20 @@
     }
     .total-val{ font-size: 8.5cqw; font-weight:900; line-height:1; letter-spacing:-2px; }
     .rank-val{ font-size: 10.5cqw; font-weight:900; color: var(--accent-gold); line-height:1; }
+    /* ===== 決勝モード（大会画面コントロールで ON。決勝の個人スコア画面に順位を出さない） ===== */
+    /* 下の段は、得点だけを中央に大きく（両側に金の線） */
+    .result-section.fm-center{ display:flex; align-items:center; gap:3cqw; }
+    .fm-center .fm-line{ flex:1; height:0.25cqw; min-height:2px; background:linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.9)); }
+    .fm-center .fm-line:last-child{ background:linear-gradient(90deg, rgba(var(--gold-rgb),0.9), transparent); }
+    .fm-center .fm-score{ display:flex; flex-direction:column; align-items:center; }
+    .fm-center .fm-score label{ font-size:1.3cqw; font-weight:900; color:var(--accent-gold); letter-spacing:0.6cqw; margin-bottom:0.3cqw; }
+    .fm-center .total-val{ font-size:10cqw; letter-spacing:-3px; text-shadow:0 0 3cqw rgba(var(--gold-rgb),0.25); }
+    /* 順位表の割り込み: 確定した選手の行を光らせ、得点を弾ませ、1位なら金色で残す */
+    .rk-row.fm-ins-lift{ position:relative; z-index:2; background:rgba(var(--gold-rgb),0.22) !important; border-color:rgba(var(--gold-rgb),0.95) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.45); }
+    .rk-row.fm-ins-pop .rk-tot{ animation:fmPop 700ms ease-out; }
+    @keyframes fmPop{ 0%{ transform:scale(1.5); color:var(--accent-gold); } 100%{ transform:scale(1); } }
+    .rk-row.fm-champ{ background:rgba(var(--gold-rgb),0.18) !important; border-color:rgba(var(--gold-rgb),0.9) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.35); }
+    .rk-row.fm-champ .rk-rank, .rk-row.fm-champ .rk-tot{ color:var(--accent-gold); }
     /* ===== 6. クレジット ===== */
     .footer-credits{
       display:flex;
@@ -1191,6 +1277,7 @@
   <!-- 大会タイトル画面 -->
   <div id="vs-title" class="venue-screen">
     <div class="vs-label">COMPETITION</div>
+    <div class="vs-title-logo" role="img" aria-label="大会ロゴ"></div>
     <div class="vs-title-name" id="vs-title-line1"></div>
     <div class="vs-title-name" id="vs-title-line2" style="display:none"></div>
     <div class="vs-title-name" id="vs-title-line3" style="display:none"></div>
@@ -1261,11 +1348,12 @@
 
 <script type="module">
   import { db } from "./firebase-config.js";
-  import { doc, getDoc, getDocs, collection, query, where, onSnapshot as fsOnSnapshot, orderBy, updateDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { doc, getDoc, getDocs, collection, query, where, onSnapshot as fsOnSnapshot, orderBy, updateDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { liveFirestore } from "./live_doc.js";
   // 大会ドキュメントの監視だけ、分割（live_doc.js）に対応させる。既定（dual）では従来と同じ。それ以外の参照は、そのまま通る
   const onSnapshot = liveFirestore({ doc, getDoc, onSnapshot: fsOnSnapshot }, db).onSnapshot;
-  import { normalizeClassRules, calcBonus, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, round1, buildIntroSteps, resolveEJudgeCount, parseDDRule, calcCardDD } from "./shared.js";
+  import { normalizeClassRules, calcBonus, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, round1, buildIntroSteps, resolveEJudgeCount, parseDDRule, calcCardDD, teamRoutineComp, rankTeamList } from "./shared.js";
+  import { middle2, synchroEDed, calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（CJP画面・スコアビューアと共通）
   import { startWarmupTicker, overlayConfig, overlayVisible, serverNow } from "./warmup_timer.js";
   import { displayNameFromParam, effectiveTour, resolveScene, BASE_DISPLAY } from "./venue_scene.js";
   import { getTournament, getAthletes } from "./cache.js";
@@ -1282,42 +1370,9 @@
     return labels[rid] || rid.toUpperCase();
   }
 
-  // ---- 中間2名合計（個人用）: CJP の middle2 と同じ計算式 ----
-  function mid2sum(vals) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length < 2) return 0;
-    filled.sort((a, b) => a - b);
-    const mid = Math.floor((filled.length - 2) / 2);
-    return filled[mid] + filled[mid + 1];
-  }
-
-  // ---- 中央値1名（3人から真ん中） ----
-  function median1(vals) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length === 0) return null;
-    filled.sort((a, b) => a - b);
-    if (filled.length === 1) return filled[0];
-    if (filled.length === 2) return (filled[0] + filled[1]) / 2;
-    return filled[Math.floor(filled.length / 2)];
-  }
-
-  // ---- シンクロ用E減点（審判数に応じた平均） ----
-  function synchroEAvg(vals, numE) {
-    const filled = vals.filter(v => v !== null && v !== undefined);
-    if (filled.length === 0) return 0;
-    if (numE <= 4) {
-      return filled.reduce((a, b) => a + b, 0) / filled.length;
-    }
-    // 6人: E1,3,5の中間値 + E2,4,6の中間値 → 平均
-    const oddVals  = [vals[0], vals[2], vals[4]];
-    const evenVals = [vals[1], vals[3], vals[5]];
-    const medOdd  = median1(oddVals);
-    const medEven = median1(evenVals);
-    if (medOdd === null && medEven === null) return 0;
-    if (medOdd === null) return medEven;
-    if (medEven === null) return medOdd;
-    return (medOdd + medEven) / 2;
-  }
+  // ---- 1技の減点: 個人は中間2名の合計、シンクロは審判数に応じた平均（計算は scoring.js。CJP画面と同じ） ----
+  const mid2sum = vals => middle2(vals).sum;
+  const synchroEAvg = (vals, numE) => synchroEDed(vals, numE).avg;
 
   // ---- パネル別審判データ取得 ----
   function getPanelJudges(resData) {
@@ -1384,17 +1439,8 @@
     const vLimit = resData.validCount ?? 10;
     const synchro = isSynchroAthlete(resData.athleteId);
     const numE = getNumEForAthlete(resData.athleteId, resData.round);
-    let totalDed = 0;
-    for (let si = 0; si < vLimit; si++) {
-      const vals = jKeys.map(k => panelJudges[k]?.deductions?.[si] ?? null);
-      totalDed += synchro ? synchroEAvg(vals, numE) : mid2sum(vals);
-    }
-    if (vLimit === 10) {
-      const lVals = jKeys.map(k => panelJudges[k]?.landing ?? null);
-      totalDed += synchro ? synchroEAvg(lVals, numE) : mid2sum(lVals);
-    }
-    const basePerSkill = synchro ? 1.0 : 2.0;
-    return vLimit * basePerSkill - totalDed;
+    // CJP画面で保存される E と同じ計算（シンクロは小数第2位に四捨五入）
+    return calcExecutionCore({ judges: panelJudges, jKeys, vLimit, synchro, numE }).execution;
   }
 
   // ---- 選手の他ラウンド結果取得 ----
@@ -1406,44 +1452,22 @@
       const res  = {};
       snap.docs.forEach(d => {
         const data = d.data();
-        if (data.officialTotal !== undefined) res[data.round] = data.officialTotal;
+        // 棄権（dns）の演技は得点なし（前に確定した得点が残っていても使わない）。棄権したラウンドは res.dns に印を付ける
+        if (data.dns === true) (res.dns ||= {})[data.round] = true;
+        else if (data.officialTotal !== undefined) res[data.round] = data.officialTotal;
       });
       return res;
     } catch { return {}; }
   }
 
-  // ---- 順位計算（タイブレーク対応）----
-  // タイブレーク: 個人=T→H→D, シンクロ=S(=tof)→H→D
-  // extractTbScores は shared.js の共通実装を使用
-
+  // ---- 得点画面の順位（RANK）----
+  // 順位表（fetchRankingEntriesFor）で付けた順位をそのまま使う。同点の決め方は shared.js の assignRanks（クラスごとのタイブレーク設定に従う）で、
+  // 印刷用の順位表・リアルタイムスコアと同じ。追加の Firestore 読み込みなし（_rankingCache 共用）。
+  // （以前はここだけ独自の同点判定で、決勝でも予選の合計を比べたり、クラスのタイブレーク設定を見なかったりして、順位表と数字がずれることがあった）
   async function calcRank(ath, round) {
-    // fetchRankingEntriesFor の結果を流用（タイブレーク T→H→D 適用済みソート）
-    // 同点時も正確な順位を返す。追加 Firestore クエリなし（_rankingCache 共用）。
-    const classVal  = ath.class  || '';
-    const genderVal = ath.gender || '';
-    const typeVal   = ath.type   || 'individual';
     try {
-      const entries = await fetchRankingEntriesFor(classVal, genderVal, typeVal, round);
-      const idx = entries.findIndex(e => e.id === ath.id);
-      if (idx < 0) return null;
-      // ソート済みリストで「自分と真の同点でない上位選手」の数をカウント → rank
-      const cur = entries[idx];
-      function areTied(x) {
-        if (Math.abs((x.total ?? -Infinity) - (cur.total ?? -Infinity)) > 1e-9) return false;
-        // 予選2本ベスト採用時：2本合計も同じか
-        if (Math.abs(((x.pre1 ?? 0) + (x.pre2 ?? 0)) - ((cur.pre1 ?? 0) + (cur.pre2 ?? 0))) > 1e-9) return false;
-        // T（ToF/Syn）→ H → D
-        for (const k of ['tof', 'hd', 'diff']) {
-          const vx = x.tb?.[k], vy = cur.tb?.[k];
-          if (vx != null && vy != null && Math.abs(vx - vy) > 1e-9) return false;
-        }
-        return true;
-      }
-      let rank = 1;
-      for (let i = 0; i < idx; i++) {
-        if (!areTied(entries[i])) rank++;
-      }
-      return rank;
+      const entries = await fetchRankingEntriesFor(ath.class || '', ath.gender || '', ath.type || 'individual', round);
+      return entries.find(e => e.id === ath.id)?.rank ?? null;
     } catch { return null; }
   }
 
@@ -1751,11 +1775,11 @@
       routineTotalsHTML = `
         <div class="routine-box${resData.round === 'pre1' ? ' active' : ''}">
           <label>ROUTINE 1</label>
-          <div class="val num">${r1 !== undefined ? Number(r1).toFixed(2) : '--'}</div>
+          <div class="val num">${athResults.dns?.pre1 ? 'DNS' : r1 != null ? Number(r1).toFixed(2) : '--'}</div>
         </div>
         <div class="routine-box${resData.round === 'pre2' ? ' active' : ''}">
           <label>ROUTINE 2</label>
-          <div class="val num">${r2 !== undefined ? Number(r2).toFixed(2) : '--'}</div>
+          <div class="val num">${athResults.dns?.pre2 ? 'DNS' : r2 != null ? Number(r2).toFixed(2) : '--'}</div>
         </div>`;
     } else {
       routineTotalsHTML = `
@@ -1829,7 +1853,11 @@
         ${penCellHTML}
       </div>
 
-      <div class="result-section">
+      ${isFinalModeFor(resData) ? `<div class="result-section fm-center">
+        <div class="fm-line"></div>
+        <div class="fm-score"><label>${isPublished ? 'TOTAL' : 'TOTAL*'}</label><div class="total-val num">${fmt2(totalScore)}</div></div>
+        <div class="fm-line"></div>
+      </div>` : `<div class="result-section">
         <div class="routine-totals">${routineTotalsHTML}</div>
         <div class="final-results">
           <div class="score-unit">
@@ -1846,7 +1874,7 @@
             <div class="rank-val num">${rank !== null ? rank : '--'}</div>
           </div>
         </div>
-      </div>
+      </div>`}
 
       <footer class="footer-credits">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</footer>`;
 
@@ -1887,13 +1915,18 @@
     holdSec:        3,   // アニメーション完了後に保持する秒数
     rankingRows:   12,   // 順位表の1ページあたりの表示人数
     rankingPageSec: 8,   // 順位表ページ送りの間隔（秒）
-    colorTheme: 'blue',  // 会場ディスプレイの色テーマ（'blue' | 'red'）
+    colorTheme: 'blue',  // 会場ディスプレイの色テーマ（'blue' | 'red' | 'ueyama'=上山杯 | 'dreamers'=ドリーマーズカップ）
+    finalMode: false,    // 決勝モード: 決勝の個人スコア画面に順位を出さず（得点を中央に大きく）、順位表で割り込みの演出をする
   };
+  // 決勝モードで表示する結果か（決勝モードが ON で、決勝の結果）。OFF のときは、これまでと同じ表示
+  const isFinalModeFor = resData => displaySettings.finalMode === true && resData?.round === 'final';
+  // 割り込みの演出を、すでに行った選手（同じ選手の順位表のページ送りで、繰り返さないため）
+  let fmRevealedFor = null;
 
-  // 色テーマをhtml要素のdata-theme属性に反映する（CSS側の :root[data-theme="red"] が実際の色を差し替える）
+  // 色テーマをhtml要素のdata-theme属性に反映する（CSS側の :root[data-theme="red"] などが実際の色を差し替える）
   function applyColorTheme() {
-    if (displaySettings.colorTheme === 'red') {
-      document.documentElement.dataset.theme = 'red';
+    if (['red', 'ueyama', 'dreamers'].includes(displaySettings.colorTheme)) {
+      document.documentElement.dataset.theme = displaySettings.colorTheme;
     } else {
       delete document.documentElement.dataset.theme;
     }
@@ -1994,6 +2027,7 @@
     const rule      = getClassRule({ class: classVal, type: selType });
     const numPre    = rule.qualifyingRoutines ?? tournamentData?.qualifyingRoutines ?? 1;
     const scoreMode = rule.scoreMode || 'best';
+    const tbOrder   = tbOrderOf(rule);   // タイブレークの順番（クラスごとの設定。未設定なら 2本合計→T→H→D）
     try {
       const resultDocs = await _getPublishedResultDocs();
       const byAth = {};
@@ -2005,9 +2039,10 @@
         if ((a.gender || '') !== genderVal) return;
         if ((a.type || 'individual') !== selType) return;
         if (!byAth[r.athleteId]) byAth[r.athleteId] = { a, pre1: null, pre2: null, final: null, pre1r: null, pre2r: null, finr: null };
-        if (r.round === 'pre1')  { byAth[r.athleteId].pre1 = r.officialTotal ?? null; byAth[r.athleteId].pre1r = r; }
-        if (r.round === 'pre2')  { byAth[r.athleteId].pre2 = r.officialTotal ?? null; byAth[r.athleteId].pre2r = r; }
-        if (r.round === 'final') { byAth[r.athleteId].final = r.officialTotal ?? null; byAth[r.athleteId].finr  = r; }
+        // 棄権（dns）の演技は得点なし（前に確定した得点が残っていても使わない）。予選の1本だけ棄権なら、もう1本の得点で順位を付ける
+        if (r.round === 'pre1')  { byAth[r.athleteId].pre1 = routineTotal(r); byAth[r.athleteId].pre1r = r; }
+        if (r.round === 'pre2')  { byAth[r.athleteId].pre2 = routineTotal(r); byAth[r.athleteId].pre2r = r; }
+        if (r.round === 'final') { byAth[r.athleteId].final = routineTotal(r); byAth[r.athleteId].finr  = r; }
       });
 
       // 決勝判定: round='final'明示 or 自動検出（finalスコアあり＆finalOrder設定済みの選手がいる）
@@ -2039,7 +2074,7 @@
           // 合計スコア（表示・ランキング共用）
           const finalScoreMode = rule.finalScoreMode ?? 'zero';
           const total = isFinal ? calcFinalScore(qualPre, s.final, finalScoreMode) : qualPre;
-          return { id, ...s, qualScore: total, total, tbSum, tb, _isFinal: isFinal };
+          return { id, ...s, qualScore: total, total, tbSum, tb, tbOrder, _isFinal: isFinal };
         })
         .sort(compareRankEntries);
       // ranking.htmlと同じ基準で同点を同順位にする（各エントリに.rankを付与）。
@@ -2065,60 +2100,28 @@
       return (t.class || '') === classVal && (t.gender || '') === genderVal;
     });
     const resultDocs = await _getPublishedResultDocs();
-    // 棄権・未実施は全項目0
-    const comp = r => (r.dns === true)
-      ? { total: 0, T: 0, H: 0, D: 0 }
-      : { total: r.officialTotal ?? 0, T: r.tof ?? 0, H: r.hd?.total ?? 0, D: r.officialD ?? 0 };
     const byAth = {};
     resultDocs.forEach(d => {
       const r = d.data();
       if (r.round !== 'pre1' && r.round !== 'pre2') return;
-      (byAth[r.athleteId] ||= {})[r.round] = comp(r);
+      (byAth[r.athleteId] ||= {})[r.round] = r;
     });
-    const ZERO = { total: 0, T: 0, H: 0, D: 0 };
-    const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
-
-    const teams = teamDocs.map(td => {
+    // 得点・同点の決め方は shared.js の rankTeamList（印刷用の順位表・リアルタイムスコアと同じ）。棄権・未実施は全項目0
+    const teams = rankTeamList(teamDocs.map(td => {
       const t = td.data();
-      const members = (t.memberIds || []).map(id => {
-        const ath  = athleteMap[id];
-        const name = ath ? (ath.name1 || id) : id;
-        const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
-        const p1 = p1raw || ZERO, p2 = p2raw || ZERO;
-        const p1has = p1raw != null, p2has = p2raw != null; // その本の結果が存在するか（＝演技済みか）
-        if (scoreMode === 'best') {
-          const useP2 = p2.total > p1.total;
-          const adopt = useP2 ? p2 : p1; // 採用演技（合計が高い方）
-          return { name, score: adopt.total, T: adopt.T, H: adopt.H, D: adopt.D, p1, p2, p1has, p2has, adoptRoutine: useP2 ? 2 : 1 };
-        }
-        return { name, p1, p2, p1has, p2has };
-      });
-      let score, tbT, tbH, tbD;
-      if (scoreMode === 'best') {
-        score = top3(members.map(m => m.score));
-        tbT   = top3(members.map(m => m.T));
-        tbH   = top3(members.map(m => m.H));
-        tbD   = top3(members.map(m => m.D));
-        members.sort((a, b) => b.score - a.score);
-        members.forEach((m, i) => { m._count = i < 3; }); // 上位3名を採用表示
-      } else {
-        score = top3(members.map(m => m.p1.total)) + top3(members.map(m => m.p2.total));
-        tbT   = top3(members.map(m => m.p1.T)) + top3(members.map(m => m.p2.T));
-        tbH   = top3(members.map(m => m.p1.H)) + top3(members.map(m => m.p2.H));
-        tbD   = top3(members.map(m => m.p1.D)) + top3(members.map(m => m.p2.D));
-      }
-      return { teamName: t.teamName || '—', members, score, tbT, tbH, tbD };
-    });
-    // 団体得点 → T → H → D の降順
-    teams.sort((a, b) => b.score - a.score || b.tbT - a.tbT || b.tbH - a.tbH || b.tbD - a.tbD);
-    // 同点（得点・T・H・D が完全一致）は同順位にする（ranking.htmlのbuildTeamSectionHtmlと同一ロジック）。
-    // これが無いと会場ディスプレイの団体順位だけ単純な連番になり、印刷用順位表と数字が食い違う。
-    let _trRank = 0, _trPrevKey = null;
-    teams.forEach((t, i) => {
-      const k = `${t.score}|${t.tbT}|${t.tbH}|${t.tbD}`;
-      if (k !== _trPrevKey) { _trRank = i + 1; _trPrevKey = k; }
-      t.rank = _trRank;
-    });
+      return {
+        teamName: t.teamName || '—',
+        members: (t.memberIds || []).map(id => {
+          const ath = athleteMap[id];
+          const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
+          return {
+            name: ath ? (ath.name1 || id) : id,
+            p1: teamRoutineComp(p1raw), p2: teamRoutineComp(p2raw),
+            p1has: p1raw != null, p2has: p2raw != null,   // その本の結果が存在するか（＝演技済みか）
+          };
+        }),
+      };
+    }), scoreMode);
     return { teams, scoreMode, numPre };
   }
 
@@ -2153,7 +2156,7 @@
     const pageTeams = _trTeams.slice(page * TR_PER_PAGE, page * TR_PER_PAGE + TR_PER_PAGE);
     const topScore = _trTeams[0]?.score ?? 0;   // 1位（全体の先頭）のスコア = GAP の基準
     const listHtml = pageTeams.map((t, i) => {
-      // t.rank は computeTeamRanking() で同点を同順位として付与済み
+      // t.rank は computeTeamRanking()（shared.js の rankTeamList）で同点を同順位として付与済み
       const rank = t.rank ?? (page * TR_PER_PAGE + i + 1);
       const rcls = rank <= 3 ? ` r${rank}` : '';
       const twoRtn = _trNumPre === 2;   // 予選2本ならRtn1/Rtn2で両本表示（採点方式に関係なく）
@@ -2165,7 +2168,7 @@
         if (!m) { mems += `<div class="tr-mem tr-mem-empty"></div>`; continue; }
         if (!twoRtn) {
           // 予選1本: 単一得点（best=採用スコア・不採用選手は取り消し線）。未演技は空欄
-          const cls = isBest ? (m._count ? 'count' : 'drop') : '';
+          const cls = isBest ? (m.counted ? 'count' : 'drop') : '';
           const val = isBest ? m.score : m.p1.total;
           const disp = m.p1has ? val.toFixed(2) : '';
           mems += `<div class="tr-mem ${cls}"><span class="tr-mem-name">${m.name}</span>` +
@@ -2176,9 +2179,9 @@
           const d2 = m.p2has ? m.p2.total.toFixed(2) : '';
           let memCls = '', s1 = '', s2 = '';
           if (isBest) {
-            memCls = m._count ? 'count' : 'drop';
+            memCls = m.counted ? 'count' : 'drop';
             // 取り消し線は値のある本にのみ付ける（空欄には付けない）
-            if (m._count) { if (m.adoptRoutine === 1) { if (m.p2has) s2 = 'struck'; } else { if (m.p1has) s1 = 'struck'; } }
+            if (m.counted) { if (m.adopt === 1) { if (m.p2has) s2 = 'struck'; } else { if (m.p1has) s1 = 'struck'; } }
           }
           mems += `<div class="tr-mem ${memCls}"><span class="tr-mem-name">${m.name}</span>` +
                   `<span class="tr-mem-scores"><span class="${s1}">${d1}</span><span class="${s2}">${d2}</span></span></div>`;
@@ -2366,6 +2369,56 @@
       <div class="rk-table">${rowsHTML}</div>
       <div class="rk-footer">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>`;
     overlay.classList.add('visible');
+    if (isFinal && currentMode === 'ranking' && curAthId && isFinalModeFor(lastShownResData) && fmRevealedFor !== curAthId) {
+      fmRevealedFor = curAthId;
+      playFinalInsert(overlay, entries, curAthId, startOffset);
+    }
+  }
+
+  // 決勝モードの順位表: 確定した選手が、直前の順位表に割り込む（1人の選手につき1回だけ）。
+  //   ① 直前の順位表（その選手の行はまだない）を出す → ② その選手が入る順位から下の選手が1つずつ下がり、すき間ができる →
+  //   ③ その選手の行が、画面の外（右）から、すき間に滑り込む → ④ 順位の数字が新しくなる（1位なら金色で残す）
+  // 順位表の表示（行の中身）はそのままで、行の位置と順位の数字だけを、一時的に動かす。
+  function playFinalInsert(overlay, entries, curAthId, startOffset) {
+    const rowEls = [...overlay.querySelectorAll('.rk-row')];
+    const curIdx = entries.findIndex(e => e && e.id === curAthId);
+    if (curIdx < 0 || !rowEls[curIdx]) return;   // その選手が、このページにいない
+    // 直前の順位: その選手を除いて、付け直す（このページの中で。2ページ目以降は、前のページの人数を足す）
+    const prev = entries.filter(e => e && e.id !== curAthId).map(e => ({ ...e }));
+    assignRanks(prev);
+    const prevIdx = new Map(prev.map((e, j) => [e.id, j]));
+    const curRow = rowEls[curIdx];
+    const newRank = new Map();
+    const EASE = 'cubic-bezier(.65,0,.25,1)';
+    entries.forEach((e, i) => {
+      if (!e || e.id === curAthId || !rowEls[i]) return;
+      const r = rowEls[i], j = prevIdx.get(e.id), rk = r.querySelector('.rk-rank');
+      newRank.set(rk, rk.textContent);
+      if (rk.textContent !== '-') rk.textContent = prev[j].rank + (startOffset || 0);
+      if (j !== i && rowEls[j]) r.style.transform = `translateY(${rowEls[j].offsetTop - rowEls[i].offsetTop}px)`;
+    });
+    const curRk = curRow.querySelector('.rk-rank');
+    newRank.set(curRk, curRk.textContent);
+    curRk.textContent = '';
+    const outX = curRow.getBoundingClientRect().left;
+    curRow.style.transform = `translateX(${document.documentElement.clientWidth - outX + 20}px)`;
+    curRow.classList.add('fm-ins-lift');
+    // 順位表が出たら（フェードイン 0.7秒）すぐにすき間を空け始める
+    setTimeout(() => {
+      rowEls.forEach(r => { if (r !== curRow && r.style.transform) { r.style.transition = `transform 800ms ${EASE}`; r.style.transform = 'translateY(0)'; } });
+    }, 700);
+    setTimeout(() => {
+      curRow.style.transition = 'transform 900ms cubic-bezier(.2,.9,.25,1)';
+      curRow.style.transform = 'translateX(0)';
+    }, 1500);
+    setTimeout(() => {
+      newRank.forEach((txt, rk) => { rk.textContent = txt; });
+      curRow.classList.add('fm-ins-pop');
+    }, 2500);
+    setTimeout(() => {
+      curRow.classList.remove('fm-ins-lift');
+      if (entries[curIdx].rank === 1) curRow.classList.add('fm-champ');
+    }, 3500);
   }
 
   // ---- 順位表 巡回モード ----
@@ -3182,6 +3235,8 @@
         _restoreTriggered = true;
         const screen = sceneTour(tournamentData || {}).venueScreen ?? 'score';
         if (_initialResultDoc && screen === 'score' && currentMode === 'idle') {
+          // ページを開き直したときは、最後の得点をもう一度出すが、決勝モードの割り込みの演出はしない
+          fmRevealedFor = _initialResultDoc.data()?.athleteId ?? null;
           enqueueResult(_initialResultDoc);
         }
       }

@@ -3,157 +3,405 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大会管理ポータル - Trampoline System</title>
-    <link rel="stylesheet" href="style.css">
+    <title>管理メニュー - Trampoline System</title>
     <style>
-        :root { --primary: #263238; --accent: #1a73e8; --bg: #f0f2f5; --card: #ffffff; --text-main: #263238; --text-sub: #546e7a; --setup-color: #fff8e1; --judge-color: #e3f2fd; --display-color: #f1f8e9; --admin-color: #f5f5f5; --card-color: #fce4ec; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text-main); }
-        .container { max-width: 1200px; margin: 0 auto; }
-        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .auth-info { font-size: 0.85em; color: #999; display: none; align-items: center; }
-        .auth-info span { font-weight: bold; color: var(--text-main); }
-        .logout-btn { background: none; border: 1px solid #ccc; border-radius: 5px; color: var(--accent); cursor: pointer; font-size: 0.9em; margin-left: 12px; padding: 3px 8px; }
-        .header { text-align: center; margin-bottom: 30px; }
-        .event-badge { display: inline-block; padding: 6px 16px; background: var(--accent); color: white; border-radius: 20px; font-weight: bold; }
-        .section-title { font-size: 1.2rem; font-weight: 900; margin: 30px 0 15px 10px; display: flex; align-items: center; gap: 10px; border-left: 5px solid var(--accent); padding-left: 15px; }
-        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-bottom: 40px; }
-        .menu-card { background: var(--card); border-radius: 16px; padding: 20px; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 15px; transition: 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .menu-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
-        .icon { font-size: 2rem; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
-        .sec-setup .icon { background: var(--setup-color); color: #e65100; }
-        .sec-card .icon { background: var(--card-color); color: #c2185b; }
-        .sec-judge .icon { background: var(--judge-color); color: #1565c0; }
-        .sec-display .icon { background: var(--display-color); color: #2e7d32; }
-        .sec-admin .icon { background: var(--admin-color); color: #424242; }
-        .card-body h3 { margin: 0; font-size: 1.1rem; }
-        .card-body p { margin: 5px 0 0; font-size: 0.85rem; color: var(--text-sub); }
-        .footer { text-align: center; margin-top: 40px; padding: 20px; }
-        .btn-back { text-decoration: none; color: var(--text-sub); font-size: 0.9rem; border: 1px solid #ccc; padding: 8px 20px; border-radius: 8px; }
-        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
+        :root {
+            --bg: #f3f4f6; --surface: #fff; --line: #e4e7eb; --line-strong: #d0d5dc;
+            --text: #1b2430; --sub: #5c6876; --faint: #98a2ae;
+            --ink: #17202b; --ink-2: #222e3c; --ink-line: rgba(255,255,255,0.12); --ink-sub: #a8b3bf;
+            --accent: #2563c9; --accent-bg: #edf3fc; --accent-line: #c9daf5;
+            --ok: #1f7a43; --ok-bg: #e7f4ec; --warn: #9a5b00; --warn-bg: #fff3dc;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0; background: var(--bg); color: var(--text);
+            font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+            font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, .t, .qt { font-feature-settings: "palt"; }
+        a { color: inherit; text-decoration: none; }
+        svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+        /* ===== 上の帯（濃い色）===== */
+        .top { background: var(--ink); color: #fff; }
+        .top-in { max-width: 1240px; margin: 0 auto; padding: 14px 28px 0; }
+        .top-row { display: flex; align-items: center; gap: 18px; font-size: 0.82rem; color: var(--ink-sub); }
+        .top-row a:hover { color: #fff; }
+        .top-row .sp { flex: 1; }
+        .top-row button { font: inherit; background: none; border: 1px solid var(--ink-line); border-radius: 6px; padding: 3px 10px; color: var(--ink-sub); cursor: pointer; }
+        .top-row button:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+        .title-row { display: flex; align-items: flex-end; gap: 20px; padding: 22px 0 20px; }
+        .title-row .tx { flex: 1; min-width: 0; }
+        .eyebrow { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-sub); margin-bottom: 4px; }
+        h1 { margin: 0; font-size: 1.85rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.02em; }
+        .meta { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 8px; font-size: 0.88rem; color: var(--ink-sub); }
+        .meta span + span::before { content: ""; display: inline-block; width: 1px; height: 0.85em; background: var(--ink-line); margin: 0 14px; vertical-align: -1px; }
+        .meta b { color: #fff; font-weight: 600; }
+        .countdown { text-align: right; white-space: nowrap; }
+        .countdown .k { font-size: 0.75rem; color: var(--ink-sub); }
+        .countdown .v { font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .countdown .v small { font-size: 0.85rem; font-weight: 600; margin-left: 2px; }
+        .countdown.live .v { color: #7fd3a0; }
+
+        /* 締め切り（帯の下段） */
+        .deadlines { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink-line); }
+        .dl { display: flex; align-items: center; gap: 12px; padding: 14px 20px 16px; transition: background .15s; }
+        .dl:first-child { padding-left: 0; }
+        .dl + .dl { border-left: 1px solid var(--ink-line); }
+        .dl:hover { background: var(--ink-2); }
+        .dl .tx { flex: 1; min-width: 0; }
+        .dl .k { font-size: 0.75rem; color: var(--ink-sub); }
+        .dl .v { font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+        .st { font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+        .st.open { color: #9be3b5; background: rgba(76, 175, 110, 0.18); }
+        .st.soon { color: #ffd38a; background: rgba(255, 179, 64, 0.18); }
+        .st.closed, .st.none { color: var(--ink-sub); background: rgba(255,255,255,0.07); }
+
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 28px 56px; }
+        .sec-head { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; }
+        .sec-head h2 { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; color: var(--sub); }
+        .sec-head .sp { flex: 1; }
+
+        /* ===== 当日よく使う ===== */
+        .quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 32px; }
+        .quick a { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); transition: border-color .15s, box-shadow .15s; }
+        .quick a:hover { border-color: var(--accent-line); box-shadow: 0 2px 10px rgba(37,99,201,0.10); }
+        .quick .ic { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; flex: none; }
+        .quick .qt { font-weight: 700; font-size: 0.92rem; line-height: 1.3; }
+        .quick .qs { font-size: 0.74rem; color: var(--sub); margin-top: 1px; }
+
+        /* ===== 画面さがし ===== */
+        .find { position: relative; width: min(380px, 100%); }
+        .find input { width: 100%; font: inherit; font-size: 0.9rem; padding: 8px 40px 8px 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+        .find input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+        .find svg.i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--faint); }
+        .find kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 0.72rem/1 inherit; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 4px; padding: 3px 6px; background: var(--bg); }
+        .find input:not(:placeholder-shown) + kbd { display: none; }
+        .nohit { display: none; color: var(--sub); padding: 28px 4px; }
+
+        /* ===== 段階ごとの一覧 ===== */
+        .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+        .phase { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+        .ph-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; }
+        .ph-head .ic { width: 34px; height: 34px; border-radius: 8px; background: var(--bg); color: var(--sub); display: grid; place-items: center; flex: none; }
+        .ph-head .tx { flex: 1; min-width: 0; }
+        .ph-head .n { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .ph-head h2 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+        .ph-head .when { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }
+        .phase.now { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), 0 2px 10px rgba(37,99,201,0.08); }
+        .phase.now .ic { background: var(--accent-bg); color: var(--accent); }
+        .phase.now .n { color: var(--accent); }
+        .phase.now .when { color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; font-weight: 600; }
+        .phase ul { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--line); }
+        .phase li a { display: flex; align-items: center; gap: 10px; padding: 9px 16px; position: relative; }
+        .phase li + li a::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; border-top: 1px solid #f0f2f4; }
+        .phase li a .tx { flex: 1; min-width: 0; }
+        .phase li a .chev { color: var(--line-strong); transition: color .15s, transform .15s; }
+        .phase li a:hover, .phase li a:focus-visible { background: #f7f9fc; outline: none; }
+        .phase li a:hover .t { color: var(--accent); }
+        .phase li a:hover .chev { color: var(--accent); transform: translateX(2px); }
+        .t { font-weight: 600; font-size: 0.93rem; }
+        .t .ext { font-size: 0.72rem; font-weight: 400; color: var(--faint); margin-left: 6px; }
+        .t .tag { font-size: 0.68rem; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+        .d { font-size: 0.78rem; color: var(--sub); margin-top: 1px; }
+        .first-hit a { background: var(--accent-bg) !important; }
+
+        .msg { text-align: center; padding: 60px 20px; color: var(--sub); }
+        .msg button { margin-top: 16px; font: inherit; font-weight: 600; padding: 9px 24px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+
+        @media (max-width: 1100px) { .quick { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 1000px) { .phases { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 680px) {
+            .top-in, .wrap { padding-left: 16px; padding-right: 16px; }
+            .title-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .countdown { text-align: left; }
+            h1 { font-size: 1.45rem; }
+            .meta { flex-direction: column; }
+            .meta span + span::before { display: none; }
+            .deadlines { grid-template-columns: 1fr; }
+            .dl, .dl:first-child { padding: 10px 0; }
+            .dl + .dl { border-left: none; border-top: 1px solid var(--ink-line); }
+            .quick { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .quick a { padding: 10px 12px; gap: 10px; }
+            .quick .ic { width: 32px; height: 32px; }
+            .quick .qt { font-size: 0.84rem; }
+            .quick .qs { display: none; }
+            .phases { grid-template-columns: 1fr; }
+            .sec-head { flex-wrap: wrap; }
+            .top-row .user, .find kbd { display: none; }
+        }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="header-bar">
-        <a href="admin_index.html" class="btn-back">← 大会選択に戻る</a>
-        <div id="auth-info" class="auth-info">
-            <span id="user-name"></span>としてログイン中
-            <button id="logout-btn" class="logout-btn">ログアウト</button>
+<header class="top">
+    <div class="top-in">
+        <div class="top-row">
+            <a href="admin_index.html">← 大会一覧</a>
+            <span class="sp"></span>
+            <a href="access_admin.html" id="owner-link" hidden>権限管理</a>
+            <a href="readme.html">使い方（Readme）</a>
+            <span id="user" class="user"></span>
+            <button id="logout-btn" type="button" hidden>ログアウト</button>
         </div>
+        <div class="title-row">
+            <div class="tx">
+                <div class="eyebrow">管理メニュー</div>
+                <h1 id="event-name">読み込み中…</h1>
+                <div id="meta" class="meta"></div>
+            </div>
+            <div id="countdown" class="countdown"></div>
+        </div>
+        <div id="deadlines" class="deadlines"></div>
     </div>
-    <div class="header">
-        <h1 style="margin:0;">Competition Portal</h1>
-        <div id="event-name" class="event-badge">Loading...</div>
-    </div>
-    
-    <!-- Menu sections will be populated by script -->
-    <div id="menu-container"></div>
-</div>
+</header>
+
+<main class="wrap" id="main"></main>
 
 <script type="module">
-    // All Firebase logic is now in auth.js
     import { ensureAdmin, logout, getTournamentDetails } from './auth.js';
 
-    const params = new URLSearchParams(location.search);
-    const eventId = params.get('event');
+    const eventId = new URLSearchParams(location.search).get('event');
+    const q = `event=${encodeURIComponent(eventId ?? '')}`;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // ---- 線のアイコン（同じ太さ・同じ大きさでそろえる）----
+    const ICON = {
+        prep:    '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',
+        card:    '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+        judge:   '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 12.5l2 2 4-4"/>',
+        stop:    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/>',
+        display: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+        control: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+        record:  '<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/><path d="M9 17l1-3 4.5-4.5 2 2L12 16z"/>',
+        trophy:  '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/>',
+        rank:    '<path d="M4 20h16"/><path d="M6 20v-8h4v8M10 20V6h4v14M14 20v-5h4v5"/>',
+        tools:   '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+        search:  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+        chev:    '<path d="M9 6l6 6-6 6"/>',
+    };
+    const svg = (name, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
+
+    // ---- メニューの中身（大会の流れの順）----
+    // k は検索用の別名。ext は新しいタブで開く画面。day は大会当日に強調する段階。
+    const PHASES = [
+        { title: '大会前の準備', when: '数週間前〜', icon: 'prep', items: [
+            { t: '大会設定', d: '大会名・会期・会場・クラス', href: `settings.html?${q}`, k: '日程 日付 会場名' },
+            { t: 'クラス別設定', d: '予選本数・決勝・審判の人数・タイブレーク', href: `class_rules.html?${q}`, k: 'ルール 同点 順位の決め方' },
+            { t: '選手管理', d: '選手の登録・CSV読み込み・グループ分け', href: `athlete_management.html?${q}`, k: '名簿 エントリー' },
+            { t: '団体戦設定', d: 'チームの編成とメンバー', href: `team_setup.html?${q}`, k: 'チーム' },
+            { t: '審判構成設定', d: '審判員の名簿・進行表・クラスごとの配置', href: `judge_config.html?${q}`, k: '審判 配置 表示順 ジャッジ' },
+            { t: 'URL生成', d: '審判・会場ディスプレイ・選手入力のURLとQRコード', href: `admin_url_gen.html?${q}`, k: 'QR 配布 リンク' },
+        ]},
+        { title: '競技カード', when: '提出〜締切', icon: 'card', items: [
+            { t: '締め切り時間の設定', d: '提出・修正・決勝カードの締め切り', href: `deadline_settings.html?${q}`, k: '期限 締切' },
+            { t: '所属別入力リンク', d: '学校・クラブごとの入力ページを発行', href: `club_link_admin.html?${q}`, k: 'URL リンク 学校 クラブ' },
+            { t: '選手入力画面', d: '選手が競技カードを入力する一覧ページ', href: `event.html?${q}&from=admin`, k: '入力 DDカード' },
+            { t: '競技カードチェック', d: '提出状況と内容の確認', href: `admin_card_check.html?${q}`, k: '提出 確認 未提出' },
+            { t: '競技カード提出履歴', d: '誰がいつ提出・修正したか', href: `card_history.html?${q}`, k: 'ログ 履歴' },
+            { t: '競技カード一括登録', d: 'CSVから演技構成をまとめて登録', href: `bulk_entry.html?${q}`, k: 'CSV インポート' },
+            { t: 'DDカード直接編集', d: '選手のカードを管理者が直す', href: `admin_card_edit.html?${q}`, k: '修正 編集', tag: '緊急用' },
+        ]},
+        { title: '当日・競技中', when: '大会当日', icon: 'stop', day: true, items: [
+            { t: '審判員画面（役割選択）', d: 'CJP・E・D・T など、審判の画面を開く', href: `judge_role_select.html?${q}`, k: 'CJP 採点 ジャッジ E D T HD' },
+            { t: '審判共有用メニュー', d: '審判員に配る、情報と入力画面のまとめ', href: `judge_menu.html?${q}`, k: '審判 共有' },
+            { t: '記録主任', d: '確定した記録を PANEL A/B 横断で直す', href: `judge_cjp.html?${q}&mode=recorder`, k: '修正 記録 訂正' },
+            { t: '棄権登録', d: 'ラウンドごとの棄権（DNS）', href: `admin_dns.html?${q}`, k: 'DNS 欠場 棄権' },
+            { t: 'HDTS接続テスト', d: 'QIRA との通信を確かめる', href: 'hdts_test.html', k: 'QIRA HD 接続' },
+        ]},
+        { title: '会場の画面', when: '大会当日', icon: 'display', day: true, items: [
+            { t: '会場ディスプレイ', d: '選手・得点・順位を会場に映す', href: `display.html?${q}`, ext: true, k: 'プロジェクター モニター 表示' },
+            { t: '大会画面コントロール', d: '会場ディスプレイの切り替え・タイマー・順位表', href: `display_control.html?${q}`, k: 'タイマー 表彰式 選手紹介 表示' },
+            { t: 'リアルタイムスコア', d: '観客・コーチ向けの速報ページの URL と QR', href: `admin_public_board.html?${q}`, k: '速報 公開 QR' },
+        ]},
+        { title: '決勝・結果', when: '予選のあと', icon: 'trophy', day: true, items: [
+            { t: '決勝試技順処理', d: '予選の結果から決勝の試技順を決める', href: `admin_final_order.html?${q}`, k: '決勝 試技順 スタートリスト' },
+            { t: '順位表', d: 'クラス・ラウンドごとの順位表の表示と印刷', href: `ranking.html?${q}&from=admin`, k: '結果 印刷 PDF 成績' },
+        ]},
+        { title: 'ツール・資料', when: 'いつでも', icon: 'tools', items: [
+            { t: '技マスター', d: '技の一覧と DD 値', href: 'skill_master.html', k: '技 DD 難度' },
+            { t: 'D計算用', d: '技を入力して DD を計算し、CSV で保存', href: `d_calc.html?${q}`, k: '難度 計算' },
+            { t: '動画検証（ToF計測）', d: '動画から滞空時間を測り、CSV で保存', href: `flight_timer.html?${q}`, k: 'ToF 動画 滞空時間 トランポリン動画検証システム' },
+            { t: '使い方（Readme）', d: '場面ごとの運用マニュアル', href: 'readme.html', k: 'マニュアル ヘルプ readme' },
+        ]},
+    ];
+    // 当日によく開く画面（上の段にまとめて出す）
+    const QUICK = [
+        { t: '審判員画面（役割選択）', label: '審判員画面', sub: 'CJP・E・D・T', icon: 'judge' },
+        { t: '大会画面コントロール', label: '大会画面コントロール', sub: '会場の表示を切り替え', icon: 'control' },
+        { t: '会場ディスプレイ', label: '会場ディスプレイ', sub: '新しいタブで開く', icon: 'display' },
+        { t: '記録主任', label: '記録主任', sub: '確定した記録を直す', icon: 'record' },
+        { t: '順位表', label: '順位表', sub: '表示・印刷', icon: 'rank' },
+    ];
+
+    // ---- 日付・締め切り ----
+    const WD = ['日', '月', '火', '水', '木', '金', '土'];
+    function parseLocal(s) {
+        const m = String(s ?? '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+        return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0)) : null;
+    }
+    const md = d => `${d.getMonth() + 1}月${d.getDate()}日(${WD[d.getDay()]})`;
+    const dayIndex = d => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    function dates(tour) {
+        const s = parseLocal(tour.start_date || tour.startDate);
+        const e = parseLocal(tour.end_date || tour.endDate) || s;
+        return { s, e: e && s && e < s ? s : e };
+    }
+    function period({ s, e }) {
+        if (!s) return '';
+        const head = `${s.getFullYear()}年${md(s)}`;
+        if (+e === +s) return head;
+        return head + '〜' + (e.getFullYear() !== s.getFullYear() ? `${e.getFullYear()}年` : '') + md(e);
+    }
+    // 大会までの日数 / 当日なら何日目 / 終わったか
+    function countdown({ s, e }) {
+        if (!s) return { html: '', live: false };
+        const today = dayIndex(new Date()), a = dayIndex(s), b = dayIndex(e);
+        if (today < a) return { html: `<div class="k">大会まで</div><div class="v">あと ${a - today}<small>日</small></div>`, live: false };
+        if (today <= b) return { html: `<div class="k">大会当日</div><div class="v">${today - a + 1}<small>日目</small></div>`, live: true };
+        return { html: `<div class="k">大会</div><div class="v">終了</div>`, live: false };
+    }
+    function deadlineBox(label, value, noneText) {
+        let v, st;
+        const d = parseLocal(value);
+        if (noneText) { v = noneText; st = '<span class="st none">なし</span>'; }
+        else if (!d) { v = '未設定'; st = '<span class="st none">未設定</span>'; }
+        else {
+            v = `${md(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            if (d.getFullYear() !== new Date().getFullYear()) v = `${d.getFullYear()}年` + v;
+            const ms = d - Date.now();
+            if (ms <= 0) st = '<span class="st closed">締切済</span>';
+            else {
+                const h = ms / 3600000;
+                const left = h < 1 ? `あと${Math.max(1, Math.ceil(ms / 60000))}分` : h < 48 ? `あと${Math.ceil(h)}時間` : `あと${Math.floor(h / 24)}日`;
+                st = `<span class="st ${h < 48 ? 'soon' : 'open'}">受付中・${left}</span>`;
+            }
+        }
+        return `<a class="dl" href="deadline_settings.html?${q}" title="締め切り時間の設定を開く"><div class="tx"><div class="k">${label}</div><div class="v">${esc(v)}</div></div>${st}</a>`;
+    }
+
+    const linkAttrs = it => `href="${it.href}"${it.ext ? ' target="_blank" rel="noopener"' : ''}`;
+    const ALL = PHASES.flatMap(p => p.items);
+
+    function render(tour) {
+        document.title = `${tour.name} - 管理メニュー`;
+        document.getElementById('event-name').textContent = tour.name;
+        const dt = dates(tour);
+        const ind = tour.classes?.individual?.length ?? 0, syn = tour.classes?.synchro?.length ?? 0;
+        const meta = [];
+        const p = period(dt); if (p) meta.push(`<span><b>${esc(p)}</b></span>`);
+        if (tour.venue) meta.push(`<span>${esc(tour.venue)}</span>`);
+        if (ind || syn) meta.push(`<span>個人 ${ind}クラス・シンクロ ${syn}クラス</span>`);
+        document.getElementById('meta').innerHTML = meta.join('');
+
+        const cd = countdown(dt);
+        const cdEl = document.getElementById('countdown');
+        cdEl.innerHTML = cd.html;
+        cdEl.classList.toggle('live', cd.live);
+
+        document.getElementById('deadlines').innerHTML =
+            deadlineBox('競技カード 提出締切', tour.submissionDeadline) +
+            deadlineBox('競技カード 修正締切', tour.revisionDeadline, tour.revisionDeadlineMode === 'none' ? '修正の期間なし' : '') +
+            deadlineBox('決勝カード 締切', tour.finalSubmissionDeadline);
+
+        const quick = QUICK.map(qk => {
+            const it = ALL.find(x => x.t === qk.t);
+            return it ? `<a ${linkAttrs(it)}><span class="ic">${svg(qk.icon)}</span><span><div class="qt">${esc(qk.label)}</div><div class="qs">${esc(qk.sub)}</div></span></a>` : '';
+        }).join('');
+
+        const phases = PHASES.map((ph, i) => `
+            <section class="phase${cd.live && ph.day ? ' now' : ''}">
+                <div class="ph-head">
+                    <span class="ic">${svg(ph.icon)}</span>
+                    <div class="tx"><div class="n">STEP ${String(i + 1).padStart(2, '0')}</div><h2>${esc(ph.title)}</h2></div>
+                    <span class="when">${cd.live && ph.day ? '今日' : esc(ph.when)}</span>
+                </div>
+                <ul>${ph.items.map(it => `
+                    <li data-s="${esc((it.t + ' ' + it.d + ' ' + (it.k ?? '')).toLowerCase())}"><a ${linkAttrs(it)}>
+                        <div class="tx">
+                            <div class="t">${esc(it.t)}${it.ext ? '<span class="ext">新しいタブ ↗</span>' : ''}${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}</div>
+                            <div class="d">${esc(it.d)}</div>
+                        </div>
+                        ${svg('chev', 'chev')}
+                    </a></li>`).join('')}
+                </ul>
+            </section>`).join('');
+
+        document.getElementById('main').innerHTML = `
+            <div id="quick-wrap">
+                <div class="sec-head"><h2>当日よく使う</h2></div>
+                <nav class="quick">${quick}</nav>
+            </div>
+            <div class="sec-head">
+                <h2>すべての画面</h2>
+                <span class="sp"></span>
+                <div class="find">
+                    ${svg('search')}
+                    <input id="find" type="search" placeholder="画面をさがす（例: 締切、DNS、印刷）" autocomplete="off">
+                    <kbd>/</kbd>
+                </div>
+            </div>
+            <div class="phases" id="phases">${phases}</div>
+            <div class="nohit" id="nohit">当てはまる画面がありません。</div>`;
+
+        setupFind();
+    }
+
+    // ---- 画面さがし: 入力で絞り込み、Enter で最初の画面を開く ----
+    function setupFind() {
+        const input = document.getElementById('find');
+        const rows = [...document.querySelectorAll('.phase li')];
+        let first = null;
+        const apply = () => {
+            const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            first = null;
+            rows.forEach(li => {
+                const hit = words.every(w => li.dataset.s.includes(w));
+                li.hidden = !hit;
+                li.classList.remove('first-hit');
+                if (hit && words.length && !first) first = li;
+            });
+            if (first) first.classList.add('first-hit');
+            document.querySelectorAll('.phase').forEach(s => { s.hidden = !s.querySelector('li:not([hidden])'); });
+            document.getElementById('quick-wrap').hidden = words.length > 0;
+            document.getElementById('nohit').style.display = rows.some(li => !li.hidden) ? 'none' : 'block';
+        };
+        input.addEventListener('input', apply);
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && first) first.querySelector('a').click();
+            if (e.key === 'Escape') { input.value = ''; apply(); input.blur(); }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === '/' && document.activeElement !== input && !e.ctrlKey && !e.metaKey) { e.preventDefault(); input.focus(); }
+        });
+    }
 
     async function initPage() {
-        if (!eventId) {
-            location.href = 'admin_index.html';
-            return;
-        }
-
-        const eventNameEl = document.getElementById('event-name');
-        const menuContainer = document.getElementById('menu-container');
-
-        // Fetch tournament details using the centralized function
+        if (!eventId) { location.href = 'admin_index.html'; return; }
+        const main = document.getElementById('main');
         let tour;
         try {
             tour = await getTournamentDetails(eventId);
         } catch (e) {
-            // 権限エラー・通信断などで取得に失敗した場合、"Loading..." のまま固まらないよう
-            // エラー表示＋再読み込みボタンを出す（admin_card_check.html等と同じパターン）
             console.error('大会データの取得に失敗:', e);
-            eventNameEl.innerText = '読み込みに失敗しました';
-            menuContainer.innerHTML = `
-                <div style="text-align:center;padding:60px 20px;color:#90a4ae;">
-                    <div style="font-size:2rem;margin-bottom:12px;">⚠️</div>
-                    <div style="margin-bottom:20px;">大会データの読み込みに失敗しました。通信状況をご確認のうえ、再読み込みしてください。</div>
-                    <button onclick="location.reload()" style="padding:10px 28px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer;">🔄 再読み込み</button>
-                </div>`;
+            document.getElementById('event-name').textContent = '読み込みに失敗しました';
+            main.innerHTML = `<div class="msg">大会データを読み込めませんでした。通信状況を確かめて、読み込み直してください。<br><button onclick="location.reload()">読み込み直す</button></div>`;
             return;
         }
-
-        if (tour) {
-            eventNameEl.innerText = tour.name;
-        } else {
-            eventNameEl.innerText = "大会が見つかりません";
-            return; // Stop if no tournament
+        if (!tour) {
+            document.getElementById('event-name').textContent = '大会が見つかりません';
+            main.innerHTML = `<div class="msg"><a href="admin_index.html" style="color:var(--accent)">大会一覧に戻る</a></div>`;
+            return;
         }
-
-        // Dynamically create menu content
-        menuContainer.innerHTML = `
-            <div class="section-title">📋 大会前設定 (Pre-Tournament Setup)</div>
-            <div class="menu-grid sec-setup">
-                <a href="settings.html?event=${eventId}" class="menu-card"><span class="icon">🔧</span><div class="card-body"><h3>大会設定</h3><p>大会名、日程、会場、クラスを設定</p></div></a>
-                <a href="class_rules.html?event=${eventId}" class="menu-card"><span class="icon">📜</span><div class="card-body"><h3>クラス別設定</h3><p>クラスごとの予選本数・決勝人数などを設定</p></div></a>
-                <a href="athlete_management.html?event=${eventId}" class="menu-card"><span class="icon">👥</span><div class="card-body"><h3>選手管理</h3><p>選手の追加、削除、グループ分け</p></div></a>
-                <a href="judge_config.html?event=${eventId}" class="menu-card"><span class="icon">🧑‍⚖️</span><div class="card-body"><h3>審判構成設定</h3><p>審判長・CJP・E審判・D審判をクラス別に設定</p></div></a>
-                <a href="team_setup.html?event=${eventId}" class="menu-card"><span class="icon">🏆</span><div class="card-body"><h3>団体戦設定</h3><p>団体チームの編成・メンバー登録</p></div></a>
-                <a href="admin_dns.html?event=${eventId}" class="menu-card"><span class="icon">🚫</span><div class="card-body"><h3>棄権登録</h3><p>選手一覧から各ラウンドの棄権(DNS)を設定・解除</p></div></a>
-            </div>
-
-            <div class="section-title">🎴 競技カード関連 (Card Management)</div>
-            <div class="menu-grid sec-card">
-                <a href="event.html?event=${eventId}&from=admin" class="menu-card"><span class="icon">📋</span><div class="card-body"><h3>選手入力画面の表示</h3><p>選手が競技カードを入力する一覧ページ</p></div></a>
-                <a href="club_link_admin.html?event=${eventId}" class="menu-card"><span class="icon">🏫</span><div class="card-body"><h3>所属別入力リンク</h3><p>学校・クラブごとに競技カード入力ページのURLを発行（他の所属は表示されない）</p></div></a>
-                <a href="deadline_settings.html?event=${eventId}" class="menu-card"><span class="icon">⏰</span><div class="card-body"><h3>締め切り時間の設定</h3><p>提出・修正・決勝の締め切り時間を設定</p></div></a>
-                <a href="bulk_entry.html?event=${eventId}" class="menu-card"><span class="icon">📤</span><div class="card-body"><h3>競技カード一括登録</h3><p>CSVから演技構成を一括登録</p></div></a>
-                <a href="admin_card_edit.html?event=${eventId}" class="menu-card"><span class="icon">✏️</span><div class="card-body"><h3>DDカード直接編集</h3><p>選手のDDカードを直接編集（緊急用）</p></div></a>
-                <a href="card_history.html?event=${eventId}" class="menu-card"><span class="icon">🕒</span><div class="card-body"><h3>競技カード提出履歴</h3><p>誰がいつ提出・修正したかを時系列で確認</p></div></a>
-            </div>
-
-            <div class="section-title">⚖️ 審判用メニュー (Judge Operations)</div>
-            <div class="menu-grid sec-judge">
-                <a href="judge_menu.html?event=${eventId}" class="menu-card"><span class="icon">📋</span><div class="card-body"><h3>審判共有用メニュー</h3><p>審判員向けの情報・入力・表示をまとめた共有画面</p></div></a>
-                <a href="judge_cjp.html?event=${eventId}&mode=recorder" class="menu-card"><span class="icon">📝</span><div class="card-body"><h3>記録主任</h3><p>PANEL A/B横断で確定済み記録を修正（大会進行に影響なし）</p></div></a>
-                <a href="admin_card_check.html?event=${eventId}" class="menu-card"><span class="icon">🔎</span><div class="card-body"><h3>競技カードチェック</h3><p>全選手のカード提出状況と内容を確認</p></div></a>
-                <a href="judge_role_select.html?event=${eventId}" class="menu-card"><span class="icon">👨‍⚖️</span><div class="card-body"><h3>審判員画面（役割選択）</h3><p>審判員用の役割選択画面を開く</p></div></a>
-                <a href="admin_roster_order.html?event=${eventId}" class="menu-card"><span class="icon">🔀</span><div class="card-body"><h3>表示順設定</h3><p>審判構成画面のクラスブロックの表示順を並べ替え</p></div></a>
-                <a href="admin_final_order.html?event=${eventId}" class="menu-card"><span class="icon">🏆</span><div class="card-body"><h3>決勝試技順処理</h3><p>予選結果をもとに決勝進出選手の試技順を設定</p></div></a>
-                <a href="ranking.html?event=${eventId}&from=admin" class="menu-card"><span class="icon">📊</span><div class="card-body"><h3>順位表</h3><p>クラス・ラウンド別の順位表を表示・印刷</p></div></a>
-                <a href="ranking_detail.html?event=${eventId}" class="menu-card"><span class="icon">📈</span><div class="card-body"><h3>順位表（詳細版）</h3><p>技ごとのD/E/ToF/HDを1本ずつ記載した詳細な順位表</p></div></a>
-            </div>
-
-            <div class="section-title">🖥️ 画面表示系 (Displays)</div>
-            <div class="menu-grid sec-display">
-                <a href="display.html?event=${eventId}" target="_blank" class="menu-card"><span class="icon">📺</span><div class="card-body"><h3>会場ディスプレイ</h3><p>選手や種目、得点を会場に表示</p></div></a>
-                <a href="display_control.html?event=${eventId}" class="menu-card"><span class="icon">⏱️</span><div class="card-body"><h3>大会画面コントロール</h3><p>スコア表示時間、順位表ページ設定などを変更</p></div></a>
-                <a href="admin_public_board.html?event=${eventId}" class="menu-card"><span class="icon">📣</span><div class="card-body"><h3>公開スコアページ</h3><p>観客・コーチ向けのスコア速報のURL・QRコード、公開データの再生成</p></div></a>
-            </div>
-
-            <div class="section-title">⚙️ 管理者系 (Administration)</div>
-            <div class="menu-grid sec-admin">
-                <a href="admin_url_gen.html?event=${eventId}" class="menu-card"><span class="icon">🔗</span><div class="card-body"><h3>URL生成</h3><p>選手への配布用URLを生成</p></div></a>
-                <a href="skill_master.html" class="menu-card"><span class="icon">📖</span><div class="card-body"><h3>技マスター</h3><p>演技に使用できる技の一覧・DD値を確認</p></div></a>
-                <a href="d_calc.html?event=${eventId}" class="menu-card"><span class="icon">🧮</span><div class="card-body"><h3>D計算用</h3><p>選手名・技を入力してDDを計算し、CSVで保存（計算専用）</p></div></a>
-                <a href="flight_timer.html?event=${eventId}" class="menu-card"><span class="icon">🎬</span><div class="card-body"><h3>トランポリン動画検証システム</h3><p>動画から離床・着床を指定して滞空時間(ToF)を計測し、CSVで保存</p></div></a>
-                <a href="readme.html" class="menu-card"><span class="icon">📘</span><div class="card-body"><h3>Readme</h3><p>システムの運用マニュアル・設定手順</p></div></a>
-                <a href="hdts_test.html" class="menu-card"><span class="icon">🔌</span><div class="card-body"><h3>HDTS接続テスト</h3><p>QIRAとの通信テスト・接続確認</p></div></a>
-            </div>
-        `;
+        render(tour);
     }
 
-    // Main entry point for the page
-    ensureAdmin(user => {
-        // User is confirmed to be an admin.
-        const authInfo = document.getElementById('auth-info');
-        const userName = document.getElementById('user-name');
-        userName.textContent = user.displayName || user.email;
-        authInfo.style.display = 'flex';
-        document.getElementById('logout-btn').onclick = logout;
-        
-        // Proceed with page initialization
+    ensureAdmin((user, access) => {
+        document.getElementById('user').textContent = user.displayName || user.email;
+        if (access?.owner) document.getElementById('owner-link').hidden = false;
+        const btn = document.getElementById('logout-btn');
+        btn.hidden = false;
+        btn.onclick = logout;
         initPage();
     });
 </script>

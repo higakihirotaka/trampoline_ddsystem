@@ -13,122 +13,107 @@
             --sub:     #546e7a;
             --border:  #e1e7eb;
             --code-bg: #f1f3f4;
-            --sidebar-w: 230px;
+            --sidebar-w: 250px;
         }
         *, *::before, *::after { box-sizing: border-box; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg);
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif; background: var(--bg);
                margin: 0; color: var(--text); display: flex; min-height: 100vh; }
 
         /* ---- サイドバー ---- */
-        .sidebar {
-            width: var(--sidebar-w);
-            background: white;
-            border-right: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            overflow-y: auto;
-            flex-shrink: 0;
-            padding: 24px 0 40px;
-        }
-        .sidebar-logo {
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: var(--sub);
-            padding: 0 20px 16px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
+        .sidebar { width: var(--sidebar-w); background: white; border-right: 1px solid var(--border);
+                   position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; padding: 24px 0 40px; }
+        .sidebar-logo { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub);
+                        padding: 0 20px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
         .sidebar-logo span { display: block; font-size: 1.1rem; color: var(--primary); letter-spacing: 0; }
-        .sidebar-section { font-size: 0.68rem; font-weight: 900; color: var(--sub);
-                           letter-spacing: 0.07em; text-transform: uppercase;
-                           padding: 16px 20px 6px; }
-        .sidebar a {
-            display: block;
-            padding: 6px 20px;
-            text-decoration: none;
-            color: var(--sub);
-            font-size: 0.84rem;
-            border-left: 3px solid transparent;
-            transition: 0.12s;
-            line-height: 1.4;
-        }
+        .sidebar-search { margin: 8px 16px 4px; }
+        .sidebar-search input { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem; }
+        .sidebar-section { font-size: 0.7rem; font-weight: 900; color: var(--sub); letter-spacing: 0.05em; padding: 16px 20px 6px; }
+        .sidebar a { display: block; padding: 5px 20px; text-decoration: none; color: var(--sub); font-size: 0.83rem;
+                     border-left: 3px solid transparent; transition: 0.12s; line-height: 1.4; }
         .sidebar a.sub { padding-left: 34px; font-size: 0.78rem; }
         .sidebar a:hover { color: var(--accent); background: #f0f5ff; }
         .sidebar a.active { color: var(--accent); border-left-color: var(--accent); background: #eef3ff; font-weight: 600; }
+        .sidebar a.hide { display: none; }
 
         /* ---- メインコンテンツ ---- */
-        .main { flex: 1; max-width: 800px; padding: 40px 52px 80px; }
-
-        .top-nav { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
-        .back-link { color: var(--sub); text-decoration: none; font-size: 0.85rem;
-                     border: 1px solid var(--border); padding: 5px 14px; border-radius: 6px; transition: 0.12s; }
+        .main { flex: 1; max-width: 860px; padding: 40px 52px 120px; }
+        .top-nav { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+        .back-link { color: var(--sub); text-decoration: none; font-size: 0.85rem; border: 1px solid var(--border);
+                     padding: 5px 14px; border-radius: 6px; transition: 0.12s; }
         .back-link:hover { background: #eee; }
         .page-title { margin: 0 0 6px; font-size: 2rem; font-weight: 900; }
-        .page-sub { color: var(--sub); font-size: 0.88rem; margin: 0 0 48px; }
+        .page-sub { color: var(--sub); font-size: 0.88rem; margin: 0 0 28px; line-height: 1.7; }
+
+        /* 目的から探す */
+        .finder { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 0 0 56px; }
+        .finder a { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+                    text-decoration: none; color: var(--text); font-size: 0.86rem; line-height: 1.5; transition: 0.12s; }
+        .finder a:hover { border-color: var(--accent); background: #f5f9ff; }
+        .finder a b { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+        .finder a span { color: var(--sub); font-size: 0.78rem; }
 
         /* ---- セクション ---- */
-        .section { margin-bottom: 60px; scroll-margin-top: 28px; }
-        h2 { font-size: 1.25rem; font-weight: 800; color: var(--primary);
-             border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 22px; }
-        h3 { font-size: 0.95rem; font-weight: 700; margin: 28px 0 10px;
-             color: var(--primary); scroll-margin-top: 28px; }
-        p { line-height: 1.8; margin: 0 0 14px; font-size: 0.9rem; }
+        .part { font-size: 0.78rem; font-weight: 900; color: #fff; background: var(--primary); display: inline-block;
+                padding: 4px 14px; border-radius: 999px; margin: 20px 0 14px; letter-spacing: 0.05em; }
+        .section { margin-bottom: 56px; scroll-margin-top: 28px; }
+        h2 { font-size: 1.25rem; font-weight: 800; color: var(--primary); border-bottom: 2px solid var(--accent);
+             padding-bottom: 8px; margin: 0 0 18px; }
+        h3 { font-size: 0.98rem; font-weight: 800; margin: 30px 0 10px; color: var(--primary); scroll-margin-top: 28px; }
+        p, li, td, th { font-size: 0.9rem; line-height: 1.8; }
+        p { margin: 0 0 12px; }
+        ul.plain { margin: 0 0 14px; padding-left: 1.3em; }
         a { color: var(--accent); }
+        .scr { display: inline-block; background: #eef3ff; color: #1a4fa0; border-radius: 6px; padding: 0 7px; font-size: 0.85em;
+               font-weight: 700; white-space: nowrap; }
+        .btn-name { display: inline-block; background: #fff; border: 1px solid #b0bec5; border-radius: 6px; padding: 0 7px;
+                    font-size: 0.85em; font-weight: 700; white-space: nowrap; }
+        .who { font-size: 0.8rem; color: var(--sub); margin: -10px 0 14px; }
 
         /* ---- ステップリスト ---- */
-        .steps { list-style: none; margin: 0; padding: 0; }
-        .steps li { display: flex; gap: 14px; margin-bottom: 20px; align-items: flex-start; }
-        .step-num {
-            width: 26px; height: 26px; border-radius: 50%;
-            background: var(--accent); color: white;
-            font-size: 0.78rem; font-weight: 900;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; margin-top: 2px;
-        }
-        .step-body { flex: 1; font-size: 0.9rem; line-height: 1.75; }
-        .step-body strong { color: var(--primary); }
+        .steps { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: st; }
+        .steps > li { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; counter-increment: st; }
+        .steps > li::before { content: counter(st); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: white;
+                              font-size: 0.78rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+                              flex-shrink: 0; margin-top: 2px; }
+        .steps > li > div { flex: 1; }
+        .steps strong { color: var(--primary); }
+
+        /* ---- 表 ---- */
+        table.t { border-collapse: collapse; width: 100%; margin: 8px 0 16px; background: #fff; }
+        table.t th, table.t td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+        table.t th { background: #f1f5f9; font-weight: 800; white-space: nowrap; }
 
         /* ---- コード ---- */
-        code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
-               font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; color: #c62828; }
-        .path-block {
-            background: var(--code-bg);
-            border-left: 3px solid var(--accent);
-            padding: 10px 16px; border-radius: 0 8px 8px 0;
-            font-family: 'Consolas', monospace; font-size: 0.87rem;
-            margin: 10px 0; color: #1565c0;
-        }
+        code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', 'Courier New', monospace;
+               font-size: 0.86em; color: #c62828; }
+        .path-block { background: var(--code-bg); border-left: 3px solid var(--accent); padding: 10px 16px; border-radius: 0 8px 8px 0;
+                      font-family: 'Consolas', monospace; font-size: 0.87rem; margin: 10px 0; color: #1565c0; word-break: break-all; }
 
         /* ---- コールアウト ---- */
-        .callout { border-radius: 8px; padding: 12px 16px; margin: 16px 0;
-                   font-size: 0.88rem; line-height: 1.7; }
+        .callout { border-radius: 8px; padding: 12px 16px; margin: 14px 0; font-size: 0.88rem; line-height: 1.7; }
         .callout-info { background: #e8f0fe; border-left: 4px solid var(--accent); }
         .callout-warn { background: #fff3e0; border-left: 4px solid #f57c00; }
         .callout-ok   { background: #e8f5e9; border-left: 4px solid #388e3c; }
 
+        /* ---- 困ったとき（Q&A） ---- */
+        .qa { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; scroll-margin-top: 28px; }
+        .qa h3 { margin: 0 0 8px; }
+        .qa h3::before { content: "Q. "; color: var(--accent); }
+
         /* ---- URLコピーボタン ---- */
-        .copy-btn {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 6px;
-            border: 1px solid var(--accent);
-            background: white;
-            color: var(--accent);
-            font-size: 0.84rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.12s;
-            margin-top: 4px;
-        }
+        .copy-btn { display: inline-block; padding: 6px 16px; border-radius: 6px; border: 1px solid var(--accent); background: white;
+                    color: var(--accent); font-size: 0.84rem; font-weight: bold; cursor: pointer; transition: 0.12s; margin-top: 4px; }
         .copy-btn:hover { background: #e8f0fe; }
         .copy-btn.copied { border-color: #388e3c; color: #388e3c; background: #e8f5e9; }
 
-        @media (max-width: 720px) {
+        @media (max-width: 760px) {
             .sidebar { display: none; }
-            .main { padding: 24px 20px 60px; }
+            .main { padding: 24px 18px 80px; }
+        }
+        @media print {
+            .sidebar, .top-nav, .finder, .copy-btn { display: none !important; }
+            .main { padding: 0; max-width: none; }
+            .section { break-inside: auto; }
         }
     </style>
 </head>
@@ -136,17 +121,76 @@
 
 <!-- ========== サイドバー ========== -->
 <nav class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-        Trampoline<span>Scoring System</span>
-    </div>
+    <div class="sidebar-logo">Trampoline<span>Scoring System</span></div>
+    <div class="sidebar-search"><input type="search" id="nav-filter" placeholder="目次をしぼりこむ（例: 修正）"></div>
 
     <div class="sidebar-section">はじめに</div>
-    <a href="#google-account">Googleアカウントの追加</a>
-    <a href="#google-account-how"    class="sub">仕組み</a>
-    <a href="#google-account-share"  class="sub">① 相手に送るURL</a>
-    <a href="#google-account-add"    class="sub">② Firestoreに追加</a>
-    <a href="#google-account-done"   class="sub">③ 完了を伝える</a>
-    <a href="#google-account-remove" class="sub">権限の削除</a>
+    <a href="#overview">全体の流れ</a>
+    <a href="#screens">画面と担当者</a>
+    <a href="#words">言葉の意味</a>
+
+    <div class="sidebar-section">大会前の準備</div>
+    <a href="#create">大会を作る</a>
+    <a href="#settings">大会設定（クラス）</a>
+    <a href="#class-rules">クラス別設定・タイブレーク</a>
+    <a href="#athletes">選手を登録する</a>
+    <a href="#teams">団体戦を設定する</a>
+    <a href="#judges">審判構成を設定する</a>
+    <a href="#cards">競技カードを集める</a>
+    <a href="#card-check">競技カードをチェックする</a>
+    <a href="#rehearsal">リハーサル（テスト大会）</a>
+
+    <div class="sidebar-section">当日の準備</div>
+    <a href="#devices">機材と端末の割り当て</a>
+    <a href="#hdts">HDTS（QIRA）をつなぐ</a>
+    <a href="#venue-display">会場ディスプレイを出す</a>
+    <a href="#public-board">リアルタイムスコアを公開する</a>
+    <a href="#judge-urls">審判に画面を配る</a>
+
+    <div class="sidebar-section">競技中</div>
+    <a href="#cjp">CJP（得点を確定する）</a>
+    <a href="#cjp-flow" class="sub">1本の流れ</a>
+    <a href="#cjp-buttons" class="sub">ボタンの意味</a>
+    <a href="#cjp-inputs" class="sub">有効本数・ペナルティなど</a>
+    <a href="#cjp-shortcut" class="sub">キーボードの近道</a>
+    <a href="#e-judge">E審判</a>
+    <a href="#d-judge">D審判</a>
+    <a href="#th-judge">T・HD審判</a>
+    <a href="#venue-ops">会場の画面を切り替える</a>
+    <a href="#recorder">記録主任</a>
+
+    <div class="sidebar-section">決勝・結果</div>
+    <a href="#after-qual">予選が終わったら</a>
+    <a href="#final-order">決勝の試技順を作る</a>
+    <a href="#ranking-print">順位表を印刷する</a>
+    <a href="#ceremony">表彰式</a>
+
+    <div class="sidebar-section">困ったとき</div>
+    <a href="#trouble">困ったとき（一覧）</a>
+    <a href="#q-fix-score" class="sub">確定した得点を直したい</a>
+    <a href="#q-revising" class="sub">「修正中」の警告が出る</a>
+    <a href="#q-inquiry" class="sub">得点の問い合わせ</a>
+    <a href="#q-dns" class="sub">棄権（DNS）</a>
+    <a href="#q-wrong-athlete" class="sub">別の選手に入力した</a>
+    <a href="#q-hdts" class="sub">HDTSの値が取れない</a>
+    <a href="#q-yellow" class="sub">内訳が黄色のまま</a>
+    <a href="#q-judge-screen" class="sub">審判の画面が動かない</a>
+    <a href="#q-display" class="sub">会場ディスプレイが変わらない</a>
+    <a href="#q-board" class="sub">リアルタイムスコアに出ない</a>
+    <a href="#q-card" class="sub">競技カードの問題</a>
+    <a href="#q-network" class="sub">ネットが切れた</a>
+
+    <div class="sidebar-section">大会のあと</div>
+    <a href="#after-event">大会が終わったら</a>
+
+    <div class="sidebar-section">管理</div>
+    <a href="#google-account">権限を管理する</a>
+    <a href="#google-account-share" class="sub">① 手伝う人を追加</a>
+    <a href="#google-account-add" class="sub">② 申請の承認</a>
+    <a href="#google-account-done" class="sub">③ 相手に伝える</a>
+    <a href="#google-account-remove" class="sub">権限を外す・旧管理者</a>
+    <a href="#skill-history" class="sub">技マスターの編集履歴</a>
+    <a href="#tools">便利な道具</a>
 </nav>
 
 <!-- ========== メインコンテンツ ========== -->
@@ -156,110 +200,818 @@
     </nav>
 
     <h1 class="page-title">📘 Readme</h1>
-    <p class="page-sub">Trampoline Scoring System — 運用マニュアル（管理者向け）</p>
+    <p class="page-sub">
+        Trampoline Scoring System の運用マニュアルです。大会の準備から終わりまで、場面ごとに書いています。<br>
+        左の目次の上の欄に言葉を入れると、目次をしぼりこめます。ページの中を探すときは <code>Ctrl</code>＋<code>F</code>（Mac は <code>⌘</code>＋<code>F</code>）。
+    </p>
 
+    <!-- 目的から探す -->
+    <div class="finder">
+        <a href="#create"><b>🆕 新しい大会を始めたい</b><span>大会を作る → 設定 → 選手登録</span></a>
+        <a href="#cards"><b>🎴 競技カードを集めたい</b><span>締め切り・URLの配布・提出の確認</span></a>
+        <a href="#devices"><b>🧰 当日の機材を準備したい</b><span>PC・タブレットの割り当て、HDTS</span></a>
+        <a href="#cjp"><b>✅ 得点を確定したい（CJP）</b><span>1本の流れとボタンの意味</span></a>
+        <a href="#venue-ops"><b>🖥️ 会場の画面を変えたい</b><span>タイマー・選手紹介・順位表</span></a>
+        <a href="#final-order"><b>🏆 決勝の準備をしたい</b><span>試技順・スタートリスト</span></a>
+        <a href="#ranking-print"><b>🖨 順位表を印刷したい</b><span>個人・シンクロ・団体</span></a>
+        <a href="#trouble"><b>🆘 困った</b><span>得点の修正・棄権・問い合わせ など</span></a>
+    </div>
 
     <!-- ====================================================== -->
-    <!-- Section: Googleアカウントの追加                         -->
+    <div class="part">はじめに</div>
     <!-- ====================================================== -->
-    <section class="section" id="google-account">
-        <h2>Googleアカウントの追加（管理者の追加）</h2>
 
-        <h3 id="google-account-how">仕組み</h3>
-        <p>
-            管理者ログインには Google アカウントを使用します。
-            ログイン時に Firestore の <code>admins</code> コレクションへ
-            そのアカウントの <strong>UID</strong> が登録されているかを確認し、
-            登録済みの場合のみ管理者として認可されます。
-        </p>
+    <section class="section" id="overview">
+        <h2>全体の流れ</h2>
+        <table class="t">
+            <tr><th>いつ</th><th>すること</th><th>使う画面</th></tr>
+            <tr><td>大会の1〜2か月前</td><td>大会を作り、クラスとルールを決める</td><td><a href="#create">大会を作る</a>・<a href="#settings">大会設定</a>・<a href="#class-rules">クラス別設定</a></td></tr>
+            <tr><td>エントリーが締まったら</td><td>選手・団体チーム・審判を登録する</td><td><a href="#athletes">選手管理</a>・<a href="#teams">団体戦設定</a>・<a href="#judges">審判構成設定</a></td></tr>
+            <tr><td>大会の2〜3週間前</td><td>締め切りを決めて、競技カードの入力URLを配る</td><td><a href="#cards">締め切り時間の設定・URL生成・所属別入力リンク</a></td></tr>
+            <tr><td>締め切りのあと</td><td>競技カードを1枚ずつ確認する</td><td><a href="#card-check">競技カードチェック</a></td></tr>
+            <tr><td>大会の数日前</td><td>テスト大会で通し練習をする</td><td><a href="#rehearsal">リハーサル</a></td></tr>
+            <tr><td>当日の朝</td><td>機材をつなぎ、会場ディスプレイ・審判の画面を開く</td><td><a href="#devices">機材</a>・<a href="#hdts">HDTS</a>・<a href="#venue-display">会場ディスプレイ</a></td></tr>
+            <tr><td>予選</td><td>CJPが1本ずつ得点を確定する</td><td><a href="#cjp">CJP</a>・<a href="#e-judge">E審判</a>・<a href="#d-judge">D審判</a></td></tr>
+            <tr><td>予選のあと</td><td>修正中の得点がないか確かめ、決勝の試技順を作る</td><td><a href="#after-qual">予選が終わったら</a>・<a href="#final-order">決勝試技順処理</a></td></tr>
+            <tr><td>決勝・表彰</td><td>決勝を行い、順位表を印刷し、表彰する</td><td><a href="#ranking-print">順位表</a>・<a href="#ceremony">表彰式</a></td></tr>
+            <tr><td>大会のあと</td><td>結果を確かめ、データを書き出して保管する</td><td><a href="#after-event">大会が終わったら</a></td></tr>
+        </table>
+    </section>
+
+    <section class="section" id="screens">
+        <h2>画面と担当者</h2>
+        <p>入口は2つです。運営（管理者）は <span class="scr">管理メニュー</span>、審判は <span class="scr">審判用メニュー</span> から入ります。</p>
+        <table class="t">
+            <tr><th>画面</th><th>使う人</th><th>ログイン</th><th>すること</th></tr>
+            <tr><td>管理メニュー</td><td>運営責任者</td><td>必要</td><td>大会の設定・選手登録・印刷など、すべての管理</td></tr>
+            <tr><td>審判用メニュー</td><td>審判全員</td><td>不要</td><td>大会情報・審判構成・競技カードチェック・審判入力・スコア確認・順位表への入口</td></tr>
+            <tr><td>CJP（テクニカルコンソール）</td><td>CJP（パネルごとに1人）</td><td>必要</td><td>得点を集めて確定し、会場に出す</td></tr>
+            <tr><td>E審判</td><td>E1〜E6（パネルごと）</td><td>不要</td><td>技ごとの減点を入れて確定する（タブレット）</td></tr>
+            <tr><td>D審判（審判入力）</td><td>D審判</td><td>不要</td><td>実施した技を選び、難度を確定する</td></tr>
+            <tr><td>T・HD</td><td>T・HD審判</td><td>不要</td><td>HDTSを使わないとき、ToF・HDの値を手で入れる</td></tr>
+            <tr><td>記録主任</td><td>記録主任</td><td>必要</td><td>両パネルの確定済みの記録を、会場に影響を出さずに直す</td></tr>
+            <tr><td>会場ディスプレイ</td><td>会場表示用PC</td><td>不要</td><td>得点・順位表・タイマーなどを会場に出す（開いておくだけ）</td></tr>
+            <tr><td>大会画面コントロール</td><td>画面の操作係</td><td>必要</td><td>会場ディスプレイに出す画面を切り替える</td></tr>
+            <tr><td>リアルタイムスコア</td><td>観客・コーチ</td><td>不要</td><td>スマホで速報を見る（確定した得点が自動で出る）</td></tr>
+            <tr><td>選手一覧・競技カード入力</td><td>選手・コーチ</td><td>不要</td><td>競技カード（演技構成）を入力・提出する</td></tr>
+        </table>
         <div class="callout callout-info">
-            ℹ️　<strong>UID</strong> とは Firebase が各 Google アカウントに割り当てる固有IDです。
-            追加される人には専用ページでUID取得・送付を依頼します（次の手順）。
-        </div>
-
-        <h3 id="google-account-share">① 追加したい人に専用URLを送る</h3>
-        <p>
-            以下の URL を LINEやメールなどで相手に送ってください。<br>
-            相手はそのページを開き、Googleでログインするだけで自分のUIDを確認・コピーできます。
-        </p>
-        <div class="path-block" id="share-url">https://travaults-system.web.app/request_access.html</div>
-        <button class="copy-btn" onclick="copyShareUrl()">📋 URLをコピー</button>
-        <p style="margin-top:14px;">
-            相手が操作を完了すると、<strong>メールアドレス</strong> と <strong>UID</strong> を送ってくれます。<br>
-            それを受け取ったら次のステップへ進みます。
-        </p>
-
-        <h3 id="google-account-add">② 受け取った UID を Firestore に追加する</h3>
-        <ol class="steps">
-            <li>
-                <span class="step-num">1</span>
-                <div class="step-body">
-                    <strong>Firebase Console を開く</strong><br>
-                    <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>
-                    にアクセスし、プロジェクト <code>trampoline-dd-test</code> を選択します。
-                </div>
-            </li>
-            <li>
-                <span class="step-num">2</span>
-                <div class="step-body">
-                    <strong>Firestore Database → admins コレクションを開く</strong><br>
-                    左メニューの <strong>Firestore Database</strong> → データタブを開き、
-                    <code>admins</code> コレクションを選択します。
-                    <div class="path-block">Firestore Database → データ → admins</div>
-                </div>
-            </li>
-            <li>
-                <span class="step-num">3</span>
-                <div class="step-body">
-                    <strong>ドキュメントを追加する</strong><br>
-                    <strong>「＋ ドキュメントを追加」</strong> をクリックし、
-                    <strong>ドキュメントID</strong> の欄に受け取った UID を貼り付けます。<br>
-                    管理のため <code>name</code>（文字列型）フィールドに氏名を入れておくと便利です。
-                    <div class="path-block">ドキュメントID: &lt;受け取ったUID&gt;<br>フィールド（任意）: name = "氏名"</div>
-                    最後に <strong>「保存」</strong> をクリックします。
-                </div>
-            </li>
-        </ol>
-        <div class="callout callout-warn">
-            ⚠️　Firestore Console の操作には Firebase プロジェクトの編集権限が必要です。
-        </div>
-
-        <h3 id="google-account-done">③ 相手に完了を伝える</h3>
-        <p>
-            Firestore への追加が完了したら、相手に連絡してください。<br>
-            以下のURLからログインできるようになります。
-        </p>
-        <div class="path-block">https://travaults-system.web.app/admin_login.html</div>
-
-        <h3 id="google-account-remove">権限の削除</h3>
-        <p>
-            管理者権限を失効させるには、Firestore の <code>admins</code> コレクションから
-            対象の UID のドキュメントを削除します。
-            次回ログイン時から管理者として認可されなくなります。
-        </p>
-        <div class="callout callout-ok">
-            ✅　Firebase Authentication 側のアカウント（Users）を削除しなくても、
-            <code>admins</code> コレクションからドキュメントを消すだけで権限は失効します。
+            ℹ️　「ログイン必要」の画面は、権限のある Google アカウントでのログインが必要です。手伝う人の追加は <a href="#google-account">権限を管理する</a>。
         </div>
     </section>
 
+    <section class="section" id="words">
+        <h2>言葉の意味</h2>
+        <table class="t">
+            <tr><th>言葉</th><th>意味</th></tr>
+            <tr><td>パネル（PANEL A / B）</td><td>審判の1組。2つの台で同時に競技するときは A・B に分かれます。CJP・D・T・HD・E審判は、それぞれ自分のパネルを選んで開きます。</td></tr>
+            <tr><td>CJP</td><td>審判長の席。E・D・ToF・HD を集めて、得点を「確定」します。</td></tr>
+            <tr><td>確定</td><td>CJPが得点を決めること。確定した得点だけが、順位表・会場ディスプレイの順位・リアルタイムスコアに使われます。</td></tr>
+            <tr><td>修正中</td><td>CJPが「修正」を押して確定を外し、まだ確定し直していない得点。確定し直すまで、順位表などでは「得点なし」になります（<a href="#q-revising">詳しく</a>）。</td></tr>
+            <tr><td>DNS（棄権）</td><td>その演技をしなかったこと。予選2本のうち1本だけ棄権した選手は、残りの1本で順位が付きます（<a href="#q-dns">詳しく</a>）。</td></tr>
+            <tr><td>競技カード</td><td>選手が出す演技構成（10本の技）。選手が自分で入力・提出します。</td></tr>
+            <tr><td>紙運用</td><td>競技カードを紙で出すクラス（クラス別設定で「オンライン競技カードを使用しない」）。D審判は合計の難度点を直接入れます。</td></tr>
+            <tr><td>HDTS / QIRA</td><td>ToF（滞空時間）と HD（水平移動）を測る機械と、そのソフト。CJPの「HDTS」ボタンで値を取り込みます。</td></tr>
+            <tr><td>有効本数</td><td>実際に数える技の本数（途中で中断したときは10本より少なくなる）。</td></tr>
+            <tr><td>指定難度</td><td>クラスによって、難度として数える技を選手が指定する決まり（クラス別設定の「指定難度本数」）。</td></tr>
+            <tr><td>タイブレーク</td><td>得点が同じときに順位を決める比べ方（2本の合計・T・H・D の順など）。クラスごとに決められます。</td></tr>
+        </table>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">大会前の準備</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="create">
+        <h2>大会を作る</h2>
+        <p class="who">担当: 運営責任者　画面: 管理者ログイン → 大会選択（管理者コンソール）</p>
+        <h3>新しく作る</h3>
+        <ol class="steps">
+            <li><div><a href="admin_login.html">管理者ログイン</a> で Google アカウントでログインします。</div></li>
+            <li><div>大会選択の画面で <span class="btn-name">＋ 新規大会を作成</span> を押し、大会名を入れます。</div></li>
+            <li><div>そのまま <span class="scr">大会設定</span> が開くので、日程・会場・クラスを入れます（<a href="#settings">次へ</a>）。</div></li>
+        </ol>
+        <h3>前の大会をもとに作る（複製）</h3>
+        <p>毎年ほぼ同じ設定の大会なら、前の大会を複製すると早く準備できます。</p>
+        <ol class="steps">
+            <li><div>大会選択の画面で、もとにする大会を選び、<span class="btn-name">⧉ 選択中の大会を複製</span> を押します。</div></li>
+            <li><div>新しい大会名を入れ、コピーする項目を選びます。<strong>大会の設定</strong>（クラス設定・審判構成・会場ディスプレイの設定など）は必ずコピーされます。選手・チーム・決勝試技順・競技カード・得点は選べます。</div></li>
+            <li><div><span class="btn-name">複製する</span> を押します。もとの大会は変わりません。</div></li>
+        </ol>
+        <div class="callout callout-info">
+            ℹ️　新しい年の大会なら、ふつうは「大会の設定」だけをコピーし、選手は新しく登録します。<br>
+            得点までコピーしたときは、新しい大会の <span class="scr">リアルタイムスコア</span> で <span class="btn-name">公開データを再生成</span> を押すと、リアルタイムスコアにも出ます。
+        </div>
+        <p>大会選択の画面の <strong>「テスト大会も表示する」</strong> にチェックを入れると、名前に「テスト」を含む大会も一覧に出ます。</p>
+    </section>
+
+    <section class="section" id="settings">
+        <h2>大会設定（クラス）</h2>
+        <p class="who">画面: 管理メニュー → 大会設定</p>
+        <ol class="steps">
+            <li><div><strong>基本情報</strong>: 大会名・開始日・終了日・会場を入れます。順位表やスタートリストの見出しに出ます。</div></li>
+            <li><div><strong>クラス管理</strong>: 個人とシンクロのクラスを追加します（例: Aクラス・Bクラス）。並び順は順位表やメニューの並びになります。</div></li>
+            <li><div><span class="btn-name">保存</span> を押します。</div></li>
+        </ol>
+        <div class="callout callout-warn">
+            ⚠️　一番下の <strong>「この大会を削除する」</strong> は、選手・得点を含むすべてのデータが消え、元に戻せません。テスト大会を片づけるとき以外は押さないでください。
+        </div>
+    </section>
+
+    <section class="section" id="class-rules">
+        <h2>クラス別設定・タイブレーク</h2>
+        <p class="who">画面: 管理メニュー → クラス別設定（「クラスルール」「タイブレーク」の2つのタブ）</p>
+        <p>クラスごとの競技のやり方を決めます。下の <span class="btn-name">すべてのクラスを保存</span> で、<strong>2つのタブの内容をまとめて</strong>保存します。</p>
+        <h3>クラスルールのタブ</h3>
+        <table class="t">
+            <tr><th>項目</th><th>決めること</th></tr>
+            <tr><td>オンライン競技カード</td><td>「使用しない（紙運用）」にすると、D審判は合計の難度点を直接入れ、会場ディスプレイに技の記号を出しません。</td></tr>
+            <tr><td>予選本数</td><td>1本 か 2本。</td></tr>
+            <tr><td>順位決定方式</td><td>予選2本のとき、良い方（ベストスコア）か 合計（合計スコア）か。</td></tr>
+            <tr><td>決勝</td><td>なし／あり／決勝のみ（予選をせず、登録順で決勝だけ行う）。</td></tr>
+            <tr><td>決勝スコア方式</td><td>決勝ありのとき、決勝の得点だけで決める（ゼロ点スタート）か、予選との合計か。</td></tr>
+            <tr><td>E審判人数</td><td>予選・決勝で共通か、別々か。CJPの画面に出るE審判の行の数になります。</td></tr>
+            <tr><td>ToF 入力・HD 入力</td><td>CJP画面の最初の入力方法。読込（自動）か 手動入力か。</td></tr>
+            <tr><td>指定難度本数</td><td>予選2本・合計のときだけ。難度として数える技の本数。</td></tr>
+            <tr><td>難度の上限・下限</td><td>1技あたり・構成あたりの上限（超えたら丸めるか失格か）と、合計難度の下限。</td></tr>
+            <tr><td>H審判（H5・H6）</td><td>審判構成に H5・H6 の枠を足すか。</td></tr>
+            <tr><td>HDTS</td><td>技ごとの ToF・HD の表示欄を出すか。</td></tr>
+        </table>
+        <p>同じ設定を他のクラスにも使うときは、カードの <span class="btn-name">📋 他のクラスにコピー</span> が便利です（保存するまで反映されません）。</p>
+        <h3>タイブレークのタブ</h3>
+        <p>得点が同じときに、どの項目をどの順で比べるかをクラスごとに決めます。既定は <strong>2本の合計 → T → H → D</strong> です。</p>
+        <ul class="plain">
+            <li>チェックを外した項目は比べません。すべて同じなら同順位です。</li>
+            <li>▲▼ で順番を変えます。<span class="btn-name">この順番を全クラスに</span> で全クラスにそろえられます。</li>
+            <li>予選本数などをクラスルールのタブで変えると、まだ保存していなくても、こちらの説明に反映されます。</li>
+            <li>団体の同点は、得点に数えた3人の T・H・D の合計で比べます。</li>
+        </ul>
+        <div class="callout callout-info">
+            ℹ️　決勝進出人数・リザーブ人数は、<span class="scr">順位表</span>（管理メニューから開いたとき）のクラスごとの欄で入れます。この画面で保存しても、その人数は消えません。
+        </div>
+    </section>
+
+    <section class="section" id="athletes">
+        <h2>選手を登録する</h2>
+        <p class="who">画面: 管理メニュー → 選手管理</p>
+        <h3>CSVでまとめて登録する（おすすめ）</h3>
+        <ol class="steps">
+            <li><div>上の「個人」「シンクロ」を選び、<span class="btn-name">↓ CSVテンプレート</span> を押します。大会のクラスが入った見本がダウンロードされます。</div></li>
+            <li><div>Excel などで1行に1人（シンクロは1組）を入れます。<br>
+                個人: <code>クラス, 性別, グループ, 試技順, 氏名, 氏名ふりがな, 所属, 所属よみ</code><br>
+                シンクロ: <code>クラス, 性別, グループ, 試技順, 選手1, 選手1ふりがな, 所属1, 所属1よみ, 選手2, …</code></div></li>
+            <li><div><span class="btn-name">↑ CSVインポート</span> でファイルを選び、確認の画面で <span class="btn-name">インポートする</span> を押します。</div></li>
+            <li><div>最後に <span class="btn-name">すべての変更を保存</span> を押します。</div></li>
+        </ol>
+        <h3>1人ずつ足す・直す</h3>
+        <p><span class="btn-name">＋ 選手を追加</span> で行を足し、表の中で直接直して、<span class="btn-name">すべての変更を保存</span> を押します。</p>
+        <ul class="plain">
+            <li><strong>グループ・試技順</strong>: 予選の出番の組と順番です。CJPの選手一覧の並び、選手紹介、会場の表示に使います。</li>
+            <li><strong>ふりがな</strong>: 選手コールや順位表（ふりがな版）に使います。<span class="btn-name">ふりがなをひらがなに変換</span> でカタカナをそろえられます。</li>
+        </ul>
+        <div class="callout callout-warn">
+            ⚠️　選手を足したり所属名を直したりしたあとは、<a href="#cards">所属別入力リンク</a> の画面で <span class="btn-name">🔄 更新</span> を押してください。所属別のページに反映されます。
+        </div>
+    </section>
+
+    <section class="section" id="teams">
+        <h2>団体戦を設定する</h2>
+        <p class="who">画面: 管理メニュー → 団体戦設定</p>
+        <ol class="steps">
+            <li><div>クラスと性別を選びます（所属でしぼりこめます）。</div></li>
+            <li><div>チーム名を入れ、選手を <strong>3〜4人</strong> 選んで <span class="btn-name">チームを保存</span> を押します。</div></li>
+            <li><div>下の「登録済みチーム一覧」で確かめます。</div></li>
+        </ol>
+        <p>団体の得点は、クラスの順位決定方式で変わります。ベストスコアなら、各選手の良い方の演技の上位3人の合計。合計スコアなら、1本目の上位3人と2本目の上位3人の合計です。結果は順位表の「団体順位表」、リアルタイムスコアの「団体」、CJPの <span class="btn-name">団体順位表</span> ボタン（会場に出す）で見られます。</p>
+    </section>
+
+    <section class="section" id="judges">
+        <h2>審判構成を設定する</h2>
+        <p class="who">画面: 管理メニュー → 審判構成設定</p>
+        <p>1つの画面に「審判員名簿」「進行表」「配置表」「大会スタッフ」があります。最後に上の <span class="btn-name">保存</span> でまとめて保存します。</p>
+        <ol class="steps">
+            <li><div><strong>名簿を作る</strong>: 左の欄に、出揃った審判員の名前を1行に1人で入れ（まとめて貼り付けできます）、<span class="btn-name">＋ 名簿に追加</span>。種別（招聘・帯同・所属など）も付けられます。<br>
+                名簿をまだ作っていない大会では、今入っている名前から自動で作ります。空白の入り方だけが違う名前（「山本 宜史」と「山本宜史」など）は、同じ人として扱います。</div></li>
+            <li><div><strong>進行表に枠を置く</strong>: 枠（クラス・性別・予選/決勝）を、時間帯（①②…）と台（PANEL A / B）に置きます。ドラッグするか、タブレットでは枠を押してから置きたい場所を押します。
+                <ul class="plain">
+                    <li><strong>同じ行は同じ時間</strong>です。1つの枠が何時間帯も続くときは、<span class="btn-name">＋</span> で伸ばします（A台は①②が同じ枠、B台は①と②で別の枠、のような置き方ができます）。</li>
+                    <li><strong>同じマスに置いた枠は、同じ審判</strong>になります（例: Bクラス男子予選とCクラス男子予選を同じ審判で回す）。</li>
+                    <li>この並び（時間帯 → A → B）が、審判用メニューの <span class="scr">審判構成</span> の表示順になります。👁 で、終わった競技を審判構成の画面から隠せます。</li>
+                </ul></div></li>
+            <li><div><strong>配置表で審判を入れる</strong>: マスを押すと名簿から選べます。同じ枠にもう入っている人や、同じ時間にほかの台に入っている人は、赤い字で理由が出ます。<br>
+                マスからマスへドラッグすると、2人を入れ替えます（行をまたいでも入れ替えられます）。<span class="btn-name">↑と同じ</span>・<span class="btn-name">📋</span>（コピー）・<span class="btn-name">📌</span>（貼り付け）も使えます。</div></li>
+            <li><div><strong>大会スタッフ</strong>（審判長・記録主任・上級審判）を名簿から選びます。</div></li>
+            <li><div>上の帯で問題がないか見て、<span class="btn-name">保存</span>。</div></li>
+        </ol>
+        <table class="t">
+            <tr><th>上の帯の表示</th><th>意味</th></tr>
+            <tr><td>同じ時間の掛け持ち（赤）</td><td>時間が重なる別の台に、同じ人が入っている</td></tr>
+            <tr><td>同じ枠で2役（赤）</td><td>1つの枠で、同じ人が2つの役割に入っている</td></tr>
+            <tr><td>名簿にない名前（黄）</td><td>名簿にない名前がマスに入っている（<span class="btn-name">名簿に追加</span> で足せます）</td></tr>
+            <tr><td>空き・進行表に未配置（灰）</td><td>空いている役割の数と、進行表に置いていない枠の数（置いていない枠は、時間の重なりを調べません）</td></tr>
+        </table>
+        <p>問題の行を押すと、その人が入っているマスが青い枠で光ります。名簿の名前を押しても同じです（その人の担当の内訳も出ます）。名簿の ✎ で名前を直すと、その人が入っているマスもすべて直ります。</p>
+        <p>まとめて入れるときは、<span class="btn-name">⬇ CSVを書き出す</span> → Excel で直す → <span class="btn-name">⬆ CSVを読み込む</span>。</p>
+    </section>
+
+    <section class="section" id="cards">
+        <h2>競技カードを集める</h2>
+        <p class="who">画面: 管理メニュー → 締め切り時間の設定 ／ URL生成 ／ 所属別入力リンク</p>
+        <h3>① 締め切りを決める</h3>
+        <table class="t">
+            <tr><th>締め切り</th><th>意味</th></tr>
+            <tr><td>提出締切</td><td>選手が最初に入力する期限</td></tr>
+            <tr><td>修正締切</td><td>提出したあとに直せる期限（「提出締切と同じ」「設定しない」も選べます）</td></tr>
+            <tr><td>決勝締切</td><td>決勝用の競技カードを出す期限</td></tr>
+        </table>
+        <p>締め切りを過ぎると、選手の画面は見るだけになります。管理者としてログインしていれば、締め切り後でも直せます。</p>
+        <h3>② 入力のURLを配る</h3>
+        <ul class="plain">
+            <li><strong>全員向け</strong>: <span class="scr">URL生成</span> の「技申告（選手用）」のURLまたはQRコードを配ります。全選手の一覧から、自分の名前を選んで入力します。</li>
+            <li><strong>所属ごと</strong>: <span class="scr">所属別入力リンク</span> で、学校・クラブごとのURLを出せます。そのURLでは、その所属の選手だけが表示されます。<span class="btn-name">📄 CSV出力</span> で一覧を配れます。</li>
+        </ul>
+        <h3>③ 選手が入力する（選手への案内）</h3>
+        <ol class="steps">
+            <li><div>一覧で自分の名前の <span class="btn-name">入力</span> を押します。</div></li>
+            <li><div>ふりがな・所属のふりがなを入れます（選手コールに使います）。</div></li>
+            <li><div>10本の技を選びます。「技名（直接入力）」欄に打つと候補が出ます。前の大会の自分の構成を読み込むこともできます。</div></li>
+            <li><div><span class="btn-name">この内容で提出する</span> を押します。直すときは <span class="btn-name">内容を修正する</span>。</div></li>
+        </ol>
+        <h3>④ 集まり具合を見る</h3>
+        <ul class="plain">
+            <li><span class="scr">選手入力画面</span>: 一覧で「提出済」かどうかが分かります。</li>
+            <li><span class="scr">競技カード提出履歴</span>: 誰がいつ提出・修正したか、構成がどう変わったかを時系列で見られます。</li>
+        </ul>
+        <h3>運営がかわりに入れるとき</h3>
+        <ul class="plain">
+            <li><span class="scr">競技カード一括登録</span>: 同じ構成を何人にもまとめて入れます（基本の構成が決まっているクラスなど）。</li>
+            <li><span class="scr">DDカード直接編集</span>: 1人のカードを直接直します（緊急用）。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="card-check">
+        <h2>競技カードをチェックする</h2>
+        <p class="who">画面: 管理メニュー（または審判用メニュー）→ 競技カードチェック</p>
+        <ol class="steps">
+            <li><div>左の一覧から選手のラウンドを選び、技と難度を確かめます。</div></li>
+            <li><div>結果を <span class="btn-name">未確認</span>・<span class="btn-name">要確認</span>・<span class="btn-name">確認済</span> から選びます。<span class="btn-name">次の選手へ →</span> で順に進めます。</div></li>
+        </ol>
+        <table class="t">
+            <tr><th>色</th><th>状態</th></tr>
+            <tr><td>灰</td><td>未提出</td></tr>
+            <tr><td>青</td><td>未確認（提出されたが、まだ見ていない）</td></tr>
+            <tr><td>橙</td><td>要確認（選手に問い合わせが必要）</td></tr>
+            <tr><td>緑</td><td>確認済</td></tr>
+            <tr><td>赤</td><td>DNS（棄権）</td></tr>
+        </table>
+        <p>選手が内容を変えて出し直すと、「未確認」に戻ります。決勝のカードは、<a href="#final-order">決勝試技順処理</a> で決勝進出者を決めたあとに出てきます。</p>
+    </section>
+
+    <section class="section" id="rehearsal">
+        <h2>リハーサル（テスト大会）</h2>
+        <p>本番の大会で操作の練習をすると、本物の記録が残ってしまいます。練習は <strong>テスト用の大会</strong> で行います。</p>
+        <ol class="steps">
+            <li><div><a href="#create">複製</a> で、大会の設定と選手をコピーしたテスト大会を作ります（名前に「テスト」を入れると、ふだんは一覧に出ません）。</div></li>
+            <li><div>当日と同じ端末で、CJP・E審判・D審判・会場ディスプレイを開き、何本か確定してみます。CJP の <span class="btn-name">🎲 ダミー入力</span> で、それらしい値をすぐに入れられます。</div></li>
+            <li><div>終わったら、テスト大会は <span class="scr">大会設定</span> の一番下から削除できます。</div></li>
+        </ol>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">当日の準備</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="devices">
+        <h2>機材と端末の割り当て</h2>
+        <p>1つのパネルで、ふつうは次の端末を使います。2パネルなら、これが A・B の2組になります。</p>
+        <table class="t">
+            <tr><th>端末</th><th>開く画面</th><th>メモ</th></tr>
+            <tr><td>CJP用 PC</td><td>審判用メニュー → 審判入力 → PANEL A/B の <span class="btn-name">CJP</span></td><td>管理者ログインが必要。HDTSを使うなら、QIRAとつながるPC（<a href="#hdts">次の項</a>）。</td></tr>
+            <tr><td>E審判用 タブレット（人数分）</td><td>審判入力 → <span class="btn-name">E1</span>〜</td><td>CJPが選手を選ぶと、自動でその選手に切り替わります。</td></tr>
+            <tr><td>D審判用 PC・タブレット</td><td>審判入力 → <span class="btn-name">D</span></td><td></td></tr>
+            <tr><td>T・HD 用（HDTSを使わないとき）</td><td>審判入力 → <span class="btn-name">T</span> ／ <span class="btn-name">HD</span></td><td>HDTSを使うときは不要です。</td></tr>
+            <tr><td>会場ディスプレイ用 PC</td><td>会場ディスプレイ</td><td>プロジェクター・大型モニターにつなぎます。</td></tr>
+            <tr><td>画面の操作用 PC・タブレット</td><td>大会画面コントロール</td><td>管理者ログインが必要。</td></tr>
+            <tr><td>記録主任用 PC</td><td>管理メニュー → 記録主任</td><td>必要なときだけ。</td></tr>
+        </table>
+        <div class="callout callout-info">
+            ℹ️　すべての端末がインターネットにつながっている必要があります。会場の Wi-Fi が弱いときは、CJP用 PC だけでも有線やモバイルルーターにすると安心です。
+        </div>
+        <h3>当日の朝のチェックリスト</h3>
+        <ul class="plain">
+            <li>CJP の画面で、左の選手一覧が出る（大会名・クラスが正しい）。</li>
+            <li>E審判のタブレットが「CJPの操作を待っています」になっている。審判の名前が正しい。</li>
+            <li>HDTS を使うなら、<a href="#hdts">接続テスト</a> で値が取れる。</li>
+            <li>会場ディスプレイに大会名などが出ている。<a href="#venue-ops">大会画面コントロール</a> で画面が切り替わる。</li>
+            <li>CJP の <span class="btn-name">🎲 ダミー入力</span> は、本番の選手では使わない（練習はテスト大会で）。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="hdts">
+        <h2>HDTS（QIRA）をつなぐ</h2>
+        <p>ToF・HD を HDTS で測るときは、CJP の画面が QIRA から値を受け取ります。QIRA は、ふつう CJP と同じ PC か、同じ LAN の PC で動かします。</p>
+        <ol class="steps">
+            <li><div>QIRA を起動します。</div></li>
+            <li><div>CJP用 PC で、このシステムのフォルダにある <code>サーバー起動.bat</code> をダブルクリックします（QIRA が別の PC のときは、その IP を書いた <code>panelA.bat</code> などを使います）。ブラウザで <code>http://localhost:3000/</code> が開きます。</div></li>
+            <li><div>そのブラウザで CJP の画面を開きます。<br>
+                ウェブ版（https://travaults-system.web.app）から開いた CJP の画面は、ブラウザの制限で QIRA に届かないことがあります。HDTS を使う CJP は、<code>http://localhost:3000/</code> から開いてください。</div></li>
+            <li><div>心配なときは <span class="scr">HDTS接続テスト</span>（<code>http://localhost:3000/hdts_test.html</code>）の <span class="btn-name">📥 QIRAから取得（CJPと同じ）</span> で、値が取れるか確かめます。QIRA が別の PC のときは、ここで「別PC（LAN接続）」と IP を保存できます。</div></li>
+        </ol>
+        <p>つながっていると、CJP で選手を選んだときに「✓ Qiraに送信済み」と出て、QIRA 側に選手の情報が届きます。</p>
+        <div class="callout callout-warn">
+            ⚠️　HDTS接続テストの <strong>「選手情報を送る」</strong> は、QIRA に「次の選手」を送るテストです。大会中には使わないでください。
+        </div>
+    </section>
+
+    <section class="section" id="venue-display">
+        <h2>会場ディスプレイを出す</h2>
+        <ol class="steps">
+            <li><div>会場ディスプレイ用 PC で、<span class="scr">大会画面コントロール</span> に出ている「会場ディスプレイを開く」の URL を開きます（管理メニューの <span class="scr">会場ディスプレイ</span> からも開けます）。</div></li>
+            <li><div>ブラウザを全画面にします（Windows は <code>F11</code>）。</div></li>
+            <li><div>あとは開いておくだけです。CJP が得点を確定すると、自動でスコア → 順位表の画面になります。</div></li>
+        </ol>
+        <h3>ディスプレイが2台以上あるとき</h3>
+        <p>新しい操作画面（大会画面コントロールの「新しい操作画面（試験中）を開く」）では、ディスプレイごとに名前を付けて、別々の画面を出せます。</p>
+        <ul class="plain">
+            <li><span class="btn-name">＋ ディスプレイを追加</span> で名前（例: サブ）を作り、表示された URL をそのディスプレイ用 PC で開きます。名前のない URL は「メイン」です。</li>
+            <li>「CJP の確定・集計中・問い合わせに従う」をオフにしたディスプレイは、得点の発表を出さず、選んだ画面（タイマー・お知らせなど）のままになります。</li>
+            <li>操作画面の上のチップで、各ディスプレイが「接続中」かどうか分かります。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="public-board">
+        <h2>リアルタイムスコアを公開する</h2>
+        <p class="who">画面: 管理メニュー → リアルタイムスコア</p>
+        <p>観客・コーチがスマホで見られる速報ページです。ログインはいりません。CJP が確定すると、自動で載ります（公開のオン・オフはありません）。</p>
+        <ol class="steps">
+            <li><div>「公開ページのURL」をコピーするか、<span class="btn-name">QRコードを画像で保存</span> して、掲示や配布資料に使います。</div></li>
+            <li><div>その大会で初めて公開するときは、<span class="btn-name">公開データを再生成</span> を一度押しておくと確実です。</div></li>
+        </ol>
+        <p>公開ページは検索エンジンには載りません。URL を知っている人だけが見られます。</p>
+    </section>
+
+    <section class="section" id="judge-urls">
+        <h2>審判に画面を配る</h2>
+        <p><span class="scr">URL生成</span> の「審判共有メニュー」の URL・QRコードを審判に配ると、各自の端末から <span class="scr">審判用メニュー</span> が開けます。</p>
+        <table class="t">
+            <tr><th>審判用メニューの項目</th><th>中身</th></tr>
+            <tr><td>大会情報</td><td>大会名・日程・会場・クラス</td></tr>
+            <tr><td>審判構成</td><td>クラスごとの担当審判</td></tr>
+            <tr><td>競技カードチェック</td><td><a href="#card-check">競技カードの確認</a></td></tr>
+            <tr><td>審判入力</td><td>PANEL A/B と役割（CJP・D・HD・T・E1〜）を選ぶ</td></tr>
+            <tr><td>スコア確認</td><td>確定した得点の内訳を見る（閲覧だけ）</td></tr>
+            <tr><td>順位表・会場ディスプレイ・選手用入力画面</td><td>それぞれの画面を開く</td></tr>
+        </table>
+        <p>会場練習のタイマーを動かしているときは、審判用メニューとE審判の画面にも残り時間が出ます。</p>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">競技中</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="cjp">
+        <h2>CJP（得点を確定する）</h2>
+        <p class="who">画面: 審判入力 → PANEL A/B → CJP（管理者ログインが必要）</p>
+
+        <h3 id="cjp-flow">1本の流れ</h3>
+        <ol class="steps">
+            <li><div><strong>選手を選ぶ</strong>: 左の一覧で、選手のラウンドの丸（R1・R2・F）を押します。上で 個人/シンクロ・クラス・性別・予選/決勝 をしぼりこめます。<br>
+                選ぶと、同じパネルのE審判の画面がその選手に切り替わり、QIRA にも選手の情報が送られます。</div></li>
+            <li><div><strong>演技が終わったら</strong>: E審判の減点、D審判の難度が届くのを待ちます。届いた審判の行は確定の印が付きます。</div></li>
+            <li><div><strong>ToF・HD を入れる</strong>: <span class="btn-name">HDTS</span> を押して QIRA から取り込みます。HDTS を使わないときは T・HD 審判の値が入るのを待つか、<span class="btn-name">読込</span> を押して「手動」にし、CJP が直接入れます。</div></li>
+            <li><div><strong>内訳を確かめる</strong>: 下の内訳（DIFFICULTY・EXECUTION・T・HD・PENALTY・TOTAL）の枠が <strong>緑</strong> なら、全部そろっています。<strong>黄色</strong> は、まだそろっていない項目があります。</div></li>
+            <li><div><strong>確定する</strong>: <span class="btn-name">確定&amp;表示</span> を押すと、得点が確定し、会場ディスプレイに発表され、リアルタイムスコアにも載ります。</div></li>
+            <li><div>次の選手を選びます。</div></li>
+        </ol>
+        <p>一覧の丸の色: 緑＝確定済み、青＝競技カード提出済み、薄い赤＝棄権、黄色の枠＝内訳がそろわないまま確定、<strong>オレンジの点線＝修正中</strong>（<a href="#q-revising">詳しく</a>）。</p>
+
+        <h3 id="cjp-buttons">ボタンの意味</h3>
+        <table class="t">
+            <tr><th>ボタン</th><th>すること</th></tr>
+            <tr><td><span class="btn-name">確定&amp;表示</span></td><td>得点を確定し、会場ディスプレイに発表する（ふつうはこれ）。</td></tr>
+            <tr><td><span class="btn-name">確定のみ</span></td><td>得点を確定するが、会場ディスプレイには出さない。あとから記録を入れるときなど。</td></tr>
+            <tr><td><span class="btn-name">修正</span></td><td>確定を外して、直せるようにする。直したら、もう一度確定する（<a href="#q-fix-score">詳しく</a>）。</td></tr>
+            <tr><td><span class="btn-name">再表示</span></td><td>確定済みの得点を、会場ディスプレイにもう一度出す。</td></tr>
+            <tr><td><span class="btn-name">集計中</span></td><td>会場ディスプレイに、この選手の「得点集計中」を出す。確定すると自動で得点の発表に変わる。</td></tr>
+            <tr><td><span class="btn-name">🔍 インクワイアリ</span></td><td>会場ディスプレイに、この選手の「得点問い合わせ確認中」を出す（<a href="#q-inquiry">詳しく</a>）。</td></tr>
+            <tr><td><span class="btn-name">HDTS</span></td><td>QIRA から ToF・HD を取り込む。</td></tr>
+            <tr><td><span class="btn-name">団体順位表</span></td><td>この選手のクラス・性別の団体順位を会場ディスプレイに出す（団体があるクラスだけ）。</td></tr>
+            <tr><td><span class="btn-name">🏆 順位表</span></td><td>順位表を別のタブで開く。</td></tr>
+            <tr><td><span class="btn-name">🚫 棄権</span></td><td>この選手のこのラウンドを棄権（DNS）にする（<a href="#q-dns">詳しく</a>）。</td></tr>
+            <tr><td><span class="btn-name">🗑 得点削除</span></td><td>この選手のこのラウンドの得点を、E・Dの入力も含めて全部消す（<a href="#q-wrong-athlete">詳しく</a>）。</td></tr>
+            <tr><td><span class="btn-name">🎲 ダミー入力</span></td><td>練習用に、それらしい値を入れる。本番では使わない。</td></tr>
+        </table>
+
+        <h3 id="cjp-inputs">有効本数・指定難度・ペナルティ</h3>
+        <ul class="plain">
+            <li><strong>有効本数</strong>: 演技が途中で終わったときは、「VALID SKILLS」で本数を選ぶか、表の上の S1〜S10 の見出しを押します。E審判の画面の本数も変わります。</li>
+            <li><strong>指定難度</strong>: 指定難度のあるクラスでは、D の行の上の「指定」の印で、数える技を変えられます（最初は競技カードの指定）。</li>
+            <li><strong>ペナルティ</strong>: 「＋ 違反を追加…」から選びます（服装の違反、時間超過、声かけ、特別要求の欠如 など）。一覧にないものは手動加点の欄に入れます。</li>
+            <li><strong>D を CJP が直接入れる</strong>: D審判の確定が来ないときなどは、D の行を手動にして入れられます。</li>
+        </ul>
+
+        <h3 id="cjp-shortcut">キーボードの近道</h3>
+        <p>上の <span class="btn-name">⌨️ H/N/S ショートカット</span> をオンにすると（その PC のブラウザだけの設定）、入力欄の外で次のキーが使えます。</p>
+        <table class="t">
+            <tr><th>キー</th><th>すること</th></tr>
+            <tr><td><code>H</code></td><td>HDTS から取り込む</td></tr>
+            <tr><td><code>N</code></td><td>次の選手へ</td></tr>
+            <tr><td><code>S</code></td><td>内訳が緑で、まだ確定していないときだけ <span class="btn-name">確定&amp;表示</span></td></tr>
+        </table>
+    </section>
+
+    <section class="section" id="e-judge">
+        <h2>E審判</h2>
+        <p class="who">画面: 審判入力 → PANEL A/B → E1〜（ログイン不要）</p>
+        <ol class="steps">
+            <li><div>自分のパネルと番号を選んで開き、そのまま置いておきます。CJP が選手を選ぶと、自動でその選手になります。</div></li>
+            <li><div>技ごとに減点のキーを押します。最後に着地の減点を入れます。</div></li>
+            <li><div>全部入れると <span class="btn-name">確定</span> が出るので押します。押したあとに直すときは、もう一度押して直します。</div></li>
+        </ol>
+        <ul class="plain">
+            <li>CJP が有効本数を増やしたときは、確定が自動で外れるので、足りない分を入れて確定し直します。</li>
+            <li>CJP が得点を確定すると、その選手の入力は直せなくなります（CJP が「修正」を押すと直せます）。</li>
+            <li>会場練習のタイマーが動いているときは、画面の中央に残り時間が出ます（<span class="btn-name">会場練習非表示</span> で隠せます）。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="d-judge">
+        <h2>D審判</h2>
+        <p class="who">画面: 審判入力 → PANEL A/B → D（ログイン不要）</p>
+        <ol class="steps">
+            <li><div>左の一覧（<span class="btn-name">☰ 選手一覧</span>）から選手のラウンドを選びます。</div></li>
+            <li><div>「申請」の行に、競技カードの技が出ます。実際に行った技を「実施」の行で選びます（違う技をしたときは選び直します）。</div></li>
+            <li><div><span class="btn-name">確定・保存</span> を押すと、CJP に難度が届きます。直すときは <span class="btn-name">修正する</span>。</div></li>
+        </ol>
+        <ul class="plain">
+            <li><strong>紙運用のクラス</strong>: 技を選ぶかわりに、合計の難度点を入れて保存します。</li>
+            <li><strong>難度の上限・下限</strong>: 超えたり足りなかったりすると、警告が出て、確定のボタンの表記が変わります。</li>
+            <li>「⚠ 選手未申告」と出るときは、競技カードが出ていません。実施した技を選んで保存してください。</li>
+            <li>CJP が確定したあとは直せません（🔒 CJP確定済）。CJP に「修正」を押してもらいます。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="th-judge">
+        <h2>T・HD審判</h2>
+        <p class="who">画面: 審判入力 → PANEL A/B → T ／ HD（HDTSを使わないときだけ）</p>
+        <ol class="steps">
+            <li><div>CJP が選手を選ぶと、その選手になります。</div></li>
+            <li><div>計った値を入れて <span class="btn-name">送信</span> を押します。入力は整数で、画面に実際の値が出るので確かめます。</div></li>
+        </ol>
+        <p>CJP が確定したあとは送れません。CJP が「修正」を押すと、もう一度入れられます。</p>
+    </section>
+
+    <section class="section" id="venue-ops">
+        <h2>会場の画面を切り替える</h2>
+        <p class="who">画面: 管理メニュー → 大会画面コントロール（ログインが必要）</p>
+        <p>CJP の確定で出る「スコア」の画面のほかに、次の画面を出せます。画面を選んで <span class="btn-name">表示する</span>（新しい操作画面では <span class="btn-name">会場に出す</span>）を押します。</p>
+        <table class="t">
+            <tr><th>画面</th><th>使う場面</th></tr>
+            <tr><td>スコア表示</td><td>競技中（ふつうはこれ。CJP の確定で自動でこの画面になる）</td></tr>
+            <tr><td>システムロゴ・大会タイトル</td><td>開場前・休憩中。タイトルは3行まで文字と大きさを変えられる</td></tr>
+            <tr><td>会場練習</td><td>クラス名と残り時間を全画面で出す。上のタイマー帯で開始・停止</td></tr>
+            <tr><td>順位表 巡回</td><td>選んだクラスの順位表を順に回して出す</td></tr>
+            <tr><td>選手紹介</td><td>選んだ選手を順番に紹介する（予選・決勝の試技順で選べる）</td></tr>
+            <tr><td>決勝スタートリスト</td><td>決勝の試技順を出す（決勝試技順処理で保存したクラス）</td></tr>
+            <tr><td>表彰式</td><td>大会名と「表彰式」を出す</td></tr>
+            <tr><td>お知らせ文（新しい操作画面）</td><td>自由な文を3行まで出す。よく使う文は保存できる</td></tr>
+        </table>
+        <h3>タイマー（会場練習）</h3>
+        <ul class="plain">
+            <li>上のタイマー帯で <span class="btn-name">▶ 開始</span>・<span class="btn-name">⏸ 一時停止</span>・<span class="btn-name">↺ リセット</span>、±30秒、プリセット（3〜15分）が使えます。</li>
+            <li><strong>「会場に重ねて表示」</strong> をオンにすると、どの画面にも残り時間を角のバッジか帯で重ねられます。</li>
+            <li>「繰り返し」をオンにすると、0になったら自動で始め直します。</li>
+        </ul>
+        <h3>全体の設定</h3>
+        <ul class="plain">
+            <li><strong>色テーマ</strong>: 会場ディスプレイの配色（リアルタイムスコアにも反映）。</li>
+            <li><strong>決勝モード</strong>: 決勝の得点画面で順位を出さず、得点を大きく出します。順位はそのあとの順位表で分かります。</li>
+            <li><strong>個人スコア表示</strong>: 得点のアニメーションの秒数と、順位表に切り替わるまでの秒数。</li>
+            <li><strong>順位表</strong>: 1ページの人数と、ページ送りの秒数。</li>
+        </ul>
+        <h3>プログラム（新しい操作画面）</h3>
+        <p>休憩中などに、「ロゴ → タイトル → 順位表 …」のように、決めた秒数ずつ自動で切り替えられます。<span class="btn-name">＋ 新しいプログラム</span> で項目と秒数を並べて保存し、出すときに選びます。開始と同時に会場練習のタイマーを始めることもできます。</p>
+        <div class="callout callout-info">
+            ℹ️　CJP が <span class="btn-name">確定&amp;表示</span> を押すと、ほかの画面を出していても、スコアの画面に切り替わります（「CJPに従う」をオフにしたディスプレイを除く）。
+        </div>
+    </section>
+
+    <section class="section" id="recorder">
+        <h2>記録主任</h2>
+        <p class="who">画面: 管理メニュー → 記録主任（ログインが必要）</p>
+        <p>CJP と同じ画面ですが、PANEL A・B の両方の選手を扱えます。ここでの操作は、<strong>E審判の画面・会場ディスプレイに一切影響しません</strong>。競技を進めながら、確定済みの記録を見直すときに使います。</p>
+        <ul class="plain">
+            <li>確定しても、会場ディスプレイには出ません（「確定のみ」と同じ）。リアルタイムスコアと順位表には反映されます。</li>
+            <li>「再表示」「集計中」「団体順位表」のボタンはありません。</li>
+            <li>QIRA には選手の情報を送りません。</li>
+        </ul>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">決勝・結果</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="after-qual">
+        <h2>予選が終わったら</h2>
+        <ol class="steps">
+            <li><div><strong>確定の数を確かめる</strong>: 管理メニューの <span class="scr">順位表</span> を開くと、クラスごとに「確定した人数／全員」が出ます。全員確定しているか見ます。「⚠修正中」が出ていたら、<a href="#q-revising">確定し直します</a>。</div></li>
+            <li><div><strong>棄権を確かめる</strong>: 出なかった選手が棄権になっているか確かめます（<a href="#q-dns">棄権</a>）。</div></li>
+            <li><div><strong>決勝進出人数を入れる</strong>: 同じ順位表のメニューで、クラスごとの決勝進出人数・リザーブ人数を入れます。</div></li>
+            <li><div><strong>予選の順位表を印刷・掲示する</strong>（<a href="#ranking-print">次へ</a>）。</div></li>
+            <li><div><strong>決勝の試技順を作る</strong>（<a href="#final-order">次へ</a>）。</div></li>
+        </ol>
+    </section>
+
+    <section class="section" id="final-order">
+        <h2>決勝の試技順を作る</h2>
+        <p class="who">画面: 管理メニュー → 決勝試技順処理</p>
+        <ol class="steps">
+            <li><div>個人/シンクロ・性別・クラスを選びます。決勝人数はクラス設定の値が入ります（変えられます）。</div></li>
+            <li><div>順番の決め方を選びます。
+                <table class="t">
+                    <tr><td>シャッフルなし（予選逆順）</td><td>予選の下位から先に演技（上位が最後）</td></tr>
+                    <tr><td>完全シャッフル</td><td>決勝進出者を全員くじ引き</td></tr>
+                    <tr><td>上位4名とそれ以外でシャッフル</td><td>5位以下をくじ引きで先に、上位4名をくじ引きで後に</td></tr>
+                    <tr><td>予選試技順のまま</td><td>予選の出番の順</td></tr>
+                </table></div></li>
+            <li><div><span class="btn-name">確認・確定</span> を押すと、予選順位と決勝の試技順が出ます（まだ保存されていません）。</div></li>
+            <li><div>よければ <span class="btn-name">保存する</span>。CJP・D審判の「決勝」の一覧に反映されます。</div></li>
+            <li><div>下の <span class="scr">スタートリスト</span> から印刷します。シンクロは <span class="btn-name">📢 アナウンス原稿</span> も印刷できます。</div></li>
+        </ol>
+        <div class="callout callout-warn">
+            ⚠️　予選に <strong>修正中</strong> の得点があると、「確認・確定」のときに警告が出ます。修正中の得点は「得点なし」で計算されるため、決勝に進むはずの選手が外れることがあります。先に CJP で確定し直してください。
+        </div>
+        <p>「決勝のみ」のクラスは、予選がないので、登録順がそのまま決勝の試技順になります。</p>
+        <p>決勝の試技順を保存すると、会場の <span class="scr">決勝スタートリスト</span> 画面と、決勝の競技カードのチェックが使えるようになります。決勝の競技カードの期限は <a href="#cards">決勝締切</a> です。</p>
+    </section>
+
+    <section class="section" id="ranking-print">
+        <h2>順位表を印刷する</h2>
+        <p class="who">画面: 管理メニュー → 順位表</p>
+        <ol class="steps">
+            <li><div>クラスごとのカードから、予選・決勝・団体の順位表を選びます（新しいタブで開きます）。「（ふりがな）」の付いた方は、名前のあとにふりがなを付けます。</div></li>
+            <li><div>必要なら「印刷文字」「名前列幅」を変えて、<span class="btn-name">🖨 印刷</span> を押します。全部まとめて出すときは <span class="btn-name">🖨 全クラス印刷</span>。</div></li>
+        </ol>
+        <div class="callout callout-warn">
+            ⚠️　画面の上にオレンジ色の <strong>「確定し直していない得点が N 件あります」</strong> が出ていたら、その得点は表に入っていません。CJP で確定し直してから印刷してください。印刷のボタンを押したときも確認が出ます（この警告は紙には印刷されません）。
+        </div>
+        <ul class="plain">
+            <li>表に載るのは、確定した得点だけです。</li>
+            <li>同点のときは、<a href="#class-rules">タイブレーク</a> の設定で順位が決まります。すべて同じなら同順位です。</li>
+            <li>PDF で保存するときは、印刷の画面で「PDFに保存」を選びます。ファイル名にクラス・ラウンドが入ります。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="ceremony">
+        <h2>表彰式</h2>
+        <ol class="steps">
+            <li><div>最終の順位表を印刷し、順位を確かめます（修正中の警告が出ていないこと）。</div></li>
+            <li><div><span class="scr">大会画面コントロール</span> で <span class="btn-name">表彰式</span> の画面を出します。順位表を見せるときは <span class="btn-name">順位表 巡回</span> でクラスを選んで出します。</div></li>
+        </ol>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">困ったとき</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="trouble">
+        <h2>困ったとき</h2>
+
+        <div class="qa" id="q-fix-score">
+            <h3>確定した得点を直したい</h3>
+            <ol class="steps">
+                <li><div>CJP でその選手のラウンドを選び、<span class="btn-name">修正</span> を押します。確定が外れ、E・D・T・HD の審判も直せるようになります。</div></li>
+                <li><div>直す項目を直します（E審判・D審判に直してもらう、CJP が ToF・HD・ペナルティを直す など）。</div></li>
+                <li><div>もう一度 <span class="btn-name">確定&amp;表示</span>（会場に出さないなら <span class="btn-name">確定のみ</span>）を押します。</div></li>
+            </ol>
+            <p>競技を止めずに直したいときは、<a href="#recorder">記録主任</a> の画面で同じことをすると、会場ディスプレイやE審判の画面に影響しません。</p>
+            <div class="callout callout-warn">⚠️　「修正」を押したまま確定し直さないと、その得点は順位表などで「得点なし」になります。必ず確定し直してください。</div>
+        </div>
+
+        <div class="qa" id="q-revising">
+            <h3>「修正中」「確定し直していない得点」の警告が出る</h3>
+            <p>CJP で「修正」を押したまま、確定し直していない得点があります。確定し直すまで、<strong>順位表・会場ディスプレイの順位・決勝の試技順では「得点なし」</strong> になります（リアルタイムスコアは前の確定値のまま）。</p>
+            <ul class="plain">
+                <li>CJP の画面の上に一覧が出ます。押すと、その選手に移ります。選手一覧の丸はオレンジの点線です。</li>
+                <li>中身を確かめて、<span class="btn-name">確定&amp;表示</span> か <span class="btn-name">確定のみ</span> で確定し直します。</li>
+                <li>間違って入った得点なら、<span class="btn-name">🗑 得点削除</span> で消します。</li>
+            </ul>
+            <p>順位表・決勝試技順処理の画面にも、同じ警告が出ます。管理者の順位表メニューでは、確定人数の横に「⚠修正中N」と出ます。</p>
+        </div>
+
+        <div class="qa" id="q-inquiry">
+            <h3>得点の問い合わせ（インクワイアリ）があった</h3>
+            <ol class="steps">
+                <li><div>CJP でその選手を選び、<span class="btn-name">🔍 インクワイアリ</span> を押します。会場ディスプレイに「得点問い合わせ確認中」が出ます。</div></li>
+                <li><div>確認の結果、得点を変えるときは <a href="#q-fix-score">確定した得点を直す</a> の手順で直して確定します。</div></li>
+                <li><div>変えないときは、<span class="btn-name">再表示</span> で得点を出し直します。</div></li>
+            </ol>
+            <p>問い合わせの表示は、次にだれかの得点が確定すると自動で消えます。</p>
+        </div>
+
+        <div class="qa" id="q-dns">
+            <h3>選手が棄権した（DNS）</h3>
+            <ul class="plain">
+                <li><strong>競技中</strong>: CJP でその選手のラウンドを選び、<span class="btn-name">🚫 棄権</span> を押します。取り消すときは <span class="btn-name">棄権を取り消す</span>（そのラウンドの得点データも消えます）。</li>
+                <li><strong>まとめて・前もって</strong>: 管理メニューの <span class="scr">棄権登録</span> で、各ラウンドのボタンを押して設定・解除します。得点が確定していた演技を棄権にして、あとで解除すると、確定していた得点に戻ります。</li>
+            </ul>
+            <p>予選2本のうち1本だけ棄権した選手は、残りの1本の得点で順位が付きます（合計スコアのクラスでは、棄権した1本は0点）。両方とも棄権なら、順位表では順位のかわりに「DNS」と出ます。</p>
+        </div>
+
+        <div class="qa" id="q-wrong-athlete">
+            <h3>別の選手（別のラウンド）に入力・確定してしまった</h3>
+            <ol class="steps">
+                <li><div>CJP で、間違えて入れた選手のラウンドを選びます。</div></li>
+                <li><div><span class="btn-name">🗑 得点削除</span> を押します。E・D の入力も含めて、そのラウンドのデータが全部消え、リアルタイムスコアからも消えます。</div></li>
+                <li><div>正しい選手のラウンドを選んで、入れ直します（E・D審判にも入れ直してもらいます）。</div></li>
+            </ol>
+            <div class="callout callout-warn">⚠️　得点削除は元に戻せません。消す選手とラウンドを、よく確かめてから押してください。</div>
+        </div>
+
+        <div class="qa" id="q-hdts">
+            <h3>HDTS の値が取れない・違う選手の値が出る</h3>
+            <ul class="plain">
+                <li>「QIRAに接続できません」: QIRA が起動しているか、CJP を <code>http://localhost:3000/</code> から開いているか確かめます（<a href="#hdts">HDTSをつなぐ</a>）。</li>
+                <li>「QIRAに確定データがありません」: QIRA 側で結果がまだ確定していません。QIRA を確かめて、もう一度押します。</li>
+                <li>「Qiraのデータは〇〇のものです。今の選手と違うため、取り込んでいません」: QIRA の結果が別の選手のものです。正しい選手か確かめ、それでも使うときだけ <span class="btn-name">それでも取り込む</span>。</li>
+                <li>どうしても取れないときは、ToF・HD の <span class="btn-name">読込</span> を押して「手動」にし、QIRA の画面の値を CJP が直接入れます。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-yellow">
+            <h3>内訳の枠が黄色のまま（だれかの入力がそろわない）</h3>
+            <ul class="plain">
+                <li>E審判の表で、確定していない審判の行を見て、その審判に確定してもらいます。</li>
+                <li>D が「未確定」なら D審判に確定してもらいます。ToF・HD が0なら取り込み直します。</li>
+                <li>どうしても待てないときは、そのまま確定できます。一覧の丸に黄色い枠が付くので、あとで見直せます。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-judge-screen">
+            <h3>E審判・D審判の画面が切り替わらない・動かない</h3>
+            <ul class="plain">
+                <li>まず、その端末で画面を再読み込みします（ブラウザの更新ボタン）。入力済みの値は消えません。</li>
+                <li>パネル（A/B）と番号が正しいか、画面の上で確かめます。</li>
+                <li>「ネットワーク接続に時間がかかっています」と出るときは、Wi-Fi を確かめます。</li>
+                <li>E審判がどうしても入れられないときは、CJP の E の表の行を手動にして、CJP が入れることもできます。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-display">
+            <h3>会場ディスプレイが変わらない・止まった</h3>
+            <ul class="plain">
+                <li>会場ディスプレイ用 PC で再読み込みします（<code>F5</code>）。全画面に戻すのは <code>F11</code>。</li>
+                <li>新しい操作画面で、そのディスプレイが「接続中」になっているか確かめます。「CJPに従う」がオフだと、得点の発表が出ません。</li>
+                <li>出したい得点は、CJP の <span class="btn-name">再表示</span> でもう一度出せます。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-board">
+            <h3>リアルタイムスコアに得点が出ない・古い</h3>
+            <ul class="plain">
+                <li>スマホの画面で <span class="btn-name">↻ 更新</span> を押します。</li>
+                <li>それでも出ないときは、管理メニューの <span class="scr">リアルタイムスコア</span> で <span class="btn-name">公開データを再生成</span> を押します。CJP の確定が止まっているときに押してください（最中に確定が入ると、その1本が古い内容になることがあります）。</li>
+                <li>選手名や所属を、選手管理以外の画面で直したときも、再生成で反映されます。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-card">
+            <h3>競技カードの問題（出していない・間違えた・締め切り後）</h3>
+            <ul class="plain">
+                <li><strong>出していない</strong>: D審判は「実施」の行で技を選んで確定できます（「⚠ 選手未申告」と出ます）。</li>
+                <li><strong>締め切り後に直したい</strong>: 管理者としてログインしていれば、選手の入力画面から直せます。または <span class="scr">DDカード直接編集</span>。</li>
+                <li><strong>不審な変更</strong>: <span class="scr">競技カード提出履歴</span> で、いつ・どう変わったかを確かめられます。</li>
+                <li><strong>技の一覧にない技がある</strong>: <span class="scr">技マスター</span> で技を足します。</li>
+            </ul>
+        </div>
+
+        <div class="qa" id="q-network">
+            <h3>ネットが切れた・画面が「読み込みエラー」</h3>
+            <ul class="plain">
+                <li>つながったら、画面の <span class="btn-name">🔄 再読み込み</span> かブラウザの更新を押します。確定した得点はサーバーにあるので消えません。</li>
+                <li>CJP の確定のときに切れた場合は、つながってから、その選手の丸が緑（確定済み）になっているか確かめ、なっていなければ確定し直します。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">大会のあと</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="after-event">
+        <h2>大会が終わったら</h2>
+        <ol class="steps">
+            <li><div><strong>修正中の得点が残っていないか</strong>: 記録主任の画面（CJPと同じ画面）の上に、修正中の一覧が出ていないか確かめます。残っていたら、確定し直すか削除します。</div></li>
+            <li><div><strong>最終の順位表を保存する</strong>: 全クラス印刷を、紙と PDF で残します。</div></li>
+            <li><div><strong>データを書き出す（バックアップ）</strong>: システムのフォルダの <code>データ書き出し.bat</code> をダブルクリックすると、本番のデータを手元の <code>backups</code> フォルダに書き出します（読み取りだけで、本番は変わりません）。</div></li>
+            <li><div><strong>テスト大会を片づける</strong>: 練習に使ったテスト大会は、大会設定の一番下から削除します。</div></li>
+        </ol>
+        <div class="callout callout-warn">
+            ⚠️　<code>backups</code> フォルダには選手の氏名などが入っています。人に渡したり、公開の場所に置いたりしないでください。
+        </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <div class="part">管理</div>
+    <!-- ====================================================== -->
+
+    <section class="section" id="google-account">
+        <h2>権限を管理する（手伝う人を追加する）</h2>
+        <p class="who">画面: 大会一覧 → 🔐 権限管理（システム管理者だけに出ます）</p>
+
+        <h3 id="google-account-how">仕組み</h3>
+        <table class="t">
+            <tr><th>立場</th><th>できること</th></tr>
+            <tr><td>システム管理者（1人）</td><td>すべて。利用者と、大会ごとの権限を決める。大会の削除もこの人だけ。</td></tr>
+            <tr><td>利用者</td><td>権限のある大会だけ編集できる（CJP・設定・選手・順位表など、その大会のすべて）。大会の新規作成と、技マスターの編集もできる。自分で作った大会には、自動で権限が付く。</td></tr>
+            <tr><td>旧管理者</td><td>これまでの仕組みで登録された人。整理が終わるまでは、全部の大会を編集できる。</td></tr>
+        </table>
+        <ul class="plain">
+            <li>ログインには Google アカウントを使います。権限は、その <strong>メールアドレス</strong> に付けます。</li>
+            <li>大会ごとの権限には、<strong>期限</strong>を付けられます（当日だけ手伝う人など）。期限の日の終わりを過ぎると、その大会は編集できなくなります。</li>
+            <li>この決まりはサーバー側でも守られます。画面を細工しても、権限のない大会は書き換えられません。</li>
+        </ul>
+
+        <h3 id="google-account-share">① 手伝う人を追加する</h3>
+        <p>方法は2つあります。</p>
+        <ol class="steps">
+            <li><div><strong>メールアドレスで先に登録する</strong><br>
+                <span class="scr">権限管理</span> の「利用者」タブで <span class="btn-name">＋ 利用者を追加</span> を押し、相手の Google アカウントのメールアドレス・名前・大会・期限を入れます。相手がまだ一度もログインしていなくても大丈夫です。</div></li>
+            <li><div><strong>相手にログインしてもらう（申請）</strong><br>
+                相手に次の URL を送り、Google でログインしてもらいます。権限のない人がログインすると、自動で<strong>申請</strong>が届きます（相手の画面には「利用の申請を送りました」と出ます）。
+                <div class="path-block" id="share-url">https://travaults-system.web.app/admin_login.html</div>
+                <button class="copy-btn" onclick="copyShareUrl()">📋 URLをコピー</button></div></li>
+        </ol>
+        <div class="callout callout-info">
+            ℹ️　LINE の中のブラウザでは Google ログインができません。相手には Safari や Chrome で開き直してもらってください。
+        </div>
+
+        <h3 id="google-account-add">② 申請を承認する・大会を選ぶ</h3>
+        <ol class="steps">
+            <li><div>大会一覧の <span class="btn-name">🔐 権限管理</span> に「申請 N件」と出ます（メールなどの知らせは届きません）。</div></li>
+            <li><div>「申請」タブで <span class="btn-name">承認する（大会を選ぶ）</span> を押し、編集できる大会と期限を選んで <span class="btn-name">承認する</span>。</div></li>
+            <li><div>心当たりのない申請は <span class="btn-name">却下</span>。却下された人がログインすると「承認されませんでした」と出ます。</div></li>
+        </ol>
+        <p>あとから大会を足すときは「利用者」タブの <span class="btn-name">＋ 大会</span>、大会の側から人を足すときは「大会ごと」タブの <span class="btn-name">＋ 人</span>。期限は、大会の札の ✎ で変えられます。</p>
+
+        <h3 id="google-account-done">③ 相手に伝える</h3>
+        <p>相手には「もう一度ログインしてください」と伝えます。大会一覧には、権限のある大会だけが出ます。</p>
+
+        <h3 id="google-account-remove">権限を外す・旧管理者の整理</h3>
+        <ul class="plain">
+            <li>1つの大会だけ外す: 大会の札の ×。</li>
+            <li>全部外す: 「利用者」タブの <span class="btn-name">利用者から外す</span>（その人が作った大会や、入力した得点は消えません）。</li>
+            <li>旧管理者: 「旧管理者」タブで、1人ずつ <span class="btn-name">利用者に移す</span>（大会を選ぶ）か、<span class="btn-name">旧権限を外す</span>。メールアドレスは、その人が一度ログインすると表示されます。</li>
+        </ul>
+
+        <h3 id="skill-history">技マスターの編集履歴</h3>
+        <p>技マスターは全大会共通で、利用者なら誰でも直せます。そのため、誰が・いつ・どの技を・どう変えたかが残ります。<span class="scr">技マスター</span> → <span class="btn-name">🕒 編集履歴</span> で見られ、間違った変更は <span class="btn-name">元に戻す</span> で1件ずつ戻せます。</p>
+    </section>
+
+    <section class="section" id="tools">
+        <h2>便利な道具</h2>
+        <table class="t">
+            <tr><th>道具</th><th>すること</th></tr>
+            <tr><td>技マスター</td><td>技の一覧と難度。技の追加、会場に出す記号・英語表記、表示順を直します。直したあとは <a href="#public-board">リアルタイムスコア</a> の再生成で、公開ページにも反映されます。</td></tr>
+            <tr><td>D計算用</td><td>選手名と技を入れて難度を計算し、CSV で保存します（提出はされません）。</td></tr>
+            <tr><td>動画検証（ToF計測）</td><td>動画をコマ送りして、離床・着床を指定し、滞空時間（ToF）を計ります。結果は CSV で保存できます。</td></tr>
+            <tr><td>スコア確認</td><td>確定した得点の内訳を、審判が見るための画面（閲覧だけ）。</td></tr>
+            <tr><td>HDTS接続テスト</td><td>QIRA とつながるかの確認（<a href="#hdts">HDTSをつなぐ</a>）。</td></tr>
+            <tr><td>URL生成</td><td>審判用メニュー・会場ディスプレイ・選手用入力画面の URL と QR コード。</td></tr>
+        </table>
+    </section>
 </main>
 
 <script>
     // スクロールに合わせてサイドバーのアクティブリンクを更新
-    const headings = document.querySelectorAll('section[id], h3[id]');
+    const headings = document.querySelectorAll('section[id], h3[id], .qa[id]');
     const sideLinks = document.querySelectorAll('.sidebar a[href^="#"]');
-
     const observer = new IntersectionObserver(entries => {
         entries.forEach(e => {
             if (!e.isIntersecting) return;
-            sideLinks.forEach(l => l.classList.remove('active'));
             const link = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
-            if (link) link.classList.add('active');
+            if (!link) return;
+            sideLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
         });
     }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
-
     headings.forEach(h => observer.observe(h));
+
+    // 目次のしぼりこみ（リンクの文字と、その先の項目の文字の両方を見る）
+    document.getElementById('nav-filter').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        sideLinks.forEach(a => {
+            if (!q) { a.classList.remove('hide'); return; }
+            const target = document.querySelector(a.getAttribute('href'));
+            const text = (a.textContent + ' ' + (target ? target.textContent : '')).toLowerCase();
+            a.classList.toggle('hide', !text.includes(q));
+        });
+        document.querySelectorAll('.sidebar-section').forEach(sec => {
+            let n = sec.nextElementSibling, any = false;
+            while (n && !n.classList.contains('sidebar-section')) { if (n.tagName === 'A' && !n.classList.contains('hide')) any = true; n = n.nextElementSibling; }
+            sec.style.display = any ? '' : 'none';
+        });
+    });
 
     // 共有URLコピー
     function copyShareUrl() {

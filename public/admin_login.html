@@ -10,7 +10,11 @@
         .login-card { background-color: white; padding: 40px 50px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 400px; width: 90%; }
         h1 { font-size: 1.8rem; color: #1c1e21; margin-bottom: 10px; }
         p { color: #606770; margin-bottom: 25px; }
-        #error-message { color: #d93025; margin-bottom: 15px; font-weight: bold; min-height: 20px; }
+        #error-message { margin-bottom: 18px; text-align: left; font-size: 0.9rem; line-height: 1.65; border-radius: 8px; }
+        #error-message:empty { display: none; }
+        #error-message.info { background: #edf3fc; color: #1e4b8f; padding: 12px 14px; }
+        #error-message.warn { background: #fff3dc; color: #7a4800; padding: 12px 14px; }
+        #error-message.bad  { background: #fdecea; color: #a12a1f; padding: 12px 14px; }
         .google-login-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border: 1px solid #dadce0; border-radius: 8px; background-color: white; cursor: pointer; font-size: 1rem; font-weight: 500; color: #3c4043; transition: background-color .3s, box-shadow .3s; width: 100%; box-sizing: border-box; }
         .google-login-btn:hover { background-color: #f8f9fa; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .google-icon { width: 24px; height: 24px; margin-right: 15px; }
@@ -18,8 +22,8 @@
 </head>
 <body>
     <div class="login-card">
-        <h1>管理者アカウント</h1>
-        <p>Googleアカウントで続行</p>
+        <h1>管理者ログイン</h1>
+        <p>Googleアカウントでログインします。<br>はじめての方は、ログインすると利用の申請が届きます。</p>
         <div id="error-message"></div>
         <button id="login-btn" class="google-login-btn">
             <img class="google-icon" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google icon"/>
@@ -31,6 +35,17 @@
         import { loginWithGoogle } from './auth.js';
 
         document.getElementById('login-btn').addEventListener('click', loginWithGoogle);
+
+        // ログインしたあとの案内（auth.js から ?reason= で渡される）
+        const MSG = {
+            requested: ['info', '<b>利用の申請を送りました。</b><br>システム管理者が承認すると、使えるようになります。承認されたら、もう一度ログインしてください。'],
+            pending:   ['info', '<b>利用の申請は、まだ承認されていません。</b><br>システム管理者の承認をお待ちください。'],
+            declined:  ['bad',  '<b>利用の申請は承認されませんでした。</b><br>必要な場合は、システム管理者に直接ご連絡ください。'],
+            error:     ['bad',  '利用の申請を送れませんでした。通信状況を確かめて、もう一度ログインしてください。'],
+            not_admin: ['warn', '管理画面を使うには、ログインが必要です。'],
+        };
+        const m = MSG[new URLSearchParams(location.search).get('reason')];
+        if (m) { const el = document.getElementById('error-message'); el.className = m[0]; el.innerHTML = m[1]; }
     </script>
 </body>
 </html>

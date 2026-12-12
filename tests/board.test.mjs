@@ -9,7 +9,7 @@ const {
   listGroups, buildIndex, buildMeta, buildSkeleton, isAdoptable, buildAll, rowPath, nest, createBoardWriter,
   rankGroup, rankTeams, INDEX_ID, resultTime,
 } = B;
-const sharedFns = { calcQualifyingScore: S.calcQualifyingScore, calcQualifyingTb: S.calcQualifyingTb, calcFinalScore: S.calcFinalScore, compareRankEntries: S.compareRankEntries, assignRanks: S.assignRanks, extractTbScores: S.extractTbScores };
+const sharedFns = { calcQualifyingScore: S.calcQualifyingScore, calcQualifyingTb: S.calcQualifyingTb, calcFinalScore: S.calcFinalScore, compareRankEntries: S.compareRankEntries, assignRanks: S.assignRanks, extractTbScores: S.extractTbScores, rankTeamList: S.rankTeamList };
 const dd = { calcCardDD: S.calcCardDD, parseDDRule: S.parseDDRule };
 
 // ---------- 共通の入力 ----------
@@ -64,7 +64,7 @@ test('routine: 個人の数値・表示用文字列・技ごとの内訳（重�
   assert.equal(r.sk[4].sym, '記号のみ', 'displaySymbol が無ければ symbol');
   assert.equal(r.sk[5], null, '有効技数より後ろは null');
   assert.equal(r.land, '', '有効技数が10未満なら着地は無し');
-  assert.deepEqual(r.pr, ['枠外']);
+  assert.deepEqual(r.pr, ['x −0.4']);   // 会場ディスプレイと同じ: 英字の表示名 − 減点
 });
 
 test('routine: 10本そろった演技は着地を持つ。減点が0なら表示は空', () => {
@@ -99,6 +99,21 @@ test('routine: 技マスタに無い技は記号 ?、技が空欄なら –', ()
 test('routine: D手動入力の結果は、保存されている各技のDD値をそのまま使う', () => {
   const r = buildRoutine(baseRes({ officialDDValues: [0.1, 0.5, 3, 0, 0.4], officialTotalDD: 4.0 }), ctx());
   assert.deepEqual(r.sk.slice(0, 5).map(x => x.dd), ['0.1', '0.5', '3.0', '0.0', '0.4']);
+});
+
+test('routine: Dのボーナス（トリプルの本数）。男子は6本目から1本につき0.3、女子・混合は3本目から。無ければ空', () => {
+  // 同じ技は2回目以降0点でトリプルに数えないため、別の技（ID）で6本そろえる
+  const master = [...MASTER, ...[5, 6, 7, 8, 9].map(i => ({ id: String(i), symbol: 'T' + i, dd: 2.0, isTriple: true }))];
+  const sixTriples = { officialSkills: ['3', '5', '6', '7', '8', '9', '', '', '', ''], validCount: 6 };
+  assert.equal(buildRoutine(baseRes(sixTriples), ctx({ skills: master, gender: '男子' })).bn, '0.3', '男子: トリプル6本で 0.3');
+  assert.equal(buildRoutine(baseRes(sixTriples), ctx({ skills: master, gender: '女子' })).bn, '1.2', '女子: トリプル6本で (6-2)×0.3');
+  assert.equal(buildRoutine(baseRes(), ctx()).bn, '', 'トリプルが少なければ空');
+});
+
+test('routine: ボーナスは、手動入力は保存された値、紙運用は出さない', () => {
+  assert.equal(buildRoutine(baseRes({ officialDDValues: [0.1, 0.5, 3, 0, 0.4], officialDDBonus: 0.6 }), ctx()).bn, '0.6');
+  assert.equal(buildRoutine(baseRes({ officialDDValues: [0.1, 0.5, 3, 0, 0.4] }), ctx()).bn, '', '手動入力でボーナスの保存が無ければ空');
+  assert.equal(buildRoutine(baseRes({ officialDDBonus: 0.6 }), ctx({ rule: { useOnlineCard: false } })).bn, '', '紙運用は出さない');
 });
 
 test('routine: 指定難度では、指定されなかった技の難度は –', () => {
@@ -151,7 +166,9 @@ test('groupKey: 区切りは __、/ は置き換える', () => {
 });
 
 test('ルール: 新旧の classRules の形式を読み、公開に必要な設定だけにする', () => {
-  assert.deepEqual(publicRule(TOUR, 'individual', 'Aクラス'), { numPre: 2, scoreMode: 'total', finalScoreMode: 'combined', hasFinal: true, finalOnly: false, useOnlineCard: true });
+  assert.deepEqual(publicRule(TOUR, 'individual', 'Aクラス'), { numPre: 2, scoreMode: 'total', finalScoreMode: 'combined', hasFinal: true, finalOnly: false, useOnlineCard: true, tbOrder: null });
+  // タイブレークの順番: 設定があれば、知らない項目・重複を除いて写す
+  assert.deepEqual(publicRule({ classRules: { individual: { X: { tbOrder: ['hd', 'xx', 'tof', 'hd'] } } } }, 'individual', 'X').tbOrder, ['hd', 'tof']);
   assert.equal(publicRule(TOUR, 'individual', 'Bクラス').useOnlineCard, false);
   assert.equal(publicRule(TOUR, 'synchro', 'Aクラス').finalOnly, true);
   const old = { classRules: { Aクラス: { qualifyingRoutines: 1 } } };
@@ -175,6 +192,16 @@ test('目次: 大会情報とグループ（ラベル・決勝の有無・団体
   assert.deepEqual(ix.groups.map(g => g.finalOnly), [false, false, false, true]);
   assert.deepEqual(ix.groups.map(g => g.order), [0, 1, 2, 3]);
   assert.equal(ix.v, 1);
+});
+
+test('目次: 決勝試技順が割り当てられた選手がいるグループだけ hasFinalists、メンバーのいないチームは hasTeam にしない', () => {
+  const ix = buildIndex(TOUR, ATH, TEAMS);
+  // Aクラス女子だけ決勝試技順あり。Bクラスは決勝なしのルールなので、試技順があっても出さない
+  assert.deepEqual(ix.groups.map(g => g.hasFinalists), [false, true, false, false]);
+  const withB = buildIndex(TOUR, ATH.map(a => a.id === 'b1' ? { ...a, finalOrder: 1 } : a), TEAMS);
+  assert.equal(withB.groups[2].hasFinalists, false);
+  const emptyTeam = buildIndex(TOUR, ATH, [{ id: 't2', class: 'Aクラス', gender: '男子', teamName: '空', memberIds: [] }]);
+  assert.equal(emptyTeam.groups[0].hasTeam, false);
 });
 
 test('名簿: 氏名・所属・決勝試技順。決勝試技順は別管理の値が優先。チームは個人グループに入る', () => {
@@ -337,6 +364,17 @@ test('順位: 1本目だけ確定の途中経過でも順位が付く。修正�
   assert.deepEqual(r.ranked.map(x => [x.id, x.qualScore]), [['b', 41], ['a', 40]]);
 });
 
+test('順位: 予選2本で1本だけ棄権なら、残りの1本で順位を付ける（両方棄権なら棄権の枠）', () => {
+  const roster = { a: person('A'), b: person('B'), c: person('C') };
+  const rows = { a: { pre1: { at: 1, dns: true }, pre2: rt(45) }, b: { pre1: rt(44), pre2: { at: 1, dns: true } }, c: { pre1: { at: 1, dns: true }, pre2: { at: 1, dns: true } } };
+  const best = rankGroup(doc({ numPre: 2, scoreMode: 'best' }, roster, rows), 'qual', sharedFns);
+  assert.deepEqual(best.ranked.map(x => [x.id, x.qualScore, x.rank, x.adopted]), [['a', 45, 1, 1], ['b', 44, 2, 0]]);
+  assert.deepEqual(best.dns.map(x => x.id), ['c']);
+  // 合計方式: 棄権した演技は0点（残りの1本だけの合計）
+  const total = rankGroup(doc({ numPre: 2, scoreMode: 'total' }, roster, rows), 'qual', sharedFns);
+  assert.deepEqual(total.ranked.map(x => [x.id, x.qualScore]), [['a', 45], ['b', 44]]);
+});
+
 test('Qマーク: 予選で、決勝試技順がある選手。決勝のないクラス・決勝のみのクラスには付けない', () => {
   const roster = { a: person('A', 1), b: person('B') };
   const rows = { a: { pre1: rt(50) }, b: { pre1: rt(40) } };
@@ -365,7 +403,7 @@ test('団体（ベスト方式）: 各選手のベストの上位3名の合計�
   const roster = { a: person('A'), b: person('B'), c: person('C'), d: person('D'), e: person('E') };
   const rows = { a: { pre1: rt(40), pre2: rt(48) }, b: { pre1: rt(45) }, c: { pre1: rt(30) }, d: { pre1: rt(20) }, e: { pre1: rt(35), pre2: rt(10) } };
   const teams = [{ name: '甲', members: ['a', 'b', 'c', 'd'] }, { name: '乙', members: ['e'] }];
-  const t = rankTeams(doc({ numPre: 2, scoreMode: 'best' }, roster, rows, teams));
+  const t = rankTeams(doc({ numPre: 2, scoreMode: 'best' }, roster, rows, teams), sharedFns);
   assert.deepEqual(t.map(x => [x.name, x.rank, x.score]), [['甲', 1, 123], ['乙', 2, 35]]);
   const m = t[0].members;
   assert.deepEqual(m.map(x => [x.id, x.score, x.adopt, x.counted]), [['a', 48, 2, true], ['b', 45, 1, true], ['c', 30, 1, true], ['d', 20, 1, false]]);
@@ -374,16 +412,16 @@ test('団体（ベスト方式）: 各選手のベストの上位3名の合計�
 test('団体（合計方式）: 1本目と2本目を、それぞれ上位3名。棄権は0点', () => {
   const roster = { a: person('A'), b: person('B'), c: person('C') };
   const rows = { a: { pre1: rt(10), pre2: rt(20) }, b: { pre1: rt(30), pre2: { at: 1, dns: true } }, c: { pre1: rt(5), pre2: rt(25) } };
-  const t = rankTeams(doc({ numPre: 2, scoreMode: 'total' }, roster, rows, [{ name: '甲', members: ['a', 'b', 'c'] }]));
+  const t = rankTeams(doc({ numPre: 2, scoreMode: 'total' }, roster, rows, [{ name: '甲', members: ['a', 'b', 'c'] }]), sharedFns);
   assert.equal(t[0].score, (10 + 30 + 5) + (20 + 0 + 25));
 });
 
 test('団体: 完全な同点は同順位。チームが無いクラスは空', () => {
   const roster = { a: person('A'), b: person('B') };
   const rows = { a: { pre1: rt(40) }, b: { pre1: rt(40) } };
-  const t = rankTeams(doc({}, roster, rows, [{ name: '甲', members: ['a'] }, { name: '乙', members: ['b'] }]));
+  const t = rankTeams(doc({}, roster, rows, [{ name: '甲', members: ['a'] }, { name: '乙', members: ['b'] }]), sharedFns);
   assert.deepEqual(t.map(x => x.rank), [1, 1]);
-  assert.deepEqual(rankTeams(doc({}, roster, rows)), []);
+  assert.deepEqual(rankTeams(doc({}, roster, rows), sharedFns), []);
 });
 
 test('書込: 戻り値で、新規に作ったか分かる。目次は、無いときだけ書く（読むのは1回）', async () => {
@@ -414,6 +452,19 @@ test('書込: 準備中の公開を避けるため、すでにあるドキュメ
   sdk.store.set('tournaments/E/publicBoard/' + INDEX_ID, { v: 1, groups: [{ key: 'old' }] });
   assert.equal(await w.updateIndex('E', { v: 1, groups: [{ key: 'new' }] }), true);
   assert.deepEqual(sdk.store.get('tournaments/E/publicBoard/' + INDEX_ID).groups, [{ key: 'new' }]);
+});
+
+test('書込: 色テーマは、目次があるときだけ、大会情報の colorTheme だけを書き直す（ほかは触らない）', async () => {
+  const sdk = fakeSdk(); const w = createBoardWriter({}, sdk); const ix = 'tournaments/E/publicBoard/' + INDEX_ID;
+  assert.equal(await w.updateIndexTheme('E', 'ueyama'), false, '目次が無ければ何もしない');
+  assert.equal(sdk.store.has(ix), false, '作らない');
+  sdk.store.set(ix, { v: 1, tournament: { name: '大会', colorTheme: '' }, groups: [{ key: 'g' }] });
+  assert.equal(await w.updateIndexTheme('E', 'ueyama'), true);
+  const d = sdk.store.get(ix);
+  assert.deepEqual(d.tournament, { name: '大会', colorTheme: 'ueyama' });
+  assert.deepEqual(d.groups, [{ key: 'g' }]);
+  assert.equal(await w.updateIndexTheme('E', undefined), true);
+  assert.equal(sdk.store.get(ix).tournament.colorTheme, '', '未設定（青）は空にする');
 });
 
 test('再生成: 各本の時刻は、結果の確定時刻（publishedAt）を引き継ぐ', () => {

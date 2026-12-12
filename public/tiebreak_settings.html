@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>タイブレーク設定 - Trampoline System</title>
+    <script>
+        // タイブレーク設定は「クラス別設定」の画面のタブに移った。前のURL（ブックマークなど）から来ても、そのタブを開く
+        (function () {
+            const p = new URLSearchParams(location.search);
+            p.set('tab', 'tiebreak');
+            location.replace('class_rules.html?' + p.toString());
+        })();
+    </script>
+</head>
+<body>
+    <p>タイブレーク設定は「クラス別設定」の画面に移りました。<a href="class_rules.html">クラス別設定を開く</a></p>
+</body>
+</html>

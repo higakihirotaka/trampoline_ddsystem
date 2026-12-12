@@ -25,7 +25,7 @@
         </div>
         <div></div>
         <button onclick="fillDummyData()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.7);padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">🎲 ダミー入力</button>
-        <button id="btn-kb-shortcut" onclick="toggleKbShortcuts()" style="padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;" title="入力欄にフォーカスしていない時、Hキー=HDTS取得／Nキー=次の選手へ／Sキー=内訳が緑かつ未確定の時だけ確定&amp;表示 を有効にします（このブラウザだけの設定）">⌨️ H/N/S ショートカット: OFF</button>
+        <button id="btn-kb-shortcut" onclick="toggleKbShortcuts()" style="padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;" title="入力欄にフォーカスしていない時、Hキー=HDTS取得／Nキー=次の選手へ／Sキー=内訳が緑かつ未確定の時だけ確定&amp;表示 を有効にします（Sキーは ToF・HD・手動加点の欄にカーソルがあっても有効。このブラウザだけの設定）">⌨️ H/N/S ショートカット: OFF</button>
         <button id="btn-dns" onclick="declareDNS()" style="background:rgba(156,39,176,0.25);border:1px solid rgba(156,39,176,0.6);color:#ce93d8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;display:none;">🚫 棄権</button>
         <button id="btn-delete-result" onclick="deleteResult()" style="background:rgba(211,47,47,0.25);border:1px solid rgba(211,47,47,0.6);color:#ef9a9a;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;display:none;">🗑 得点削除</button>
         <a href="#" id="exit-link" class="btn-exit">✕ 終了</a>
@@ -38,6 +38,9 @@
         </div>
         <div id="ath-meta" style="color: var(--text-dim); font-size: 0.9rem; margin-left: auto;">- / -</div>
     </div>
+
+    <!-- 修正中（「修正」を押したまま確定し直していない）の得点の一覧。0件なら出さない -->
+    <div id="revise-banner" class="revise-banner"></div>
 
     <div id="dns-banner" class="dns-banner">
         <div class="dns-label">DNS</div>
@@ -136,17 +139,17 @@
             </div>
             <div class="input-card">
                 <label><span id="tof-input-label">ToF (T)</span> <button class="btn-th-mode" id="tof-mode-btn" onclick="toggleTofMode()">読込</button></label>
-                <input type="number" id="tof" step="0.001" onchange="calc()">
+                <input type="text" inputmode="decimal" autocomplete="off" id="tof">
             </div>
             <div class="input-card">
                 <label>HD <button class="btn-th-mode" id="hd-mode-btn" onclick="toggleHdMode()">読込</button></label>
-                <input type="number" id="hd" step="0.1" onchange="calc()">
+                <input type="text" inputmode="decimal" autocomplete="off" id="hd">
             </div>
             <div class="input-card">
                 <label>PENALTY (P)</label>
                 <select id="pen-select" onchange="addPenaltyFromSelect()" style="font-size:0.82rem;"></select>
                 <div id="pen-chips" class="pen-chips"></div>
-                <input type="number" id="pen" step="0.1" value="0.0" onchange="onPenManualChange()" placeholder="手動加点" title="一覧にない場合の手動加点">
+                <input type="text" inputmode="decimal" autocomplete="off" id="pen" value="0.0" placeholder="手動加点" title="一覧にない場合の手動加点">
             </div>
         </div>
 
@@ -173,6 +176,7 @@
             <!-- 団体順位表は常に最後尾（表示/非表示しても他ボタンのレイアウトが変わらないように） -->
             <button class="btn-action"                    id="btn-team-ranking"   onclick="showTeamRanking()" style="display:none; background:#7e57c2; color:#fff;">団体順位表</button>
         </div>
+        <div id="qira-meta-status" class="qira-status-bar"></div>
         <div id="qira-status" class="qira-status-bar"></div>
     </div>
     </div><!-- /.console-scroll -->
@@ -180,14 +184,15 @@
 
 <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, onSnapshot, getDoc, getDocs, getDocFromServer, collection, query, where, setDoc as fsSetDoc, updateDoc as fsUpdateDoc, deleteDoc, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, onSnapshot, getDoc, getDocs, getDocFromServer, collection, query, where, setDoc as fsSetDoc, updateDoc as fsUpdateDoc, deleteDoc, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { liveFirestore } from "./live_doc.js";
     // 大会ドキュメントへの書き込み（liveState・calculating など）を、分割（live_doc.js）に対応させる。既定（dual）では、従来どおり書き、live にも写す。
     // 大会ドキュメント以外（results など）への setDoc は、そのまま通る
     const setDoc = liveFirestore({ doc, getDoc, setDoc: fsSetDoc, updateDoc: fsUpdateDoc, onSnapshot, serverTimestamp }, db).setDoc;
     import { ensureAdmin } from "./auth.js";
     import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
-    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD } from "./shared.js";
+    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, listRevisingResults } from "./shared.js";
+    import { calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（会場ディスプレイ・スコアビューアと共通）
     // 公開スコアボード（docs/realtime-score-spec.md）への書込。失敗しても、ここでの確定・削除は止めない
     import { boardPublish, boardDns, boardRemove } from "./board_client.js";
 
@@ -368,6 +373,8 @@
         });
         subSnap.forEach(d => submissions[d.id] = d.data());
         resSnap.forEach(d => results[d.id] = d.data());
+        resSnap.forEach(d => { if (isRevisingResult(d.data())) revisingMap[d.id] = d.data(); });
+        watchRevising();
 
         // 団体戦: チーム登録のあるカテゴリー(class|gender)を収集（ボタン表示判定用）
         teamCategoryKeys = new Set(teamSnap.docs.map(d => `${d.data().class || ''}|${d.data().gender || ''}`));
@@ -389,6 +396,9 @@
                 document.getElementById('ath-club').textContent = clubDisp;
                 document.getElementById('ath-meta').innerText = `${ath.class || ath.category || '-'} / ${roundLabel(round)}`;
                 updateDesignatedForAthlete(ath, round);
+
+                // Qira にこの選手の情報を送る（待たない）
+                sendQiraMeta();
 
                 // E審判が自動追従するために liveState を更新（パネルごとに分離）。
                 // 記録主任モードはE審判画面に一切影響を与えないためスキップする。
@@ -576,6 +586,7 @@
                 </div>`);
         });
         listEl.innerHTML = parts.join('');
+        renderReviseBanner();
     }
 
     window.setFilter = (key, val) => {
@@ -594,11 +605,13 @@
     //   ・D審判が未確定（dConfirmedAt が無い。CJPがDを手動入力して保存した場合は確定扱い）
     //   ・ToF / HD が 0 または未入力（確定時に空欄だと 0 で保存されるため）
     //   ・保存されているE審判のうち、確定（confirmedAt）していない審判がいる
-    function isResultStillIncomplete(r) {
+    function isResultStillIncomplete(r, isSyn = false) {
         if (!r) return false;
         const manualD = Array.isArray(r.officialDDValues) && r.officialDDValues.length > 0 && r.officialTotalDD != null;
         if (!r.dConfirmedAt && !manualD) return true;
         if (!(Number(r.tof) > 0)) return true;
+        // 個人の ToF が「有効本数 × 2」を超えている（内訳が黄色になる条件と同じ。シンクロは対象外）
+        if (!isSyn && Number(r.tof) > (r.validCount ?? 10) * 2 + 1e-9) return true;
         if (!(Number(r.hd?.total) > 0)) return true;
         const judges = Object.values(r.execution?.judges || {});
         if (judges.some(j => !j?.confirmedAt)) return true;
@@ -611,8 +624,10 @@
         const r = results[id];
         return (r?.published ? 'has-res' : (submissions[id] ? 'has-sub' : '')) +
                (r?.dns === true ? ' dns-dot' : '') +
+               // 修正中（「修正」を押したまま確定し直していない）: 確定し忘れに気づけるようオレンジの点線にする
+               (isRevisingNow(id) ? ' revising' : '') +
                // 内訳が黄色枠（D/E/ToF/HDのいずれか未確定・未入力）のまま確定された場合、目立たせる
-               (r?.published && r?.confirmedIncomplete === true && isResultStillIncomplete(r) ? ' confirmed-incomplete' : '') +
+               (r?.published && r?.confirmedIncomplete === true && isResultStillIncomplete(r, athletes.find(a => a.id === aid)?.type === 'synchro') ? ' confirmed-incomplete' : '') +
                (aid === athleteId && rid === round ? ' current' : '');
     }
 
@@ -626,9 +641,73 @@
     // 変化しうるのは「今見ている選手・ラウンドのドット」だけであることを利用して省略する。
     function updateCurrentDot() {
         if (!athleteId || !round) return;
-        const dot = document.querySelector(`.r-dot[data-aid="${CSS.escape(athleteId)}"][data-rid="${round}"]`);
+        updateDot(athleteId, round);
+        renderReviseBanner();   // 今の選手が修正中になった／確定し直した
+    }
+    function updateDot(aid, rid) {
+        const dot = document.querySelector(`.r-dot[data-aid="${CSS.escape(aid)}"][data-rid="${rid}"]`);
         if (!dot) return; // フィルタ対象外で非表示中。再表示/フィルタ変更時にrenderSidebar()で反映される
-        dot.className = `r-dot ${dotStateClass(athleteId, round)}`;
+        dot.className = `r-dot ${dotStateClass(aid, rid)}`;
+    }
+
+    // ---- 修正中（「修正」を押したまま確定し直していない）の得点 ----
+    // 確定し直さないと、印刷用の順位表・会場ディスプレイの順位・決勝の演技順では「得点なし」になる
+    // （リアルタイムスコアだけは前の確定値を使う）。確定し忘れに気づけるよう、一覧のオレンジの点線と、画面上部の一覧で知らせる。
+    // ほかのパネルの CJP や記録主任が押した「修正」も分かるよう、未確定（published:false）の結果を監視する。
+    let revisingMap = {};   // docId -> data（修正中のものだけ）
+    let unsubRevising = null;
+    const curResId = () => (athleteId && round) ? `${eventId}_${athleteId}_${round}` : null;
+    // 今見ている演技は、個別の監視（watchScores）の最新値で判定する（「修正」を押した瞬間に反映される）
+    function isRevisingNow(id) {
+        return id === curResId() ? isRevisingResult(results[id]) : !!revisingMap[id];
+    }
+    function watchRevising() {
+        if (unsubRevising) return;
+        unsubRevising = onSnapshot(
+            query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)),
+            snap => {
+                const next = {};
+                snap.forEach(d => { const r = d.data(); if (isRevisingResult(r)) next[d.id] = r; });
+                const changed = [...new Set([...Object.keys(revisingMap), ...Object.keys(next)])]
+                    .filter(id => !!revisingMap[id] !== !!next[id]);
+                revisingMap = next;
+                if (!changed.length) return;   // 採点中の入力など、修正中の顔ぶれが変わらない更新は何もしない
+                changed.forEach(id => {
+                    if (id === curResId()) return;   // 今の演技は watchScores が更新する
+                    if (next[id]) {
+                        results[id] = next[id];
+                        updateDot(next[id].athleteId, next[id].round);
+                    } else {
+                        // 修正中でなくなった（ほかの画面で確定し直した等）。丸の色を正しくするため最新を読み直す
+                        getDoc(doc(db, 'results', id)).then(s => {
+                            if (id === curResId()) return;
+                            const old = results[id];
+                            if (s.exists()) results[id] = s.data(); else delete results[id];
+                            const r = results[id] || old;
+                            if (r?.athleteId && r?.round) updateDot(r.athleteId, r.round);
+                        }).catch(() => {});
+                    }
+                });
+                renderReviseBanner();
+            },
+            err => console.warn('修正中の得点の監視に失敗:', err.message)
+        );
+    }
+    function renderReviseBanner() {
+        const el = document.getElementById('revise-banner');
+        if (!el) return;
+        const m = { ...revisingMap };
+        const cur = curResId();
+        if (cur) { if (isRevisingResult(results[cur])) m[cur] = results[cur]; else delete m[cur]; }
+        const list = listRevisingResults(Object.values(m), athletes);
+        el.classList.toggle('show', list.length > 0);
+        if (!list.length) { el.innerHTML = ''; return; }
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        el.innerHTML = `<span>⚠ 「修正」を押したまま、確定し直していない得点が ${list.length} 件あります（確定するまで、順位表・会場ディスプレイの順位・決勝の演技順では得点なし）：</span>`
+            + list.map(x => {
+                const isCur = x.athleteId === athleteId && x.round === round;
+                return `<button type="button" class="rv-item${isCur ? ' current' : ''}" title="前に確定した得点: ${Number(x.total).toFixed(2)}" onclick="switchAthlete('${esc(x.athleteId)}','${esc(x.round)}')">${esc(x.cls)} ${esc(x.gender)} ${esc(x.name)}（${esc(x.roundLabel)}）${isCur ? ' ← 表示中' : ''}</button>`;
+            }).join('');
     }
 
     // ---- 選手切り替え（ページリロードなし） ----
@@ -720,6 +799,10 @@
             document.getElementById('ath-club').textContent = clubDisp2;
             document.getElementById('ath-meta').innerText = `${ath.class || ath.category || '-'} / ${roundLabel(rid)}`;
             updateTeamRankingBtn();
+
+            // Qira に新しい選手の情報を送る（待たない。下の保存の完了を待つと、通信が遅いときに Qira への送信も遅れるため先に送る。
+            // HDTS を使わないクラス・記録主任モードでは何もしない）
+            sendQiraMeta();
 
             // liveState 更新（選手切り替え時は必ずロック解除）。
             // 記録主任モードはE審判画面に一切影響を与えないためスキップする。
@@ -1121,73 +1204,7 @@
         return 'val-filled';
     }
 
-    // ---- 中間2名ルール（グループインデックス付き） ----
-    // groupIdxs: 例 [0,2,4] → 全審判配列中のインデックス
-    function middle2Synchro(allVals, groupIdxs) {
-        const groupVals = groupIdxs.map(gi => allVals[gi]);
-        const filled = groupVals.map((v, li) => ({ v, gi: groupIdxs[li] }))
-                                .filter(x => x.v !== null && x.v !== undefined);
-        if (filled.length < 2) return { sum: 0, indices: new Set(), midMin: null, midMax: null };
-        const sorted = [...filled].sort((a, b) => a.v - b.v);
-        const n = sorted.length;
-        const mid = Math.floor((n - 2) / 2);
-        const v0 = sorted[mid].v, v1 = sorted[mid + 1].v;
-        return {
-            sum: v0 + v1,
-            indices: new Set([sorted[mid].gi, sorted[mid + 1].gi]),
-            midMin: Math.min(v0, v1),
-            midMax: Math.max(v0, v1)
-        };
-    }
-
-    // ---- 中間2名ルール（個人用） ----
-    // values: 各E審判の減点値（null=未入力）
-    // 返り値: { sum: 中間2名の和, indices: 中間2名のインデックスSet }
-    function middle2(values) {
-        const filled = values.map((v, i) => ({ v, i })).filter(x => x.v !== null && x.v !== undefined);
-        if (filled.length < 2) return { sum: 0, indices: new Set(), midMin: null, midMax: null };
-        const sorted = [...filled].sort((a, b) => a.v - b.v);
-        const n = sorted.length;
-        const mid = Math.floor((n - 2) / 2);
-        const v0 = sorted[mid].v, v1 = sorted[mid + 1].v;
-        return {
-            sum:    v0 + v1,
-            indices: new Set([sorted[mid].i, sorted[mid + 1].i]),
-            midMin: Math.min(v0, v1),   // 採用値の下限
-            midMax: Math.max(v0, v1)    // 採用値の上限
-        };
-    }
-
-    // ---- 中央値1名（3人から真ん中を取得） ----
-    function median1(values) {
-        const filled = values.filter(v => v !== null && v !== undefined);
-        if (filled.length === 0) return null;
-        filled.sort((a, b) => a - b);
-        if (filled.length === 1) return filled[0];
-        if (filled.length === 2) return (filled[0] + filled[1]) / 2;
-        return filled[Math.floor(filled.length / 2)]; // 3人→真ん中
-    }
-
-    // ---- シンクロ用E減点計算 ----
-    // numE=2: 2人の平均, numE=4: 4人の平均, numE=6: E1,3,5の中間値 + E2,4,6の中間値 の平均
-    function synchroEDed(values, numE) {
-        const filled = values.filter(v => v !== null && v !== undefined);
-        if (filled.length === 0) return { avg: 0, hasData: false };
-        if (numE <= 4) {
-            // 2人 or 4人: 全員の平均
-            const avg = filled.reduce((a, b) => a + b, 0) / filled.length;
-            return { avg, hasData: true };
-        }
-        // 6人: E1,3,5(奇数)の中間値 + E2,4,6(偶数)の中間値 → 平均
-        const oddVals  = [values[0], values[2], values[4]]; // E1, E3, E5
-        const evenVals = [values[1], values[3], values[5]]; // E2, E4, E6
-        const medOdd  = median1(oddVals);
-        const medEven = median1(evenVals);
-        if (medOdd === null && medEven === null) return { avg: 0, hasData: false };
-        if (medOdd === null) return { avg: medEven, hasData: true };
-        if (medEven === null) return { avg: medOdd, hasData: true };
-        return { avg: (medOdd + medEven) / 2, hasData: true };
-    }
+    // 中間2名・中央値・シンクロの平均の計算は scoring.js（共通）にある
 
     // ---- 演技点計算 ----
     function calcExecution(data) {
@@ -1205,54 +1222,9 @@
         const vLimit = data?.validCount ?? 10;
         const numE   = getNumE();
         const jKeys  = Array.from({ length: numE }, (_, i) => `E${i + 1}`);
-
-        if (!isSynchro) {
-            // ---- 個人: 各技の中間2名の合計 ----
-            const skillResults = Array.from({ length: 10 }, (_, si) => {
-                const vals = jKeys.map(k => (judges[k]?.deductions || [])[si] ?? null);
-                return middle2(vals);
-            });
-            const landingResult = vLimit === 10
-                ? middle2(jKeys.map(k => judges[k]?.landing ?? null))
-                : { sum: 0, indices: new Set() };
-            const totalDed  = skillResults.slice(0, vLimit).reduce((a, r) => a + r.sum, 0)
-                            + landingResult.sum;
-            const execution = (vLimit * 2.0) - totalDed;
-            return { skillResults, landingResult, totalDed, execution, vLimit, numE, jKeys, judges, isSynchro };
-        } else {
-            // ---- シンクロ: 審判数に応じた平均計算 ----
-            // numE===6 のとき奇数審判(E1,E3,E5)と偶数審判(E2,E4,E6)でグループ分け
-            const _synchroGroup = numE >= 6
-                ? (vals) => {
-                    const odd  = middle2Synchro(vals, [0, 2, 4]);
-                    const even = middle2Synchro(vals, [1, 3, 5]);
-                    const allIdx = new Set([...odd.indices, ...even.indices]);
-                    return { groupData: { oddResult: odd, evenResult: even }, indices: allIdx };
-                }
-                : () => ({ groupData: null, indices: new Set() });
-
-            const skillResults = Array.from({ length: 10 }, (_, si) => {
-                const vals = jKeys.map(k => (judges[k]?.deductions || [])[si] ?? null);
-                const r = synchroEDed(vals, numE);
-                const g = _synchroGroup(vals);
-                return { sum: r.avg, indices: g.indices, midMin: null, midMax: null, hasData: r.hasData, groupData: g.groupData };
-            });
-            const landingResult = vLimit === 10
-                ? (() => {
-                    const lVals = jKeys.map(k => judges[k]?.landing ?? null);
-                    const r = synchroEDed(lVals, numE);
-                    const g = _synchroGroup(lVals);
-                    return { sum: r.avg, indices: g.indices, midMin: null, midMax: null, hasData: r.hasData, groupData: g.groupData };
-                  })()
-                : { sum: 0, indices: new Set(), hasData: false, groupData: null };
-            const totalDed  = skillResults.slice(0, vLimit).reduce((a, r) => a + r.sum, 0)
-                            + landingResult.sum;
-            // シンクロ: 有効技数 × 1.0 − 合計減点。各要素を満精度で合計した最終Eを小数第2位に四捨五入する。
-            // ※E4人は技ごと平均が0.025刻み(例7.525)になり、素の *100 では浮動小数で752.4999…となり
-            //   切り下がるため、微小値を足して確実に「五入」（round half up）させる。
-            const execution = Math.round(((vLimit * 1.0) - totalDed) * 100 + 1e-6) / 100;
-            return { skillResults, landingResult, totalDed, execution, vLimit, numE, jKeys, judges, isSynchro };
-        }
+        // 個人: 各技の中間2名の合計 / シンクロ: 審判数に応じた平均（小数第2位に四捨五入）。計算は scoring.js
+        const r = calcExecutionCore({ judges, jKeys, vLimit, synchro: isSynchro, numE });
+        return { ...r, vLimit, numE, jKeys, judges, isSynchro };
     }
 
     // ---- スコア表示 ----
@@ -1657,6 +1629,40 @@
 
     window.calc = function(data) { updateScoreSummary(data ? calcExecution(data) : null); };
 
+    // ==== ToF・HD・手動加点の入力欄 ====
+    // 半角の数字と小数点だけを受け付ける（全角の数字・小数点は半角に直し、それ以外の文字は消す）。
+    // 1文字打つごとに内訳へ反映する（カーソルが欄にあるままでも、内訳の色・合計が変わる）。
+    // 「15.」のような打ちかけの値は、数字として読めないので未入力扱い（内訳は黄色のまま）。
+    const NUM_FIELD_IDS = ['tof', 'hd', 'pen'];
+    const toHalfNum = s => String(s ?? '')
+        .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/[．。]/g, '.');
+    function cleanNum(s) {
+        const t = toHalfNum(s).replace(/[^0-9.]/g, '');
+        const i = t.indexOf('.');
+        return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, ''); // 小数点は1つだけ
+    }
+    const isReadableNum = s => /^\d+(\.\d+)?$/.test(String(s ?? '').trim());
+    const numOf = s => isReadableNum(s) ? parseFloat(s) : 0;
+    function normalizeNumField(el) {
+        const v = el.value, c = cleanNum(v);
+        if (c === v) return;
+        const caret = cleanNum(v.slice(0, el.selectionStart ?? v.length)).length; // カーソル位置を保つ
+        el.value = c;
+        try { el.setSelectionRange(caret, caret); } catch { /* 無視 */ }
+    }
+    NUM_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const onEdit = () => {
+            normalizeNumField(el);
+            if (id === 'pen') onPenManualChange(); else calc();
+        };
+        el.addEventListener('input', e => { if (!e.isComposing) onEdit(); }); // 日本語入力の変換中は、確定を待つ
+        el.addEventListener('compositionend', onEdit);
+        el.addEventListener('change', onEdit);
+    });
+
     function applySynchroUI(isSyn) {
         const tofLbl = document.getElementById('tof-input-label');
         if (tofLbl) tofLbl.textContent = isSyn ? 'SYN（1/2）' : 'ToF (T)';
@@ -1709,9 +1715,9 @@
         let d      = parseFloat(dEl.innerText) || 0;
         const eVal = ec ? (hasJudgeData ? ec.execution : 0)
                         : (parseFloat(eEl.innerText) || 0);
-        const tRaw = parseFloat(document.getElementById('tof').value) || 0;
+        const tRaw = numOf(document.getElementById('tof').value);
         const t    = (fType === 'synchro') ? tRaw * 2 : tRaw; // シンクロは×2表示
-        const h    = parseFloat(document.getElementById('hd').value) || 0;
+        const h    = numOf(document.getElementById('hd').value);
         const p    = penTotal(); // 選択した違反の合計 ＋ 手動加点
         _preciseE = eVal; // 全精度を保持（保存時に使用）
 
@@ -1762,11 +1768,15 @@
         const eComplete  = _eComplete;
         const eConfirmed = _eConfirmed;
         const eBorder = eConfirmed ? 'green' : 'blank'; // 未確定は blank→黄色枠
-        // T: 入力されていれば緑
-        const tEntered = document.getElementById('tof').value.trim() !== '';
-        const tState = tEntered ? 'green' : 'blank';
+        // T: 数字として読める値が入っていれば緑（「15.」など打ちかけは未入力扱い）
+        const tEntered = isReadableNum(document.getElementById('tof').value);
+        // 個人の ToF が「有効本数 × 2」を超えていたら黄色（例: 10本有効なら 20 以下でないと、そろったことにしない）。
+        // 文字を黄色、枠も黄色にする（S キーでの確定もできない）。シンクロ（Syn）は対象外
+        const tOver = tEntered && fType !== 'synchro' && t > vLimit * 2 + 1e-9;
+        const tState = tEntered ? (tOver ? 'yellow' : 'green') : 'blank';
+        const tBorder = tOver ? 'blank' : tState;
         // HD: 入力されていれば、有効本数×0.5〜×1.0 内で緑・範囲外で赤
-        const hEntered = document.getElementById('hd').value.trim() !== '';
+        const hEntered = isReadableNum(document.getElementById('hd').value);
         const hdInRange = h >= vLimit * 0.5 - 1e-9 && h <= vLimit * 1.0 + 1e-9;
         const hState = hEntered ? (hdInRange ? 'green' : 'red') : 'blank';
 
@@ -1781,7 +1791,7 @@
         totEl.innerText = total.toFixed(2);
 
         // --- 枠線色（赤 > 黄 > 緑） ---
-        const states = [dBorder, eBorder, tState, hState];
+        const states = [dBorder, eBorder, tBorder, hState];
         const borderColor = states.includes('red') ? _BD_RED
                           : states.includes('blank') ? _BD_YELLOW
                           : _BD_GREEN;
@@ -1915,6 +1925,112 @@
         return fetch('http://localhost:8080/routineresult', { signal: AbortSignal.timeout(3000) });
     }
 
+    // ---- QIRA へ選手情報（演技の情報）を送る ----
+    // QIRA の POST /routinemeta に「項目名 → 文字列」の組を送ると、QIRA の結果画面に出て、
+    // そのあと測った演技の結果（individualResult / synchronizedResult の meta）にそのまま入って戻ってくる。
+    // 戻ってきた Athlete ID / Round ID で、取り込む結果が今の選手のものかを照合する（checkQiraMeta）。
+    function buildQiraMeta(ath, rid, evId) {
+        const ROUND_JA = { pre1: '予選1', pre2: '予選2', final: '決勝' };
+        const splitName = n => {
+            const p = String(n || '').trim().split(/[\s　]+/).filter(Boolean);
+            return p.length > 1 ? [p[0], p.slice(1).join(' ')] : [p[0] || '', ''];
+        };
+        const isSyn = ath.type === 'synchro';
+        const [l1, f1] = splitName(ath.name1);
+        const order = (rid === 'final' && ath.finalOrder != null) ? ath.finalOrder : ath.order;
+        const m = {
+            'Name': isSyn && ath.name2 ? `${ath.name1 || ''} / ${ath.name2}` : (ath.name1 || ''),
+            'Last Name': l1, 'First Name': f1,
+            'Kana': ath.kana1 || '', 'Club': ath.club1 || '',
+        };
+        if (isSyn) {
+            const [l2, f2] = splitName(ath.name2);
+            Object.assign(m, { 'Last Name 2': l2, 'First Name 2': f2, 'Kana 2': ath.kana2 || '', 'Club 2': ath.club2 || '' });
+        }
+        Object.assign(m, {
+            'Class': [ath.class || ath.category || '', ath.gender || ''].filter(Boolean).join(' '),
+            'Round': ROUND_JA[rid] || String(rid || ''),
+            'Start Order': order != null ? String(order) : '',
+            'Athlete ID': String(ath.id ?? ''), 'Round ID': String(rid || ''), 'Event ID': String(evId || ''),
+        });
+        return Object.fromEntries(Object.entries(m).filter(([, v]) => v !== ''));   // 空の項目は送らない
+    }
+    // QIRA の結果の meta と、今の選手・ラウンドを照合する。
+    // 'ok' = 一致 / 'mismatch' = 別の選手（またはラウンド）/ 'none' = 選手情報が付いていない（照合できない）
+    function checkQiraMeta(meta, aid, rid) {
+        if (!meta || typeof meta !== 'object' || !meta['Athlete ID']) return 'none';
+        if (String(meta['Athlete ID']) !== String(aid)) return 'mismatch';
+        if (meta['Round ID'] != null && meta['Round ID'] !== '' && String(meta['Round ID']) !== String(rid)) return 'mismatch';
+        return 'ok';
+    }
+    // 結果の meta から、画面に出す「誰の・どのラウンドのデータか」
+    function qiraMetaLabel(meta) {
+        if (!meta) return '';
+        const name = meta['Name'] || [meta['Last Name'], meta['First Name']].filter(Boolean).join(' ') || meta['Athlete ID'] || '';
+        return meta['Round'] ? `${name}（${meta['Round']}）` : name;
+    }
+
+    // CJP画面の取得（tryFetchQira）と同じ順番で送り先を試す
+    async function postQiraMeta(meta) {
+        const body = JSON.stringify(meta);
+        const opts = () => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(3000) });
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            try {
+                const r = await fetch('/api/qira/meta', opts());
+                const ct = r.headers.get('content-type') || '';
+                // 中継のあるローカルサーバーなら HTML 以外が返る（古いサーバーや配信版は 404 の HTML）
+                if (!ct.includes('html') && r.status !== 404) return r;
+            } catch {}
+        }
+        const savedBase = localStorage.getItem('qiraBaseUrl');
+        const isRemote  = savedBase && !savedBase.includes('localhost') && !savedBase.includes('127.0.0.1');
+        return fetch((isRemote ? savedBase.replace(/\/$/, '') : 'http://localhost:8080') + '/routinemeta', opts());
+    }
+
+    let _qiraMetaSeq = 0;
+    // 選手を切り替えたときに呼ぶ。HDTS を使わないクラス・記録主任モードでは送らない。
+    async function sendQiraMeta() {
+        const el = document.getElementById('qira-meta-status');
+        const ath = athletes.find(a => a.id === athleteId);
+        const rule = ath ? (currentTour?.classRules?.[ath.type || 'individual']?.[ath.class || ath.category || ''] || {}) : {};
+        if (!el || isRecorder || !ath || rule.useHDTS === false) { if (el) el.textContent = ''; return; }
+        const seq = ++_qiraMetaSeq;
+        const meta = buildQiraMeta(ath, round, eventId);
+        const label = qiraMetaLabel(meta);
+        el.style.color = '#90a4ae';
+        el.textContent = `Qiraに選手情報を送信中… ${label}`;
+        let ok = false, detail = '';
+        try {
+            const r = await postQiraMeta(meta);
+            ok = r.ok; if (!ok) detail = `（${r.status}）`;
+        } catch (e) { detail = ''; }
+        if (seq !== _qiraMetaSeq) return;   // 送っている間に別の選手に切り替わった
+        el.textContent = '';
+        const span = document.createElement('span');
+        if (ok) { el.style.color = '#66bb6a'; span.textContent = `✓ Qiraに送信済み: ${label}`; el.appendChild(span); return; }
+        el.style.color = '#ffb74d';
+        span.textContent = `Qiraに選手情報を送れませんでした${detail}（Qiraの起動を確認） `;
+        const b = document.createElement('button');
+        b.textContent = '再送'; b.className = 'qira-inline-btn';
+        b.onclick = () => sendQiraMeta();
+        el.append(span, b);
+    }
+    window.sendQiraMeta = sendQiraMeta;
+
+    // QIRA の技ごとの着地位置（cm, トランポリン中央が原点）と着地ゾーン → 1本ごとの配列（10本・無ければ null）。
+    // 会場ディスプレイなどで着地位置の図を出すときに使えるよう、技別データと一緒に保存する。
+    function landingArrays(elements) {
+        const landX = Array(10).fill(null), landY = Array(10).fill(null), landZone = Array(10).fill(null);
+        (elements || []).forEach((el, i) => {
+            if (i >= 10 || !el) return;
+            const p = el.landingPositionInCm;
+            if (p && p.x != null && Number.isFinite(Number(p.x))) landX[i] = Number(p.x);
+            if (p && p.y != null && Number.isFinite(Number(p.y))) landY[i] = Number(p.y);
+            if (el.landingZone != null && Number.isFinite(Number(el.landingZone))) landZone[i] = Number(el.landingZone);
+        });
+        return { landX, landY, landZone };
+    }
+
     // QIRAの startPenalty(点数) / delayBeforeStartInSeconds(秒) から開始遅延ペナルティ区分を判定
     function pickStartDelayPenalty(delaySec, startPen) {
         const pts = Number(startPen);
@@ -1936,7 +2052,8 @@
         return null;
     }
 
-    window.getFromQira = async function() {
+    // force=true: 選手照合が合わなくても取り込む（「それでも取り込む」ボタン）
+    window.getFromQira = async function(force = false) {
         const statusEl = document.getElementById('qira-status');
         const btn      = document.getElementById('btn-hdts');
         btn.disabled   = true;
@@ -1949,6 +2066,31 @@
             const data = await res.json();
             const r    = data.type === 'synchronized' ? data.synchronizedResult : data.individualResult;
             if (!r) { statusEl.style.color = '#e57373'; statusEl.textContent = 'データ形式不明'; return; }
+
+            // 選手の照合（QIRA に送った選手情報が、結果の meta に入って戻ってくる）
+            const _meta = (r.meta && typeof r.meta === 'object') ? r.meta : (data.meta || null);
+            const _metaState = checkQiraMeta(_meta, athleteId, round);
+            if (_metaState === 'mismatch' && !force) {
+                // 別の選手のデータ: 値は入れずに止める
+                statusEl.style.color = '#e57373';
+                statusEl.textContent = '';
+                const span = document.createElement('span');
+                span.textContent = `⚠ Qiraのデータは ${qiraMetaLabel(_meta)} のものです。今の選手と違うため、取り込んでいません。 `;
+                const b = document.createElement('button');
+                b.textContent = 'それでも取り込む'; b.className = 'qira-inline-btn';
+                b.onclick = () => getFromQira(true);
+                statusEl.append(span, b);
+                return;
+            }
+            // 照合の結果も保存する（'ok' / 'none' / 'forced' = 違う選手だったが取り込んだ）
+            const _metaCheckSaved = _metaState === 'mismatch' ? 'forced' : _metaState;
+            // QIRA から来た元のデータを、そのまま保存しておく（あとから確かめる・着地位置の図などに使う）。
+            // 技別の保存とは別に書く（万一こちらが失敗しても、技別の値は保存されるように）
+            if (athleteId) {
+                setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
+                    { hdtsRawByPanel: { [curPanel()]: { data, metaCheck: _metaCheckSaved, receivedAt: serverTimestamp() } } },
+                    { merge: true }).catch(e => console.error('HDTS元データ保存失敗:', e));
+            }
 
             const isSyn    = data.type === 'synchronized';
             const hdVal    = r.horizontalDisplacement;               // HD欄へ（個人=合計 / シンクロ=2人平均の合計）
@@ -2014,7 +2156,7 @@
                     if (hdSumEl)  hdSumEl.textContent  = synHdScore(hd1Total, hd2Total, vcVal);
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 } else {
@@ -2042,7 +2184,7 @@
                     if (hdSumEl) hdSumEl.textContent = hdDedTotal;
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 }
@@ -2063,6 +2205,12 @@
                                         : (_delaySec != null ? '　→ 遅延ペナルティなし' : '');
             const _thTxt = isSyn ? `Syn: ${synScore?.toFixed(2) ?? '-'}` : `ToF: ${tofVal?.toFixed(3) ?? '-'}s`;
             statusEl.textContent = `[${label}] 有効: ${vcVal ?? '-'}本　${_thTxt}　HD: ${hdVal?.toFixed(1) ?? '-'}${_delayTxt}${_penTxt}`;
+            // 選手照合の結果を後ろに足す（色を分ける）
+            const _chk = document.createElement('span');
+            if (_metaState === 'ok')       { _chk.style.color = '#66bb6a'; _chk.textContent = '　✓ 選手照合OK'; }
+            else if (_metaState === 'none') { _chk.style.color = '#ffd54f'; _chk.textContent = '　⚠ 選手情報なし（照合できません）'; }
+            else                           { _chk.style.color = '#ffb74d'; _chk.textContent = `　⚠ 別の選手（${qiraMetaLabel(_meta)}）のデータを取り込みました`; }
+            statusEl.appendChild(_chk);
         } catch(e) {
             statusEl.style.color = '#e57373';
             statusEl.textContent = 'QIRAに接続できません（起動確認）';
@@ -2118,7 +2266,7 @@
                 .map(({ p, i }) => `<option value="${i}">${p.ja}（-${p.points.toFixed(1)}）</option>`).join('');
     }
     function penTotal() {
-        const manual = parseFloat(document.getElementById('pen').value) || 0;
+        const manual = numOf(document.getElementById('pen').value);
         return appliedPenalties.reduce((s, p) => s + (Number(p.points) || 0), 0) + manual;
     }
     function renderPenaltyChips() {
@@ -2246,7 +2394,7 @@
             tof: t, hd: { total: h }, penalty: p,
             // CJPペナルティの内訳（日本語・英文・表示用テキスト・点数）と手動加点も保存（再読込で復元・会場表示用）
             penaltyItems: appliedPenalties.map(x => ({ ja: x.ja, en: x.en, display: x.display, points: x.points })),
-            penaltyManual: parseFloat(document.getElementById('pen').value) || 0,
+            penaltyManual: numOf(document.getElementById('pen').value),
             tofByPanel: { [curPanel()]: t }, hdByPanel: { [curPanel()]: h },
             officialD: d, officialE: e, officialTH: th, officialTotal: total,
             // 技ごとのE減点（会場ディスプレイの per-skill 表示をCJP値と一致させる）
@@ -2423,27 +2571,10 @@
             }
         });
 
-        // 各技・着地の計算（個人: 中間2名合計、シンクロ: 審判数に応じた平均）
+        // 各技・着地の計算（個人: 中間2名合計、シンクロ: 審判数に応じた平均）。保存されるEと同じ計算（scoring.js）
         const isSynchro = fType === 'synchro';
-        const skillResults = Array.from({length: 10}, (_, si) => {
-            const vals = jKeys.map(k => (mergedJudges[`${curPanel()}_${k}`]?.deductions || [])[si] ?? null);
-            if (isSynchro) {
-                const r = synchroEDed(vals, numE);
-                return { sum: r.avg, indices: new Set(), hasData: r.hasData };
-            }
-            return middle2(vals);
-        });
-        const landingResult = vLimit === 10
-            ? (() => {
-                const vals = jKeys.map(k => mergedJudges[`${curPanel()}_${k}`]?.landing ?? null);
-                if (isSynchro) {
-                    const r = synchroEDed(vals, numE);
-                    return { sum: r.avg, indices: new Set(), hasData: r.hasData };
-                }
-                return middle2(vals);
-            })()
-            : { sum: 0, indices: new Set() };
-        const totalDed = skillResults.slice(0, vLimit).reduce((a, r) => a + r.sum, 0) + landingResult.sum;
+        const panelJudges = Object.fromEntries(jKeys.map(k => [k, mergedJudges[`${curPanel()}_${k}`]]));
+        const { skillResults, landingResult, execution } = calcExecutionCore({ judges: panelJudges, jKeys, vLimit, synchro: isSynchro, numE });
         _lastEc = { skillResults, landingResult, vLimit }; // publish 時に per-skill E 保存用
 
         // Med行のセルを in-place 更新
@@ -2459,9 +2590,7 @@
         }
         const hasLanding = hasData && (isSynchro ? landingResult.hasData : landingResult.indices.size > 0);
         cells[11].textContent = vLimit === 10 && hasLanding ? _medFmtM(landingResult.sum) : '-';
-        const basePerSkill = isSynchro ? 1.0 : 2.0;
-        const execution = (vLimit * basePerSkill) - totalDed;
-        cells[12].textContent = hasData ? (isSynchro ? execution.toFixed(3) : execution.toFixed(1)) : '-';
+        cells[12].textContent = hasData ? (isSynchro ? execution.toFixed(2) : execution.toFixed(1)) : '-';   // 上の表（renderScores）と同じ桁
         // 青い箱のEスコア・Total・色・枠線を updateScoreSummary 経由で更新（未完了はE空欄）
         const judgesNoPrefix = {};
         jKeys.forEach(k => { const fk = `${curPanel()}_${k}`; if (mergedJudges[fk]) judgesNoPrefix[k] = mergedJudges[fk]; });
@@ -2627,7 +2756,11 @@
     document.addEventListener('keydown', e => {
         if (!isKbShortcutsEnabled()) return;
         if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
-        if (isTypingIntoField()) return;
+        // Sキーだけは、ToF・HD・手動加点の欄にカーソルがあっても効かせる（これらの欄は半角の数字しか入らないので、
+        // 「s」を打ち込むことは無い）。打った直後に S で確定できるようにするため。
+        const isS = e.key === 's' || e.key === 'S';
+        const inNumField = NUM_FIELD_IDS.includes(document.activeElement?.id);
+        if (isTypingIntoField() && !(isS && inNumField)) return;
         if (e.key === 'h' || e.key === 'H') {
             const btn = document.getElementById('btn-hdts');
             if (!btn || btn.disabled) return;
@@ -2636,8 +2769,9 @@
         } else if (e.key === 'n' || e.key === 'N') {
             e.preventDefault();
             goNextAthlete();
-        } else if (e.key === 's' || e.key === 'S') {
+        } else if (isS) {
             // 内訳が緑（全て完了）かつ未確定の時だけ、確定&表示ボタンと同じ動作をする
+            if (inNumField) { e.preventDefault(); normalizeNumField(document.activeElement); calc(); }
             if (isLocked) return;
             if (_lastSummaryBorderColor !== _BD_GREEN) return;
             const btn = document.getElementById('btn-confirm');

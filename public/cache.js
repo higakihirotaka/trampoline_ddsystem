@@ -10,7 +10,7 @@
  */
 import { db } from "./firebase-config.js";
 import { doc, getDoc, getDocs, collection }
-    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { liveFirestore } from "./live_doc.js";
 
 // 大会ドキュメントの取得は、分割（live_doc.js）に対応させる。既定（dual）では、従来と同じ（tournaments/{id} だけを読む）

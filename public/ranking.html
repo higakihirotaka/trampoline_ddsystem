@@ -38,11 +38,13 @@
     .btn-save-count { padding:4px 12px; background:var(--accent); color:#fff; border:none; border-radius:5px; font-weight:700; font-size:.75rem; cursor:pointer; }
     .btn-save-count:disabled { background:#aaa; cursor:default; }
     .menu-rows { display:flex; flex-wrap:wrap; gap:0; }
-    .menu-row { flex:1 1 220px; display:flex; align-items:center; gap:10px; padding:9px 14px; border-bottom:1px solid #f0f0f0; }
+    .menu-row { flex:1 1 220px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:9px 14px; border-bottom:1px solid #f0f0f0; }
     .menu-row:last-child, .menu-rows > .menu-row:nth-last-child(-n+2) { border-bottom:none; }
     .menu-gender { font-size:.78rem; color:#777; font-weight:700; min-width:2.4em; }
     .menu-link { color:var(--accent); font-weight:700; font-size:.88rem; text-decoration:none; padding:3px 10px; border:1px solid var(--accent); border-radius:14px; }
     .menu-link:hover { background:var(--accent); color:#fff; }
+    /* ふりがな付きの順位表へのリンク（ふつうのリンクの横に、控えめに出す） */
+    .menu-link.kana { font-weight:600; font-size:.78rem; border-style:dashed; }
     .menu-team-row .menu-link { border-color:#666; color:#666; }
     .menu-team-row .menu-link:hover { background:#666; color:#fff; }
     .menu-prog { font-size:.8rem; font-weight:800; color:#777; white-space:nowrap; margin-left:-4px; }
@@ -59,11 +61,6 @@
     .event-name { font-size:1.4rem; font-weight:900; color:var(--accent); margin:0 0 5px; line-height:1.2; }
     .sheet-meta { font-size:.9rem; font-weight:700; color:#333; margin:0; }
     .sheet-divider { border:none; border-top:3px solid var(--accent); margin:8px 0 6px; }
-    .sheet-credit { position:absolute; top:0; right:0; display:flex; align-items:center; gap:8px; }
-    .sheet-credit img { height:44px; width:auto; }
-    .sheet-credit .sys-text { text-align:right; line-height:1.5; }
-    .sheet-credit .sys-name { font-size:.8rem; font-weight:900; color:var(--accent); display:block; }
-    .sheet-credit .sys-dev  { font-size:.65rem; color:#888; display:block; }
 
     /* ---- グループラベル（表の直上・左） ---- */
     .group-label { font-size:.95rem; font-weight:900; color:#222; margin:0 0 5px; }
@@ -85,13 +82,13 @@
     }
     .score-table td.left { text-align:left; }
 
-    /* 選手ブロック */
+    /* 選手ブロック（1人ぶんを1つの tbody にまとめる。印刷で、同じ選手の演技がページをまたがないように） */
     tr.ath-row-1 td { border-top:2px solid #aaa; }
-    tr.ath-row-1:nth-child(4n+1) td { background:#fafafa; }
     tr.ath-row-2 td { border-bottom:2px solid #aaa; }
-    tr.ath-row-2:nth-child(4n+2) td { background:#fafafa; }
+    tbody.ath-block.blk-alt td { background:#fafafa; }
+    tbody.ath-block { break-inside:avoid; page-break-inside:avoid; }
     /* 最終行：次の選手がいないため通常セルに底線を補完 */
-    .score-table tbody tr:last-child td { border-bottom:2px solid #aaa; }
+    .score-table tbody:last-child tr:last-child td { border-bottom:2px solid #aaa; }
 
     .rank-num { font-size:1.2rem; font-weight:900; color:var(--accent); }
 
@@ -106,6 +103,9 @@
     .ath-club { font-size:11px; color:#666; white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
     .syn-slash { font-size:.8em; opacity:.45; }
     .ath-yomi { font-size:11px; color:#888; }
+    /* ふりがな付き（?kana=1）: 名前のあとに（ふりがな）。長くなるので、名前の欄では折り返す */
+    .ath-kana { font-weight:400; font-size:.85em; white-space:nowrap; }
+    body.with-kana .score-table td .ath-name { white-space:normal; overflow-wrap:anywhere; }
 
     .round-label { font-size:11px; color:#555; font-weight:600; white-space:nowrap; }
 
@@ -144,18 +144,34 @@
     .col-tm-name { width:150px; }
     .col-tm-mem  { width:150px; }
 
+    /* 修正中（CJPで「修正」を押したまま確定し直していない）の得点の警告。画面だけに出し、印刷はしない */
+    .revise-warn { background:#fff7ed; border:2px solid #f97316; color:#9a3412; border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:.85rem; font-weight:700; line-height:1.6; }
+    .revise-warn ul { margin:4px 0 0 1.2em; padding:0; font-weight:600; }
+    .menu-prog .prog-revise { color:#ea580c; margin-left:4px; }
+
     @media print {
       .controls { display:none !important; }
+      .revise-warn { display:none !important; }
       body { background:#fff; font-size:11px; }
       .print-area { padding:0; }
-      @page { margin:10mm 8mm; size:A4 landscape; }
+      /* 権利表記: 各ページの下の余白に小さく（リアルタイムスコアと同じ文言。表の領域は減らない） */
+      @page {
+        margin:10mm 8mm; size:A4 landscape;
+        @bottom-center {
+          content:"© 2026 Travaults System. All rights reserved.   SYSTEM DESIGN & DEVELOPMENT BY HIROTAKA.H";
+          white-space:pre; font-size:7px; letter-spacing:.05em; color:#999; font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;
+        }
+      }
       /* 全クラス印刷: クラス/性別が変わるブロックの前で改ページ */
       .print-block.page-break { break-before: page; page-break-before: always; }
       /* 見出しが表と切り離されないように */
       .group-label { break-after: avoid; page-break-after: avoid; }
       .score-table { font-size:var(--print-font-size); }
       .score-table th { font-size:calc(var(--print-font-size) * 0.9); padding:3px 2px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-      .score-table td { padding:3px 2px; }
+      /* 行の上下の余白は 2px（予選2本の大会で、A4横1枚に12人が入るように） */
+      .score-table td { padding:2px 2px; }
+      /* 選手ブロックはページ内で分割しない */
+      tbody.ath-block { break-inside: avoid; page-break-inside: avoid; }
       .ath-name { font-size:var(--print-font-size); }
       .ath-club { font-size:calc(var(--print-font-size) * 0.85); }
       .rank-num { font-size:calc(var(--print-font-size) * 1.1); }
@@ -200,13 +216,22 @@
 </div>
 
 <script type="module">
-  import { getDocs, getDoc, doc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getDocs, getDoc, doc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { db } from "./firebase-config.js";
-  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks } from "./shared.js";
+  import { skillEDeductions, fmtSkillEDed } from "./scoring.js";
+  import { normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, listRevisingResults } from "./shared.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
 
   const params  = new URLSearchParams(location.search);
   const eventId = params.get('event');
+  // ふりがな付きの順位表（?kana=1）: 名前のあとに（ふりがな）を付ける。名前の欄を広げ、長い名前は折り返す
+  const withKana = params.get('kana') === '1';
+  if (withKana) {
+    document.body.classList.add('with-kana');
+    document.documentElement.style.setProperty('--print-name-w', '180px');
+    const sel = document.getElementById('sel-name-w'); if (sel) sel.value = '180';
+  }
+  const kanaOf = k => (withKana && k) ? `<span class="ath-kana">（${esc(k)}）</span>` : '';
   let athletes = [], tourData = null, teamDocs = [];
   let isAdminUser = false;
 
@@ -296,22 +321,23 @@
     }));
   }
 
-  function sheetUrl(type, cls, gender, round, qual, resv) {
+  function sheetUrl(type, cls, gender, round, qual, resv, kana = false) {
     const p = new URLSearchParams({ event: eventId, type, class: cls, gender: gender || '', round });
     if (qual) p.set('qual', qual);
     if (resv) p.set('resv', resv);
+    if (kana) p.set('kana', '1');
     return `ranking.html?${p.toString()}`;
   }
 
   // 予選リンクは、その場で入力されている（保存前の）決勝進出人数・リザーブも
   // プレビューできるよう、クリック時に入力欄の現在値を読んでURLを組み立てる
   // （クラス内の男女で同じ決勝進出人数を使う）。
-  window.openQualifyingSheetGender = function(type, cls, gender) {
+  window.openQualifyingSheetGender = function(type, cls, gender, kana = false) {
     const qualEl = document.getElementById(`qual-${type}-${cls}`);
     const resvEl = document.getElementById(`resv-${type}-${cls}`);
     const nQual = parseInt(qualEl?.value) || 0;
     const nResv = parseInt(resvEl?.value) || 0;
-    window.open(sheetUrl(type, cls, gender, 'qualifying', nQual, nResv), '_blank');
+    window.open(sheetUrl(type, cls, gender, 'qualifying', nQual, nResv, kana), '_blank');
   };
 
   window.saveCounts = async function(btn, type, cls) {
@@ -380,23 +406,25 @@
           }
         }
 
+        // ふつうの順位表と、その横に「（ふりがな）」付きの順位表へのリンク
+        const finalLinks = gender =>
+          `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>`
+          + `<a class="menu-link kana" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0, true)}" target="_blank" title="名前のあとに（ふりがな）を付けた順位表">決勝（ふりがな）</a>`;
         const rowsHtml = g.genders.map(gender => {
           if (finalOnly) {
             return `<div class="menu-row">
               <span class="menu-gender">${esc(gender)}</span>
-              <a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>
+              ${finalLinks(gender)}
               ${progSpan(type, g.cls, gender, 'f')}
             </div>`;
           }
-          const qualLink = isAdminUser
-            ? `<a class="menu-link" href="#" onclick="openQualifyingSheetGender('${jsStr(type)}','${jsStr(g.cls)}','${jsStr(gender)}');return false;">予選</a>`
-            : `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'qualifying', rule.finalCount||0, rule.reserveCount||0)}" target="_blank">予選</a>`;
-          const finalLink = hasFinal
-            ? `<a class="menu-link" href="${sheetUrl(type, g.cls, gender, 'final', 0, 0)}" target="_blank">決勝</a>`
-            : '';
+          const qualLink = (kana) => isAdminUser
+            ? `<a class="menu-link${kana ? ' kana' : ''}" href="#" onclick="openQualifyingSheetGender('${jsStr(type)}','${jsStr(g.cls)}','${jsStr(gender)}',${kana});return false;"${kana ? ' title="名前のあとに（ふりがな）を付けた順位表"' : ''}>${kana ? '予選（ふりがな）' : '予選'}</a>`
+            : `<a class="menu-link${kana ? ' kana' : ''}" href="${sheetUrl(type, g.cls, gender, 'qualifying', rule.finalCount||0, rule.reserveCount||0, kana)}" target="_blank"${kana ? ' title="名前のあとに（ふりがな）を付けた順位表"' : ''}>${kana ? '予選（ふりがな）' : '予選'}</a>`;
+          const finalLink = hasFinal ? finalLinks(gender) : '';
           return `<div class="menu-row">
             <span class="menu-gender">${esc(gender)}</span>
-            ${qualLink}${progSpan(type, g.cls, gender, 'q')}${finalLink}${hasFinal ? progSpan(type, g.cls, gender, 'f') : ''}
+            ${qualLink(false)}${qualLink(true)}${progSpan(type, g.cls, gender, 'q')}${finalLink}${hasFinal ? progSpan(type, g.cls, gender, 'f') : ''}
           </div>`;
         }).join('');
 
@@ -416,6 +444,7 @@
         const rowsHtml = g.genders.map(gender => `<div class="menu-row menu-team-row">
           <span class="menu-gender">${esc(gender)}</span>
           <a class="menu-link" href="${sheetUrl('team', g.cls, gender, '', 0, 0)}" target="_blank">団体順位表</a>
+          <a class="menu-link kana" href="${sheetUrl('team', g.cls, gender, '', 0, 0, true)}" target="_blank" title="名前のあとに（ふりがな）を付けた順位表">団体順位表（ふりがな）</a>
         </div>`).join('');
         html += `<div class="menu-class-card">
           <div class="menu-class-head"><span class="menu-class-name">${esc(g.cls)}</span></div>
@@ -431,7 +460,7 @@
 
   // ---- クラス別の「スコア確定人数」表示（管理者メニュー ?from=admin のみ） ----
   // 選手N人中、確定したM人を M/N で表示する。resultsを監視して自動更新（入力欄を作り直さず、数字だけ差し替える）。
-  //  ・予選: 予選本数（qualifyingRoutines。既定2）がすべて確定（published）で「確定」。どれかが棄権(dns)なら確定扱い。
+  //  ・予選: 予選本数（qualifyingRoutines。既定2）がすべて確定（published）か棄権(dns)で「確定」。
   //  ・決勝: 決勝進出者（isInFinal または finalOrder あり。決勝のみクラスは全員）の決勝が確定または棄権で「確定」。
   let progResults = null;   // null=未取得 / {docId: data}
   let unsubProg = null;
@@ -468,50 +497,20 @@
         const n = rule.qualifyingRoutines === 1 ? 1 : 2;
         const rounds = Array.from({ length: n }, (_, i) => 'pre' + (i + 1));
         list = group;
-        isDone = a => { const rs = rounds.map(r => res(a.id, r)); return rs.some(r => r?.dns === true) || rs.every(r => r?.published === true); };
+        isDone = a => { const rs = rounds.map(r => res(a.id, r)); return rs.every(r => r?.published === true || r?.dns === true); };   // 1本棄権でも、もう1本が終わるまでは未確定（残りの1本で順位を付けるため）
       } else {
         list = rule.finalOnly === true ? group : group.filter(a => a.isInFinal === true || a.finalOrder != null);
         isDone = a => { const r = res(a.id, 'final'); return r?.published === true || r?.dns === true; };
       }
       const done = list.filter(isDone).length;
-      el.textContent = `${done}/${list.length}`;
+      // 修正中（CJPで「修正」を押したまま確定し直していない）の演技の数
+      const rvRounds = kind === 'q' ? ['pre1', 'pre2'] : ['final'];
+      const nRevising = list.reduce((n, a) => n + rvRounds.filter(r => isRevisingResult(res(a.id, r))).length, 0);
+      el.innerHTML = `${done}/${list.length}` + (nRevising ? `<span class="prog-revise">⚠修正中${nRevising}</span>` : '');
       el.classList.toggle('done', list.length > 0 && done === list.length);
-      el.title = (kind === 'q' ? '予選' : '決勝') + ': 対象' + list.length + '人中、スコア確定' + done + '人（棄権は確定扱い）';
+      el.title = (kind === 'q' ? '予選' : '決勝') + ': 対象' + list.length + '人中、スコア確定' + done + '人（棄権は確定扱い）'
+        + (nRevising ? `\n修正中: ${nRevising}件（CJPで「修正」を押したまま確定し直していない。確定するまで順位表では得点なし）` : '');
     });
-  }
-
-  // S1-S10: 全審判の各技減点を合計（stored値×10 = タップ単位に戻す）
-  // フォールバック（officialEPerSkill が無い旧データ用）: 生審判データの中間2名合計（点単位）。
-  // ※シンクロの per-skill E は平均/中央値ロジックで CJP と一致させる必要があるため、通常は
-  //   CJP保存値 officialEPerSkill を使う（perSkillE 参照）。ここは旧データ用の近似。
-  function calcSkillTotals(result) {
-    const judges = Object.values(result.execution?.judges || {});
-    if (judges.length === 0) return { skills: Array(10).fill(null), land: null };
-
-    function mid2sum(vals) {
-      const filled = vals.filter(v => v !== null && v !== undefined);
-      if (filled.length < 2) return filled.length === 1 ? filled[0] : null;
-      filled.sort((a, b) => a - b);
-      const mid = Math.floor((filled.length - 2) / 2);
-      return filled[mid] + filled[mid + 1];   // 点単位（表示側で ×10）
-    }
-
-    const skills = Array.from({ length: 10 }, (_, i) =>
-      mid2sum(judges.map(j => (j.deductions || [])[i] ?? null)));
-    const land = mid2sum(judges.map(j => j.landing ?? null));
-    return { skills, land };
-  }
-
-  // per-skill E の取得元: CJPが確定時に保存した officialEPerSkill / officialELanding を最優先。
-  // これで CJP画面の「Med」行と順位表の S1〜 が完全一致する（シンクロの平均/中央値計算も含めて）。
-  function perSkillE(res) {
-    if (Array.isArray(res.officialEPerSkill) && res.officialEPerSkill.length) {
-      return {
-        skills: Array.from({ length: 10 }, (_, i) => (res.officialEPerSkill[i] ?? null)),
-        land:   (res.officialELanding != null ? res.officialELanding : null)
-      };
-    }
-    return calcSkillTotals(res);   // 旧データ用フォールバック
   }
 
   const fmt3 = v => v != null ? Number(v).toFixed(3) : null;
@@ -528,8 +527,41 @@
   }
 
   window.printRanking = function() {
+    if (!confirmRevising(sheetRevising)) return;
     window.print();
   };
+
+  // ---- 修正中（CJPで「修正」を押したまま確定し直していない）の得点 ----
+  // この表は確定（published）した得点だけを使うので、修正中の得点は「得点なし」になる。
+  // 確定し忘れに気づけるよう、画面の上に警告を出し、印刷の前にも確認する（警告は印刷しない）。
+  let sheetRevising = [];   // 表示中の表に関係する修正中の得点
+  async function fetchRevising() {
+    try {
+      const snap = await getDocs(query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)));
+      return snap.docs.map(d => d.data()).filter(isRevisingResult);
+    } catch (e) { console.warn('修正中の得点の取得に失敗:', e.message); return []; }
+  }
+  // 表に関係する修正中の得点（予選の表=予選、決勝の表=予選と決勝（合計で使うことがあるため）、団体=予選）
+  function revisingForSheet(revResults, fType, fClass, fGender, fRound) {
+    const rounds = fType === 'team' || fRound === 'qualifying' ? ['pre1', 'pre2']
+      : fRound === 'final' ? ['pre1', 'pre2', 'final'] : [fRound];
+    const type = fType === 'team' ? 'individual' : fType;
+    return listRevisingResults(revResults, athletes, { rounds, athleteFilter: a =>
+      (fRound !== 'final' || a.finalOrder != null)   // 決勝の表に出るのは、試技順が決まった選手だけ
+      && (a.type || 'individual') === type && (!fClass || (a.class || a.category || '') === fClass) && (!fGender || (a.gender || '') === fGender) });
+  }
+  const revItemText = x => `${x.cls} ${x.gender} ${x.name}（${x.roundLabel}）前に確定した得点 ${Number(x.total).toFixed(2)}`;
+  function revisingWarnHtml(list) {
+    if (!list.length) return '';
+    return `<div class="revise-warn">⚠ CJP で「修正」を押したまま、確定し直していない得点が ${list.length} 件あります。確定し直すまで、この表では「得点なし」として計算しています（この警告は印刷されません）。
+      <ul>${list.map(x => `<li>${esc(revItemText(x))}</li>`).join('')}</ul></div>`;
+  }
+  function confirmRevising(list) {
+    if (!list.length) return true;
+    const lines = list.slice(0, 15).map(x => '・' + revItemText(x));
+    if (list.length > 15) lines.push(`ほか ${list.length - 15} 件`);
+    return confirm(`CJP で「修正」を押したまま、確定し直していない得点が ${list.length} 件あります。\n確定し直すまで、順位表では「得点なし」になっています。\n\n${lines.join('\n')}\n\nこのまま印刷しますか？`);
+  }
 
   // published な結果を {athleteId: {round: result}} で取得
   async function fetchResultsByAth() {
@@ -568,9 +600,10 @@
       const pre1r = rMap['pre1'] || null;
       const pre2r = rMap['pre2'] || null;
       const finr  = rMap['final'] || null;
-      const pre1  = pre1r?.officialTotal ?? null;
-      const pre2  = pre2r?.officialTotal ?? null;
-      const final = finr?.officialTotal ?? null;
+      // 棄権（dns）の演技は得点なし（前に確定した得点が残っていても使わない）
+      const pre1  = routineTotal(pre1r);
+      const pre2  = routineTotal(pre2r);
+      const final = routineTotal(finr);
 
       let qualScore, tbSum, tb;
       if (fRound === 'qualifying') {
@@ -586,16 +619,17 @@
         tbSum = null; tb = extractTbScores(finr);
       }
 
-      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い
+      // DNS（棄権）チェック: 対象ラウンドの result に dns:true があれば最下位扱い。
+      // 予選（2本）は、どちらも得点なしのときだけ。1本でも得点があれば、その得点で順位を付ける（shared.js の isQualifyingDns）
       const isDns = (() => {
-        if (fRound === 'qualifying') return pre1r?.dns === true || pre2r?.dns === true;
+        if (fRound === 'qualifying') return isQualifyingDns(pre1r, pre2r, numPre);
         if (fRound === 'pre1')  return pre1r?.dns === true;
         if (fRound === 'pre2')  return pre2r?.dns === true;
         if (fRound === 'final') return finr?.dns  === true;
         return false;
       })();
       if (isDns) qualScore = null; // null にすることで compareRankEntries が最下位へ
-      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb };
+      return { a, pre1r, pre2r, finr, pre1, pre2, final, qualScore, isDns, numPre, scoreMode, finalScoreMode, tbSum, tb, tbOrder: tbOrderOf(rule) };   // tbOrder: タイブレークの順番（クラスごとの設定）
     }).sort(compareRankEntries);
 
     assignRanks(rows);
@@ -662,6 +696,8 @@
       const qmark = r.isDns ? '' : isQual ? '<span class="q-mark">Q</span>' : isResv ? '<span class="r-mark">R</span>' : '';
       const medal = '';
 
+      let blk = '';   // この選手の行（1人ぶんを1つの tbody にまとめる）
+
       // rowspanセルは最終選手かつ複数ラウンド時のみ底線を直接付与（CSSのlast-childでは届かない）
       const rsStyle = (isLast && showRounds.length > 1) ? ' style="border-bottom:2px solid #aaa"' : '';
 
@@ -669,10 +705,14 @@
       const synClubText = (r.a.club1 || '').trim() && (r.a.club1 || '').trim() === (r.a.club2 || '').trim()
         ? r.a.club1.trim()
         : [r.a.club1, r.a.club2].filter(Boolean).join(' / ');
+      // シンクロのふりがな付きは長くなるので、2人を1行ずつに分ける
       const nameHtml = r.a.type === 'synchro'
-        ? `<div class="ath-name">${r.a.name1 || '−'} / ${r.a.name2 || '−'}</div>
-           <div class="ath-club">${synClubText}</div>`
-        : `<div class="ath-name">${r.a.name1 || '−'}</div>
+        ? (withKana
+            ? `<div class="ath-name">${r.a.name1 || '−'}${kanaOf(r.a.kana1)}</div>
+               <div class="ath-name">${r.a.name2 || '−'}${kanaOf(r.a.kana2)}</div>`
+            : `<div class="ath-name">${r.a.name1 || '−'} / ${r.a.name2 || '−'}</div>`)
+          + `<div class="ath-club">${synClubText}</div>`
+        : `<div class="ath-name">${r.a.name1 || '−'}${kanaOf(r.a.kana1)}</div>
            <div class="ath-club">${r.a.club1 || ''}</div>`;
 
       const totalCell = isFinal
@@ -693,7 +733,7 @@
             ? `<td class="total-val" rowspan="${showRounds.length}"${rsStyle}><span class="dns-badge">DNS</span></td>`
             : '';
           const emptySkills = Array(11).fill('<td></td>').join('');
-          tbodyHtml += `<tr class="${rowCls}">
+          blk += `<tr class="${rowCls}">
             ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="dns-badge">DNS</span></td>` : ''}
             ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
             ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
@@ -704,14 +744,28 @@
           return;
         }
 
+        // 1本だけ棄権した演技（もう1本の得点で順位を付けている）: その演技の行は DNS とだけ出す（前に確定した得点が残っていても出さない）
+        if (res?.dns === true) {
+          blk += `<tr class="${rowCls}">
+            ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="rank-num">${rank}</span>${qmark}</td>` : ''}
+            ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
+            ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
+            ${Array(11).fill('<td></td>').join('')}
+            <td></td><td></td><td></td><td></td><td></td>
+            <td class="score-val"><span class="dns-badge">DNS</span></td>
+            ${isFirst && showTotalCol ? totalCell : ''}
+          </tr>`;
+          return;
+        }
+
         // S1-S10, L
         let skillCells = '';
         if (res) {
-          const { skills, land } = perSkillE(res);   // CJP保存値(officialEPerSkill)優先
+          const { skills, land } = skillEDeductions(res);   // CJP保存値(officialEPerSkill)。scoring.js
           const vLimit = res.validCount ?? 10;  // 中断時の有効本数
           const isSyn = fType === 'synchro';
           // CJP画面「Med」行と同じ書式: シンクロ=(×10).toFixed(2) / 個人=round(×10)
-          const medFmt = v => v == null ? '−' : (isSyn ? (v * 10).toFixed(2) : String(Math.round(v * 10)));
+          const medFmt = v => fmtSkillEDed(v, isSyn);
           for (let i = 0; i < 10; i++) {
             skillCells += i >= vLimit
               ? `<td class="score-na"></td>`      // 中断後の技：空欄
@@ -734,7 +788,7 @@
 
         const cell = v => v != null ? v : '<span class="score-na">−</span>';
 
-        tbodyHtml += `<tr class="${rowCls}">
+        blk += `<tr class="${rowCls}">
           ${isFirst ? `<td class="col-rank" rowspan="${showRounds.length}"${rsStyle}><span class="rank-num">${rank}</span>${qmark}</td>` : ''}
           ${isFirst ? `<td rowspan="${showRounds.length}"${rsStyle}>${nameHtml}</td>` : ''}
           ${showRoundCol ? `<td class="round-label">${rndLabel}</td>` : ''}
@@ -748,6 +802,7 @@
           ${isFirst && showTotalCol ? totalCell : ''}
         </tr>`;
       });
+      tbodyHtml += `<tbody class="ath-block${idx % 2 === 0 ? ' blk-alt' : ''}">${blk}</tbody>`;
     });
 
     const groupParts = [];
@@ -759,7 +814,7 @@
 
     return `<div class="group-label">${groupText}</div>
       <div style="overflow-x:auto">
-        <table class="score-table">${colgroup}${thead}<tbody>${tbodyHtml}</tbody></table>
+        <table class="score-table">${colgroup}${thead}${tbodyHtml}</table>
       </div>`;
   }
 
@@ -773,58 +828,23 @@
     const numPre    = rule.qualifyingRoutines ?? tourData.qualifyingRoutines ?? 1;
 
     const athMap = {}; athletes.forEach(a => athMap[a.id] = a);
-    const ZERO = { total:0, T:0, H:0, D:0 };
-    // 棄権(dns)・未実施は0扱い
-    const comp = r => (r?.dns === true)
-      ? { total:0, T:0, H:0, D:0 }
-      : { total: r?.officialTotal ?? 0, T: r?.tof ?? 0, H: r?.hd?.total ?? 0, D: r?.officialD ?? 0 };
-    const top3 = arr => [...arr].sort((a,b)=>b-a).slice(0,3).reduce((s,v)=>s+v,0);
+    const ZERO = teamRoutineComp(null);
 
-    const teams = myTeams.map(t => {
-      const members = (t.memberIds || []).map(id => {
+    // 得点・同点の決め方は shared.js の rankTeamList（会場ディスプレイ・リアルタイムスコアと同じ）。棄権(dns)・未実施は0扱い
+    const teams = rankTeamList(myTeams.map(t => ({
+      teamName: t.teamName || '—',
+      members: (t.memberIds || []).map(id => {
         const ath  = athMap[id];
-        const name = ath ? (ath.name1 || id) : id;
-        const club = ath ? (ath.club1 || '') : '';
         const p1raw = byAth[id]?.pre1, p2raw = byAth[id]?.pre2;
-        const p1 = p1raw ? comp(p1raw) : ZERO, p2 = p2raw ? comp(p2raw) : ZERO;
-        const p1has = p1raw != null, p2has = p2raw != null;   // その本の結果が存在＝演技済み
-        if (scoreMode === 'best') {
-          const useP2 = p2.total > p1.total;
-          const adopt = useP2 ? p2 : p1;
-          return { id, name, club, p1, p2, p1has, p2has, score: adopt.total, T:adopt.T, H:adopt.H, D:adopt.D, adoptRoutine: useP2 ? 2 : 1 };
-        }
-        return { id, name, club, p1, p2, p1has, p2has };
-      });
-      let score, tbT, tbH, tbD;
-      if (scoreMode === 'best') {
-        score = top3(members.map(m=>m.score));
-        tbT   = top3(members.map(m=>m.T));
-        tbH   = top3(members.map(m=>m.H));
-        tbD   = top3(members.map(m=>m.D));
-        members.sort((a,b)=>b.score-a.score);
-        members.forEach((m,i)=> m._count = i < 3);   // 上位3名を採用
-      } else {
-        score = top3(members.map(m=>m.p1.total)) + top3(members.map(m=>m.p2.total));
-        tbT   = top3(members.map(m=>m.p1.T)) + top3(members.map(m=>m.p2.T));
-        tbH   = top3(members.map(m=>m.p1.H)) + top3(members.map(m=>m.p2.H));
-        tbD   = top3(members.map(m=>m.p1.D)) + top3(members.map(m=>m.p2.D));
-        // 各本ごとに上位3名を採用マーク
-        const p1ids = [...members].sort((a,b)=>b.p1.total-a.p1.total).slice(0,3).map(m=>m.id);
-        const p2ids = [...members].sort((a,b)=>b.p2.total-a.p2.total).slice(0,3).map(m=>m.id);
-        members.forEach(m => { m._p1count = p1ids.includes(m.id); m._p2count = p2ids.includes(m.id); });
-        members.sort((a,b)=>(b.p1.total+b.p2.total)-(a.p1.total+a.p2.total));
-      }
-      return { teamName: t.teamName || '—', members, score, tbT, tbH, tbD };
-    });
-    // 団体得点 → T → H → D の降順
-    teams.sort((a,b)=> b.score-a.score || b.tbT-a.tbT || b.tbH-a.tbH || b.tbD-a.tbD);
-    // 同点(得点・T・H・D 完全一致)は同順位
-    let rank = 0, prevKey = null;
-    teams.forEach((t,i) => {
-      const k = `${t.score}|${t.tbT}|${t.tbH}|${t.tbD}`;
-      if (k !== prevKey) { rank = i + 1; prevKey = k; }
-      t.rank = rank;
-    });
+        return {
+          id,
+          name: ath ? ((ath.name1 || id) + kanaOf(ath.kana1)) : id,
+          club: ath ? (ath.club1 || '') : '',
+          p1: teamRoutineComp(p1raw), p2: teamRoutineComp(p2raw),
+          p1has: p1raw != null, p2has: p2raw != null,   // その本の結果が存在＝演技済み
+        };
+      }),
+    })), scoreMode);
 
     const twoRtn = numPre >= 2;
     const f = v => fmt2(v);
@@ -849,16 +869,16 @@
         let rtnCells = '';
         if (twoRtn) {
           if (scoreMode === 'best') {
-            const c1 = (m._count && m.adoptRoutine === 1) ? '' : 'mem-drop';
-            const c2 = (m._count && m.adoptRoutine === 2) ? '' : 'mem-drop';
-            rtnCells = `<td class="score-val ${c1}">${m.p1has ? f(m.p1.total) : ''}</td>`
-                     + `<td class="score-val ${c2}">${m.p2has ? f(m.p2.total) : ''}</td>`;
+            const cls1 = (m.counted && m.adopt === 1) ? '' : 'mem-drop';
+            const cls2 = (m.counted && m.adopt === 2) ? '' : 'mem-drop';
+            rtnCells = `<td class="score-val ${cls1}">${m.p1has ? f(m.p1.total) : ''}</td>`
+                     + `<td class="score-val ${cls2}">${m.p2has ? f(m.p2.total) : ''}</td>`;
           } else {
-            rtnCells = `<td class="score-val ${m._p1count ? '' : 'mem-drop'}">${m.p1has ? f(m.p1.total) : ''}</td>`
-                     + `<td class="score-val ${m._p2count ? '' : 'mem-drop'}">${m.p2has ? f(m.p2.total) : ''}</td>`;
+            rtnCells = `<td class="score-val ${m.c1 ? '' : 'mem-drop'}">${m.p1has ? f(m.p1.total) : ''}</td>`
+                     + `<td class="score-val ${m.c2 ? '' : 'mem-drop'}">${m.p2has ? f(m.p2.total) : ''}</td>`;
           }
         } else {
-          const counted = scoreMode === 'best' ? m._count : m._p1count;
+          const counted = scoreMode === 'best' ? m.counted : m.c1;
           const val     = scoreMode === 'best' ? m.score : m.p1.total;
           rtnCells = `<td class="score-val ${counted ? '' : 'mem-drop'}">${m.p1has ? f(val) : ''}</td>`;
         }
@@ -904,11 +924,6 @@
             ${venue  ? `<div class="sheet-meta">${venue}</div>`   : ''}
             ${dateStr ? `<div class="sheet-meta">${dateStr}</div>` : ''}
           </div>
-          <div class="sheet-credit">
-            <div class="sys-text">
-              <span class="sys-dev">Dev. Hirotaka.H</span>
-            </div>
-          </div>
         </div>
         <hr class="sheet-divider">
       </div>`;
@@ -926,24 +941,29 @@
     setPrintTitle([typeLabel, fClass, fGender, fType === 'team' ? '' : roundLabel].filter(Boolean).join('_'));
     output.innerHTML = '<div class="loading">読み込み中...</div>';
     const classRules = normalizeClassRules(tourData.classRules);
-    const byAth = await fetchResultsByAth();
+    const [byAth, revResults] = await Promise.all([fetchResultsByAth(), fetchRevising()]);
+    sheetRevising = revisingForSheet(revResults, fType, fClass, fGender, fRound);
+    const warn = revisingWarnHtml(sheetRevising);
 
     // 団体カテゴリー（予選集計・ラウンド/決勝進出/リザーブ設定は不使用）
     if (fType === 'team') {
       const section = buildTeamSectionHtml(fClass, fGender, byAth, classRules);
       if (!section) { output.innerHTML = '<div class="no-data">該当するチームがいません</div>'; return; }
-      output.innerHTML = buildSheetHeaderHtml() + section;
+      output.innerHTML = warn + buildSheetHeaderHtml() + section;
       return;
     }
 
     const section = buildGroupSectionHtml(fType, fClass, fGender, fRound, byAth, classRules, nQual, nResv);
     if (!section) { output.innerHTML = '<div class="no-data">該当する選手がいません</div>'; return; }
-    output.innerHTML = buildSheetHeaderHtml() + section;
+    output.innerHTML = warn + buildSheetHeaderHtml() + section;
   };
 
   // 全クラス印刷（クラス設定順／男子→女子／予選→決勝、クラス・性別が変わるとページ送り）
   // 決勝進出人数・リザーブは大会設定（classRules）に保存済みの値をそのまま使う。
   window.printAllClasses = async function() {
+    // 印刷するのは個人・シンクロの予選と決勝なので、その全部の修正中を確かめる（決勝は、試技順が決まって表に出る選手だけ）
+    const allRevising = listRevisingResults((await fetchRevising()).filter(r => r.round !== 'final' || athletes.find(a => a.id === r.athleteId)?.finalOrder != null), athletes);
+    if (!confirmRevising(allRevising)) return;
     const output = document.getElementById('output');
     output.innerHTML = '<div class="loading">全クラスを読み込み中...</div>';
     const classRules = normalizeClassRules(tourData.classRules);

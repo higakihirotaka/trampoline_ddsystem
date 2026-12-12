@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技マスターの編集履歴 - Trampoline System</title>
+    <style>
+        :root { --bg: #f3f4f6; --surface: #fff; --line: #e4e7eb; --line-strong: #d0d5dc; --text: #1b2430; --sub: #5c6876; --faint: #98a2ae; --ink: #17202b; --ink-sub: #a8b3bf; --accent: #2563c9; --accent-bg: #edf3fc; --ok: #1f7a43; --ok-bg: #e7f4ec; --bad: #b42318; --bad-bg: #fdecea; --warn: #9a5b00; --warn-bg: #fff3dc; }
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; cursor: pointer; }
+        .top { background: var(--ink); color: #fff; }
+        .top-in { max-width: 1100px; margin: 0 auto; padding: 14px 28px 22px; }
+        .top-row { display: flex; gap: 18px; font-size: 0.82rem; color: var(--ink-sub); }
+        .top-row a:hover { color: #fff; }
+        .top-row .sp { flex: 1; }
+        h1 { margin: 18px 0 4px; font-size: 1.6rem; font-feature-settings: "palt"; }
+        .lead { margin: 0; font-size: 0.88rem; color: var(--ink-sub); }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 28px 64px; }
+        .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--sub); }
+        .bar input[type=search] { font: inherit; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 6px; width: 240px; }
+        .bar select { font: inherit; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 0.75rem; color: var(--sub); font-weight: 700; padding: 10px 14px; background: #fafbfc; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        td { padding: 10px 14px; border-bottom: 1px solid #f0f2f4; vertical-align: top; font-size: 0.88rem; }
+        tr:last-child td { border-bottom: none; }
+        .tm { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--sub); font-size: 0.82rem; }
+        .who { font-size: 0.82rem; }
+        .who .em { color: var(--faint); font-size: 0.75rem; word-break: break-all; }
+        .act { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 4px; padding: 1px 7px; white-space: nowrap; }
+        .act.add { background: var(--ok-bg); color: var(--ok); }
+        .act.edit, .act.bulk, .act.order { background: var(--accent-bg); color: var(--accent); }
+        .act.delete { background: var(--bad-bg); color: var(--bad); }
+        .act.restore { background: var(--warn-bg); color: var(--warn); }
+        .sym { font-weight: 700; }
+        .note { font-size: 0.75rem; color: var(--faint); }
+        .ch { font-size: 0.82rem; }
+        .ch div + div { margin-top: 2px; }
+        .ch .k { color: var(--sub); margin-right: 6px; }
+        .ch .b { color: var(--bad); text-decoration: line-through; }
+        .ch .a { color: var(--ok); font-weight: 600; }
+        .btn { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn:disabled { opacity: .5; cursor: default; }
+        .empty, .msg { padding: 40px; text-align: center; color: var(--sub); }
+        .more { text-align: center; padding: 14px; }
+        @media (max-width: 760px) { .top-in, .wrap { padding-left: 14px; padding-right: 14px; } th:nth-child(2), td:nth-child(2) { display: none; } }
+    </style>
+</head>
+<body>
+<header class="top">
+    <div class="top-in">
+        <div class="top-row"><a href="skill_master.html">← 技マスター</a><span class="sp"></span><span id="user"></span></div>
+        <h1>技マスターの編集履歴</h1>
+        <p class="lead">誰が・いつ・どの技を・どう変えたか。間違った変更は「元に戻す」で、1件ずつ変更前に戻せます（戻したことも履歴に残ります）。</p>
+    </div>
+</header>
+<main class="wrap">
+    <div class="bar">
+        <input type="search" id="q" placeholder="技（Symbol）・人でしぼりこむ">
+        <select id="act"><option value="">すべての操作</option><option value="add">追加</option><option value="edit">編集</option><option value="delete">削除</option><option value="bulk">一括変更</option><option value="order">並び順</option><option value="restore">元に戻した</option></select>
+        <span id="count"></span>
+    </div>
+    <div class="card" id="list"><div class="msg">読み込み中…</div></div>
+    <div class="more" id="more" hidden><button class="btn" id="btn-more">もっと古い履歴を読む</button></div>
+</main>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { ensureAdmin } from './auth.js';
+    import { logSkillChanges, pickSkill, ACTION_LABEL, FIELD_LABEL } from './skill_history.js';
+    import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, query, orderBy, limit, startAfter, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const PAGE = 200;
+    let user = null, rows = [], last = null;
+
+    const fmtTime = ts => { if (!ts?.toDate) return '保存中…'; const d = ts.toDate(); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const val = v => v === null || v === undefined || v === '' ? '（空）' : v === true ? 'あり' : v === false ? 'なし' : String(v);
+
+    function changes(r) {
+        if (r.action === 'order') {
+            const n = Object.keys(r.after || {}).length;
+            return `<div>${n}技の表示順を変更</div>`;
+        }
+        if (r.action === 'add' || (r.action === 'restore' && r.before == null && r.skillId)) return `<div><span class="k">難度</span><span class="a">${esc(val(r.after?.dd))}</span>　<span class="k">方向</span>${esc(val(r.after?.direction))}</div>`;
+        if (r.action === 'delete' || (r.action === 'restore' && r.after == null && r.skillId)) return `<div><span class="k">難度</span><span class="b">${esc(val(r.before?.dd))}</span>　<span class="k">方向</span>${esc(val(r.before?.direction))}</div>`;
+        const keys = [...new Set([...Object.keys(r.before || {}), ...Object.keys(r.after || {})])];
+        return keys.map(k => `<div><span class="k">${esc(FIELD_LABEL[k] || k)}</span><span class="b">${esc(val(r.before?.[k]))}</span> → <span class="a">${esc(val(r.after?.[k]))}</span></div>`).join('');
+    }
+
+    function render() {
+        const q = $('q').value.trim().toLowerCase(), act = $('act').value;
+        const list = rows.filter(r => (!act || r.action === act) && (!q || `${r.symbol} ${r.byName} ${r.byEmail} ${r.note}`.toLowerCase().includes(q)));
+        $('count').textContent = `${list.length}件${rows.length !== list.length ? `（読み込んだ ${rows.length}件のうち）` : ''}`;
+        $('list').innerHTML = list.length ? `<table><thead><tr><th>日時</th><th>した人</th><th>操作</th><th>技</th><th>変更</th><th></th></tr></thead><tbody>${list.map(r => `
+            <tr>
+                <td class="tm">${esc(fmtTime(r.at))}</td>
+                <td class="who">${esc(r.byName || '')}<div class="em">${esc(r.byEmail)}</div></td>
+                <td><span class="act ${esc(r.action)}">${esc(ACTION_LABEL[r.action] || r.action)}</span></td>
+                <td><span class="sym">${esc(r.symbol || '')}</span>${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}</td>
+                <td class="ch">${changes(r)}</td>
+                <td>${r.action === 'restore' ? '' : `<button class="btn" data-id="${esc(r.id)}">元に戻す</button>`}</td>
+            </tr>`).join('')}</tbody></table>` : '<div class="empty">履歴はまだありません（この仕組みを入れたあとの変更から残ります）</div>';
+    }
+
+    async function loadMore() {
+        const qs = last ? query(collection(db, 'skillHistory'), orderBy('at', 'desc'), startAfter(last), limit(PAGE)) : query(collection(db, 'skillHistory'), orderBy('at', 'desc'), limit(PAGE));
+        const snap = await getDocs(qs);
+        rows.push(...snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        last = snap.docs[snap.docs.length - 1] || last;
+        $('more').hidden = snap.size < PAGE;
+        render();
+    }
+
+    function touchMarker() { setDoc(doc(db, 'meta', 'skillMaster'), { updatedAt: serverTimestamp() }, { merge: true }).catch(() => {}); }
+
+    // 1件を変更前に戻す
+    async function restore(r) {
+        if (r.action === 'order') {
+            if (!confirm(`${Object.keys(r.before || {}).length}技の表示順を、この変更の前に戻しますか？`)) return;
+            const entries = Object.entries(r.before || {});
+            const cur = {};
+            await Promise.all(entries.map(async ([id, ord]) => {
+                const s = await getDoc(doc(db, 'skillMaster', id));
+                if (!s.exists()) return;
+                cur[id] = s.data().displayOrder ?? null;
+                await setDoc(doc(db, 'skillMaster', id), { displayOrder: ord }, { merge: true });
+            }));
+            await logSkillChanges(db, user, [{ action: 'restore', symbol: `${Object.keys(cur).length}技の表示順`, before: cur, after: r.before, note: '並び順を元に戻した' }]);
+        } else {
+            const ref = doc(db, 'skillMaster', r.skillId);
+            const snap = await getDoc(ref);
+            const now = snap.exists() ? snap.data() : null;
+            if (r.action === 'add') {
+                if (!now) { alert('この技は、もうありません。'); return; }
+                if (!confirm(`追加された「${r.symbol}」を削除して、追加の前に戻しますか？`)) return;
+                await deleteDoc(ref);
+                await logSkillChanges(db, user, [{ action: 'restore', skillId: r.skillId, symbol: r.symbol, before: pickSkill(now), after: null, note: '追加を取り消した（削除）' }]);
+            } else if (r.action === 'delete') {
+                if (now) { alert(`技ID ${r.skillId} には、もう別の技（${now.symbol}）があります。戻せません。`); return; }
+                if (!confirm(`削除された「${r.symbol}」を元に戻しますか？`)) return;
+                await setDoc(ref, { ...r.before, updatedAt: serverTimestamp() });
+                await logSkillChanges(db, user, [{ action: 'restore', skillId: r.skillId, symbol: r.symbol, before: null, after: r.before, note: '削除を取り消した' }]);
+            } else {
+                if (!now) { alert('この技は、もうありません（削除されています）。'); return; }
+                const keys = Object.keys(r.before || {});
+                const later = keys.filter(k => JSON.stringify(now[k] ?? null) !== JSON.stringify(r.after?.[k] ?? null));
+                const warn = later.length ? `\n\n※ ${later.map(k => FIELD_LABEL[k] || k).join('、')} は、このあとにも変更されています。戻すと、その変更も消えます。` : '';
+                if (!confirm(`「${r.symbol}」の ${keys.map(k => FIELD_LABEL[k] || k).join('、')} を、この変更の前に戻しますか？${warn}`)) return;
+                const patch = { updatedAt: serverTimestamp() };
+                keys.forEach(k => { patch[k] = r.before[k] === null ? deleteField() : r.before[k]; });
+                await setDoc(ref, patch, { merge: true });
+                const before = {}; keys.forEach(k => { before[k] = now[k] ?? null; });
+                await logSkillChanges(db, user, [{ action: 'restore', skillId: r.skillId, symbol: now.symbol || r.symbol, before, after: r.before, note: `${ACTION_LABEL[r.action] || ''}を元に戻した` }]);
+            }
+        }
+        touchMarker();
+        rows = []; last = null;
+        await loadMore();
+    }
+
+    $('q').addEventListener('input', render);
+    $('act').addEventListener('change', render);
+    $('btn-more').addEventListener('click', loadMore);
+    $('list').addEventListener('click', async e => {
+        const b = e.target.closest('button[data-id]'); if (!b) return;
+        const r = rows.find(x => x.id === b.dataset.id); if (!r) return;
+        b.disabled = true;
+        try { await restore(r); } catch (err) { console.error(err); alert('元に戻せませんでした: ' + (err.message || err)); b.disabled = false; }
+    });
+
+    ensureAdmin(async u => {
+        user = u;
+        $('user').textContent = u.displayName || u.email;
+        try { await loadMore(); }
+        catch (e) { console.error(e); $('list').innerHTML = `<div class="msg">読み込めませんでした: ${esc(e.message || e)}</div>`; }
+    });
+</script>
+</body>
+</html>

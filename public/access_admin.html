@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>権限管理 - Trampoline System</title>
+    <style>
+        :root {
+            --bg: #f3f4f6; --surface: #fff; --line: #e4e7eb; --line-strong: #d0d5dc;
+            --text: #1b2430; --sub: #5c6876; --faint: #98a2ae;
+            --ink: #17202b; --ink-line: rgba(255,255,255,0.12); --ink-sub: #a8b3bf;
+            --accent: #2563c9; --accent-bg: #edf3fc; --accent-line: #c9daf5;
+            --ok: #1f7a43; --ok-bg: #e7f4ec; --warn: #9a5b00; --warn-bg: #fff3dc; --bad: #b42318; --bad-bg: #fdecea;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3 { font-feature-settings: "palt"; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; cursor: pointer; }
+
+        .top { background: var(--ink); color: #fff; }
+        .top-in { max-width: 1100px; margin: 0 auto; padding: 14px 28px 0; }
+        .top-row { display: flex; gap: 18px; font-size: 0.82rem; color: var(--ink-sub); }
+        .top-row a:hover { color: #fff; }
+        .top-row .sp { flex: 1; }
+        .eyebrow { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-sub); margin: 20px 0 4px; }
+        h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.02em; }
+        .lead { margin: 6px 0 0; font-size: 0.88rem; color: var(--ink-sub); max-width: 760px; }
+        .tabs { display: flex; gap: 4px; margin-top: 18px; }
+        .tabs button { background: none; border: none; color: var(--ink-sub); padding: 10px 16px 12px; font-weight: 600; font-size: 0.92rem; border-bottom: 3px solid transparent; }
+        .tabs button:hover { color: #fff; }
+        .tabs button.on { color: #fff; border-bottom-color: #7fb0ff; }
+        .tabs .cnt { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 0.75rem; text-align: center; }
+        .tabs .cnt.hot { background: #f59e0b; color: #1b2430; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 28px 64px; }
+        .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .bar h2 { margin: 0; font-size: 1.05rem; }
+        .bar .sp { flex: 1; }
+        .note { font-size: 0.83rem; color: var(--sub); margin: -6px 0 14px; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+        .empty { padding: 28px; text-align: center; color: var(--sub); font-size: 0.9rem; }
+
+        .btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: 6px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn.primary:hover { background: #1d4fa3; color: #fff; }
+        .btn.danger { color: var(--bad); }
+        .btn.danger:hover { border-color: var(--bad); background: var(--bad-bg); }
+        .btn.ghost { border-color: transparent; background: none; color: var(--sub); }
+        .btn:disabled { opacity: .5; cursor: default; }
+
+        .row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; }
+        .row + .row { border-top: 1px solid var(--line); }
+        .row .who { flex: 0 0 260px; min-width: 0; }
+        .row .nm { font-weight: 700; }
+        .row .em { font-size: 0.82rem; color: var(--sub); word-break: break-all; }
+        .row .sm { font-size: 0.75rem; color: var(--faint); margin-top: 2px; }
+        .row .body { flex: 1; min-width: 0; }
+        .row .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; background: var(--accent-bg); border: 1px solid var(--accent-line); color: #1e4b8f; border-radius: 6px; padding: 3px 4px 3px 9px; font-size: 0.8rem; }
+        .chip .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+        .chip .lim { font-size: 0.72rem; color: var(--sub); white-space: nowrap; }
+        .chip.expired { background: #f1f2f4; border-color: var(--line-strong); color: var(--faint); }
+        .chip.expired .cn { text-decoration: line-through; }
+        .chip .x, .chip .ed { border: none; background: none; color: inherit; opacity: .55; padding: 0 4px; line-height: 1; font-size: 0.9rem; }
+        .chip .x:hover, .chip .ed:hover { opacity: 1; }
+        .chip .mk { font-size: 0.68rem; font-weight: 700; color: var(--ok); }
+        .chips .none { font-size: 0.82rem; color: var(--faint); }
+
+        .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 4px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+        .tag.pending { background: var(--warn-bg); color: var(--warn); }
+        .tag.declined { background: #f1f2f4; color: var(--sub); }
+        .tag.legacy { background: var(--bad-bg); color: var(--bad); }
+
+        .ev-row { display: flex; gap: 14px; padding: 12px 18px; align-items: flex-start; }
+        .ev-row + .ev-row { border-top: 1px solid var(--line); }
+        .ev-row .ev { flex: 0 0 300px; min-width: 0; }
+        .ev-row .ev .nm { font-weight: 700; }
+        .ev-row .ev .sm { font-size: 0.75rem; color: var(--faint); }
+        .ev-row .body { flex: 1; }
+
+        .filters { display: flex; gap: 14px; align-items: center; font-size: 0.83rem; color: var(--sub); }
+        .filters input[type=search] { font: inherit; font-size: 0.85rem; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; width: 220px; }
+
+        /* ダイアログ */
+        dialog { border: none; border-radius: 12px; padding: 0; width: min(640px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+        dialog::backdrop { background: rgba(15, 23, 32, 0.45); }
+        .dlg-h { padding: 18px 22px 10px; }
+        .dlg-h h3 { margin: 0; font-size: 1.1rem; }
+        .dlg-h p { margin: 4px 0 0; font-size: 0.83rem; color: var(--sub); }
+        .dlg-b { padding: 6px 22px 10px; max-height: 64vh; overflow: auto; }
+        .dlg-f { padding: 12px 22px 18px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); }
+        .fld { margin: 10px 0; }
+        .fld > label, .fld > .lb { display: block; font-size: 0.8rem; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+        .fld input[type=text], .fld input[type=email], .fld input[type=date], .fld input[type=search] { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; }
+        .fld input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+        .until { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+        .until input[type=date] { width: auto; }
+        .evlist { border: 1px solid var(--line); border-radius: 8px; max-height: 300px; overflow: auto; }
+        .evlist label { display: flex; gap: 10px; align-items: center; padding: 7px 12px; font-size: 0.88rem; cursor: pointer; }
+        .evlist label + label { border-top: 1px solid #f0f2f4; }
+        .evlist label:hover { background: #f7f9fc; }
+        .evlist .d { font-size: 0.75rem; color: var(--faint); margin-left: auto; white-space: nowrap; }
+        .evlist .had { font-size: 0.7rem; color: var(--ok); font-weight: 700; }
+        .evopts { display: flex; gap: 14px; font-size: 0.8rem; color: var(--sub); margin: 6px 0; align-items: center; }
+        .evopts input[type=search] { flex: 1; }
+        .dlg-msg { font-size: 0.83rem; color: var(--bad); min-height: 1.2em; margin: 6px 0 0; }
+
+        .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 0.88rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25); z-index: 50; }
+        .msg { text-align: center; padding: 70px 20px; color: var(--sub); }
+
+        @media (max-width: 760px) {
+            .top-in, .wrap { padding-left: 16px; padding-right: 16px; }
+            .row, .ev-row { flex-direction: column; gap: 8px; }
+            .row .who, .ev-row .ev { flex: none; }
+            .row .acts { justify-content: flex-start; }
+            .tabs { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+<header class="top">
+    <div class="top-in">
+        <div class="top-row">
+            <a href="admin_index.html">← 大会一覧</a>
+            <span class="sp"></span>
+            <a href="skill_history.html">技マスターの編集履歴</a>
+            <span id="user"></span>
+        </div>
+        <div class="eyebrow">システム管理者</div>
+        <h1>権限管理</h1>
+        <p class="lead">管理画面を使える人（利用者）と、大会ごとの編集の権限を決めます。利用者は、権限のある大会だけ編集できます（大会の新規作成と技マスターの編集は、利用者なら誰でもできます）。大会の削除は、システム管理者だけです。</p>
+        <nav class="tabs" id="tabs">
+            <button data-tab="requests">申請<span class="cnt" id="cnt-requests">0</span></button>
+            <button data-tab="staff">利用者<span class="cnt" id="cnt-staff">0</span></button>
+            <button data-tab="events">大会ごと</button>
+            <button data-tab="legacy">旧管理者<span class="cnt" id="cnt-legacy">0</span></button>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap" id="main"><div class="msg">読み込み中…</div></main>
+
+<!-- 大会を選ぶ・期限を決めるダイアログ（承認・追加・旧管理者の移行で共通） -->
+<dialog id="dlg">
+    <form method="dialog" id="dlg-form">
+        <div class="dlg-h"><h3 id="dlg-title"></h3><p id="dlg-sub"></p></div>
+        <div class="dlg-b">
+            <div class="fld" id="f-email"><label for="in-email">Google アカウントのメールアドレス</label><input type="email" id="in-email" autocomplete="off" placeholder="example@gmail.com"></div>
+            <div class="fld" id="f-name"><label for="in-name">名前（この画面で分かるように）</label><input type="text" id="in-name" autocomplete="off" placeholder="例: 山田 太郎（○○クラブ）"></div>
+            <div class="fld" id="f-events">
+                <span class="lb">編集できる大会</span>
+                <div class="evopts">
+                    <input type="search" id="ev-find" placeholder="大会名でしぼりこむ">
+                    <label><input type="checkbox" id="ev-past"> 過去の大会も</label>
+                    <label><input type="checkbox" id="ev-test"> テスト大会も</label>
+                </div>
+                <div class="evlist" id="ev-list"></div>
+            </div>
+            <div class="fld" id="f-until">
+                <span class="lb">期限</span>
+                <div class="until">
+                    <label><input type="radio" name="until" value="none" checked> 期限なし</label>
+                    <label><input type="radio" name="until" value="date"> この日まで</label>
+                    <input type="date" id="in-until">
+                </div>
+            </div>
+            <div class="dlg-msg" id="dlg-msg"></div>
+        </div>
+        <div class="dlg-f">
+            <button type="button" class="btn ghost" id="dlg-cancel">キャンセル</button>
+            <button type="submit" class="btn primary" id="dlg-ok">保存</button>
+        </div>
+    </form>
+</dialog>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { ensureAdmin, getTournaments, clearAccessCache, OWNER_UID } from './auth.js';
+    import { collection, doc, getDocs, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const normEmail = s => String(s ?? '').trim().toLowerCase();
+    const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+    const grantId = (eid, email) => `${eid}__${email}`;
+    const WD = ['日', '月', '火', '水', '木', '金', '土'];
+    const fmtDate = ms => { const d = new Date(ms); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+    const fmtTime = ts => ts?.toDate ? (() => { const d = ts.toDate(); return `${fmtDate(+d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })() : '';
+    function toast(msg) {
+        const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+        document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+    }
+
+    // ---- データ ----
+    let me = null;
+    let tours = [], tourById = new Map();
+    let staff = [];        // [{email, name, ...}]
+    let grants = [];       // [{id, eventId, email, until(ms|null), grantedBy}]
+    let requests = [];     // [{uid, email, name, status, requestedAt}]
+    let legacy = [];       // [{uid, data, user}]
+    let tab = location.hash.slice(1) || 'requests';
+
+    const tourStart = t => t.start_date || t.startDate || '';
+    const tourEnd = t => t.end_date || t.endDate || tourStart(t);
+    const isPast = t => { const e = tourEnd(t); return !!e && e < new Date().toISOString().slice(0, 10); };
+    const isTest = t => (t.name || '').includes('テスト');
+    const tourName = id => tourById.get(id)?.name || '（削除された大会）';
+    const expired = g => g.until != null && Date.now() >= g.until;
+
+    async function loadAll() {
+        const [ts, st, gr, rq, ad, us] = await Promise.all([
+            getTournaments(),
+            getDocs(collection(db, 'staff')),
+            getDocs(collection(db, 'grants')),
+            getDocs(collection(db, 'accessRequests')),
+            getDocs(collection(db, 'admins')),
+            getDocs(collection(db, 'users')),
+        ]);
+        tours = ts; tourById = new Map(ts.map(t => [t.id, t]));
+        staff = st.docs.map(d => ({ email: d.id, ...d.data() })).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, 'ja'));
+        grants = gr.docs.map(d => { const g = d.data(); return { id: d.id, eventId: g.eventId, email: g.email, until: g.until?.toMillis ? g.until.toMillis() : null, grantedBy: g.grantedBy || '' }; });
+        requests = rq.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (b.requestedAt?.toMillis?.() ?? 0) - (a.requestedAt?.toMillis?.() ?? 0));
+        const users = new Map(us.docs.map(d => [d.id, d.data()]));
+        legacy = ad.docs.filter(d => d.id !== OWNER_UID).map(d => ({ uid: d.id, data: d.data(), user: users.get(d.id) || null }));
+        // 旧管理者の表示名（ドキュメントの name か、項目名に名前が入っているものもある）
+        legacy.forEach(l => {
+            const keys = Object.keys(l.data).filter(k => !['email', 'name', 'addedAt', 'createdAt'].includes(k));
+            l.label = l.data.name || keys[0] || l.user?.name || '（名前なし）';
+            l.email = normEmail(l.data.email || l.user?.email || (l.uid.includes('@') ? l.uid : ''));
+            l.broken = l.uid.includes('@');   // ドキュメントIDがメールアドレス（UID ではないので、実際には誰とも一致していない）
+        });
+    }
+
+    // ---- 描画 ----
+    function render() {
+        const pending = requests.filter(r => r.status !== 'declined');
+        $('cnt-requests').textContent = pending.length;
+        $('cnt-requests').classList.toggle('hot', pending.length > 0);
+        $('cnt-staff').textContent = staff.length;
+        $('cnt-legacy').textContent = legacy.length;
+        document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+        const main = $('main');
+        if (tab === 'requests') main.innerHTML = renderRequests();
+        else if (tab === 'staff') main.innerHTML = renderStaff();
+        else if (tab === 'events') main.innerHTML = renderEvents();
+        else main.innerHTML = renderLegacy();
+    }
+
+    function chipsFor(email, { removable = true } = {}) {
+        const gs = grants.filter(g => g.email === email)
+            .sort((a, b) => (tourStart(tourById.get(b.eventId) || {}) || '').localeCompare(tourStart(tourById.get(a.eventId) || {}) || ''));
+        if (!gs.length) return '<span class="none">編集できる大会はありません</span>';
+        return gs.map(g => `
+            <span class="chip${expired(g) ? ' expired' : ''}" title="${esc(tourName(g.eventId))}">
+                <span class="cn">${esc(tourName(g.eventId))}</span>
+                ${g.grantedBy === 'creator' ? '<span class="mk">作成者</span>' : ''}
+                <span class="lim">${g.until == null ? '期限なし' : (expired(g) ? '期限切れ ' : '〜') + fmtDate(g.until)}</span>
+                ${removable ? `<button class="ed" data-act="edit-until" data-gid="${esc(g.id)}" title="期限を変える">✎</button><button class="x" data-act="revoke" data-gid="${esc(g.id)}" title="この大会の権限を外す">×</button>` : ''}
+            </span>`).join('');
+    }
+
+    function renderRequests() {
+        const pending = requests.filter(r => r.status !== 'declined');
+        const declined = requests.filter(r => r.status === 'declined');
+        const row = r => `
+            <div class="row">
+                <div class="who"><div class="nm">${esc(r.name || '（名前なし）')}<span class="tag ${r.status === 'declined' ? 'declined' : 'pending'}">${r.status === 'declined' ? '却下' : '承認待ち'}</span></div>
+                    <div class="em">${esc(r.email)}</div><div class="sm">${esc(fmtTime(r.requestedAt))} に申請</div></div>
+                <div class="body"></div>
+                <div class="acts">${r.status === 'declined'
+                    ? `<button class="btn" data-act="req-clear" data-uid="${esc(r.uid)}" title="消すと、その人がもう一度ログインしたときに、また申請が届きます">申請を消す</button><button class="btn" data-act="req-approve" data-uid="${esc(r.uid)}">承認する</button>`
+                    : `<button class="btn danger" data-act="req-decline" data-uid="${esc(r.uid)}">却下</button><button class="btn primary" data-act="req-approve" data-uid="${esc(r.uid)}">承認する（大会を選ぶ）</button>`}</div>
+            </div>`;
+        return `
+            <div class="bar"><h2>承認待ちの申請</h2></div>
+            <p class="note">権限のない人が管理画面にログインすると、ここに申請が届きます（メールなどの知らせは届かないので、ときどき開いて確かめてください）。</p>
+            <div class="card">${pending.length ? pending.map(row).join('') : '<div class="empty">承認待ちの申請はありません</div>'}</div>
+            ${declined.length ? `<div class="bar" style="margin-top:28px"><h2>却下した申請</h2></div>
+            <p class="note">却下した人は、ログインしても「承認されませんでした」と出ます。「申請を消す」と、次にログインしたとき、また申請が届きます。</p>
+            <div class="card">${declined.map(row).join('')}</div>` : ''}`;
+    }
+
+    function renderStaff() {
+        return `
+            <div class="bar"><h2>利用者</h2><span class="sp"></span><button class="btn primary" data-act="staff-add">＋ 利用者を追加</button></div>
+            <p class="note">メールアドレスで先に登録できます（相手がまだ一度もログインしていなくても大丈夫です）。「作成者」は、その人が自分で作った大会です。</p>
+            <div class="card">${staff.length ? staff.map(s => `
+                <div class="row">
+                    <div class="who"><div class="nm">${esc(s.name || '（名前なし）')}</div><div class="em">${esc(s.email)}</div>
+                        ${s.approvedAt ? `<div class="sm">${esc(fmtTime(s.approvedAt))} に登録</div>` : ''}</div>
+                    <div class="body"><div class="chips">${chipsFor(s.email)}</div></div>
+                    <div class="acts">
+                        <button class="btn" data-act="grant-add" data-email="${esc(s.email)}">＋ 大会</button>
+                        <button class="btn" data-act="staff-rename" data-email="${esc(s.email)}">名前</button>
+                        <button class="btn danger" data-act="staff-remove" data-email="${esc(s.email)}">利用者から外す</button>
+                    </div>
+                </div>`).join('') : '<div class="empty">まだ利用者はいません</div>'}</div>`;
+    }
+
+    let evFilter = { q: '', past: false, test: false };
+    function renderEvents() {
+        const list = tours.filter(t => (evFilter.past || !isPast(t)) && (evFilter.test || !isTest(t)) && (!evFilter.q || (t.name || '').includes(evFilter.q)))
+            .sort((a, b) => tourStart(b).localeCompare(tourStart(a)));
+        const staffName = email => staff.find(s => s.email === email)?.name || email;
+        return `
+            <div class="bar"><h2>大会ごとの権限</h2><span class="sp"></span>
+                <div class="filters">
+                    <input type="search" id="evf-q" placeholder="大会名でしぼりこむ" value="${esc(evFilter.q)}">
+                    <label><input type="checkbox" id="evf-past" ${evFilter.past ? 'checked' : ''}> 過去の大会も</label>
+                    <label><input type="checkbox" id="evf-test" ${evFilter.test ? 'checked' : ''}> テスト大会も</label>
+                </div></div>
+            <p class="note">システム管理者と旧管理者は、ここに出ていなくても全部の大会を編集できます。</p>
+            <div class="card">${list.length ? list.map(t => {
+                const gs = grants.filter(g => g.eventId === t.id);
+                return `<div class="ev-row">
+                    <div class="ev"><div class="nm">${esc(t.name || '名称未設定')}</div><div class="sm">${esc(tourStart(t) || '日付未設定')}${isPast(t) ? '・終了' : ''}</div></div>
+                    <div class="body"><div class="chips">${gs.length ? gs.map(g => `
+                        <span class="chip${expired(g) ? ' expired' : ''}"><span class="cn">${esc(staffName(g.email))}</span>
+                            ${g.grantedBy === 'creator' ? '<span class="mk">作成者</span>' : ''}
+                            <span class="lim">${g.until == null ? '期限なし' : (expired(g) ? '期限切れ ' : '〜') + fmtDate(g.until)}</span>
+                            <button class="ed" data-act="edit-until" data-gid="${esc(g.id)}" title="期限を変える">✎</button><button class="x" data-act="revoke" data-gid="${esc(g.id)}" title="この人の権限を外す">×</button></span>`).join('') : '<span class="none">利用者の権限はありません</span>'}</div></div>
+                    <div class="acts"><button class="btn" data-act="event-add" data-eid="${esc(t.id)}">＋ 人</button></div>
+                </div>`; }).join('') : '<div class="empty">当てはまる大会がありません</div>'}</div>`;
+    }
+
+    function renderLegacy() {
+        return `
+            <div class="bar"><h2>旧管理者</h2></div>
+            <p class="note">これまでの仕組み（admins）で登録されている人です。今は<b>全部の大会を編集できます</b>（権限管理と大会の削除はできません）。1人ずつ「利用者に移す」（大会を選ぶ）か「旧権限を外す」で整理してください。メールアドレスは、その人が新しい仕組みになってからログインすると分かります。</p>
+            <div class="card">${legacy.length ? legacy.map(l => `
+                <div class="row">
+                    <div class="who"><div class="nm">${esc(l.label)}<span class="tag legacy">全大会</span></div>
+                        <div class="em">${l.email ? esc(l.email) : 'メールアドレス不明'}</div>
+                        <div class="sm">${l.user?.lastLoginAt ? esc(fmtTime(l.user.lastLoginAt)) + ' に最後のログイン' : 'まだ記録なし'}</div>
+                        ${l.broken ? '<div class="sm" style="color:var(--bad)">IDがメールアドレスで登録されているため、今も実際には使えていません</div>' : ''}</div>
+                    <div class="body"></div>
+                    <div class="acts">
+                        <button class="btn danger" data-act="legacy-remove" data-uid="${esc(l.uid)}">旧権限を外す</button>
+                        <button class="btn primary" data-act="legacy-move" data-uid="${esc(l.uid)}">利用者に移す</button>
+                    </div>
+                </div>`).join('') : '<div class="empty">旧管理者はいません。整理が終わりました</div>'}</div>`;
+    }
+
+    // ---- ダイアログ（大会を選ぶ・期限） ----
+    let dlgResolve = null, dlgHad = new Set();
+    function renderEvList() {
+        const q = $('ev-find').value.trim(), past = $('ev-past').checked, test = $('ev-test').checked;
+        const checked = new Set([...document.querySelectorAll('#ev-list input:checked')].map(i => i.value));
+        const list = tours.filter(t => checked.has(t.id) || ((past || !isPast(t)) && (test || !isTest(t)) && (!q || (t.name || '').includes(q))))
+            .sort((a, b) => tourStart(b).localeCompare(tourStart(a)));
+        $('ev-list').innerHTML = list.length ? list.map(t => `
+            <label><input type="checkbox" value="${esc(t.id)}" ${checked.has(t.id) ? 'checked' : ''} ${dlgHad.has(t.id) ? 'disabled' : ''}>
+                <span>${esc(t.name || '名称未設定')} ${dlgHad.has(t.id) ? '<span class="had">付与済み</span>' : ''}</span>
+                <span class="d">${esc(tourStart(t) || '日付未設定')}</span></label>`).join('') : '<div class="empty">当てはまる大会がありません</div>';
+    }
+    ['ev-find', 'ev-past', 'ev-test'].forEach(id => $(id).addEventListener('input', renderEvList));
+    $('in-until').addEventListener('input', () => { document.querySelector('input[name=until][value=date]').checked = true; });
+
+    /**
+     * 開く。opts: { title, sub, email?(初期値), emailEditable, name?, showName, showEvents, had(Set), showUntil, until(ms|null), okLabel }
+     * 戻り値: { email, name, events: [id], until: ms|null } か null（キャンセル）
+     */
+    function openDialog(o) {
+        $('dlg-title').textContent = o.title; $('dlg-sub').textContent = o.sub || '';
+        $('f-email').hidden = !o.emailEditable; $('in-email').value = o.email || '';
+        $('f-name').hidden = !o.showName; $('in-name').value = o.name || '';
+        $('f-events').hidden = !o.showEvents; $('f-until').hidden = o.showUntil === false;
+        dlgHad = o.had || new Set();
+        $('ev-find').value = ''; $('ev-past').checked = false; $('ev-test').checked = false;
+        $('ev-list').innerHTML = ''; if (o.showEvents) renderEvList();
+        const hasDate = o.until != null;
+        document.querySelector(`input[name=until][value=${hasDate ? 'date' : 'none'}]`).checked = true;
+        $('in-until').value = hasDate ? new Date(o.until).toLocaleDateString('sv-SE') : '';
+        $('dlg-ok').textContent = o.okLabel || '保存';
+        $('dlg-msg').textContent = '';
+        $('dlg').showModal();
+        (o.emailEditable ? $('in-email') : o.showName ? $('in-name') : $('ev-find')).focus();
+        return new Promise(res => { dlgResolve = res; dlgOpts = o; });
+    }
+    let dlgOpts = {};
+    $('dlg-cancel').onclick = () => { $('dlg').close(); dlgResolve?.(null); dlgResolve = null; };
+    $('dlg').addEventListener('cancel', () => { dlgResolve?.(null); dlgResolve = null; });
+    $('dlg-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const say = m => { $('dlg-msg').textContent = m; };
+        const email = normEmail($('in-email').value);
+        if (dlgOpts.emailEditable && !isEmail(email)) return say('メールアドレスを正しく入れてください');
+        const events = [...document.querySelectorAll('#ev-list input:checked:not(:disabled)')].map(i => i.value);
+        if (dlgOpts.showEvents && dlgOpts.requireEvents && !events.length) return say('大会を1つ以上選んでください');
+        let until = null;
+        if (document.querySelector('input[name=until]:checked').value === 'date') {
+            const v = $('in-until').value;
+            if (!v) return say('期限の日付を選んでください');
+            const [y, m, d] = v.split('-').map(Number);
+            until = new Date(y, m - 1, d, 23, 59, 59).getTime();   // その日の終わりまで
+            if (until < Date.now()) return say('期限が過去の日付です');
+        }
+        $('dlg').close();
+        dlgResolve?.({ email, name: $('in-name').value.trim(), events, until }); dlgResolve = null;
+    });
+
+    // ---- 書き込み ----
+    const untilTs = ms => ms == null ? null : Timestamp.fromMillis(ms);
+    function putGrants(b, email, events, until) {
+        events.forEach(eid => b.set(doc(db, 'grants', grantId(eid, email)), { eventId: eid, email, until: untilTs(until), grantedAt: serverTimestamp(), grantedBy: 'owner' }));
+    }
+    async function commit(b, okMsg) {
+        try {
+            await b.commit();
+            clearAccessCache();
+            toast(okMsg);
+            await loadAll(); render();
+        } catch (e) {
+            console.error(e);
+            alert('保存できませんでした: ' + (e.message || e));
+        }
+    }
+
+    const actions = {
+        async 'req-approve'(el) {
+            const r = requests.find(x => x.uid === el.dataset.uid); if (!r) return;
+            const out = await openDialog({ title: `${r.name || r.email} さんを承認`, sub: r.email, showName: true, name: r.name, showEvents: true, okLabel: '承認する' });
+            if (!out) return;
+            const b = writeBatch(db);
+            b.set(doc(db, 'staff', r.email), { email: r.email, name: out.name || r.name || '', uid: r.uid, approvedAt: serverTimestamp() }, { merge: true });
+            putGrants(b, r.email, out.events, out.until);
+            b.delete(doc(db, 'accessRequests', r.uid));
+            await commit(b, `${out.name || r.email} さんを利用者にしました`);
+        },
+        async 'req-decline'(el) {
+            const r = requests.find(x => x.uid === el.dataset.uid); if (!r) return;
+            if (!confirm(`${r.name || r.email} さんの申請を却下しますか？`)) return;
+            const b = writeBatch(db); b.update(doc(db, 'accessRequests', r.uid), { status: 'declined' });
+            await commit(b, '却下しました');
+        },
+        async 'req-clear'(el) {
+            const b = writeBatch(db); b.delete(doc(db, 'accessRequests', el.dataset.uid));
+            await commit(b, '申請を消しました');
+        },
+        async 'staff-add'() {
+            const out = await openDialog({ title: '利用者を追加', sub: '相手の Google アカウントのメールアドレスで登録します。', emailEditable: true, showName: true, showEvents: true, okLabel: '追加する' });
+            if (!out) return;
+            if (staff.some(s => s.email === out.email)) { alert('その人は、もう利用者です。「＋ 大会」から大会を足してください。'); return; }
+            const b = writeBatch(db);
+            b.set(doc(db, 'staff', out.email), { email: out.email, name: out.name, approvedAt: serverTimestamp() });
+            putGrants(b, out.email, out.events, out.until);
+            // 申請が出ていれば片付ける
+            requests.filter(r => r.email === out.email).forEach(r => b.delete(doc(db, 'accessRequests', r.uid)));
+            await commit(b, `${out.name || out.email} さんを追加しました`);
+        },
+        async 'staff-rename'(el) {
+            const s = staff.find(x => x.email === el.dataset.email); if (!s) return;
+            const name = prompt('名前', s.name || ''); if (name == null) return;
+            const b = writeBatch(db); b.update(doc(db, 'staff', s.email), { name: name.trim() });
+            await commit(b, '名前を変えました');
+        },
+        async 'staff-remove'(el) {
+            const s = staff.find(x => x.email === el.dataset.email); if (!s) return;
+            const gs = grants.filter(g => g.email === s.email);
+            if (!confirm(`${s.name || s.email} さんを利用者から外しますか？\n\n大会の権限（${gs.length}件）もすべて外れ、管理画面に入れなくなります。\n（その人が作った大会や入力した得点は消えません）`)) return;
+            const b = writeBatch(db);
+            b.delete(doc(db, 'staff', s.email));
+            gs.forEach(g => b.delete(doc(db, 'grants', g.id)));
+            await commit(b, '利用者から外しました');
+        },
+        async 'grant-add'(el) {
+            const s = staff.find(x => x.email === el.dataset.email); if (!s) return;
+            const had = new Set(grants.filter(g => g.email === s.email).map(g => g.eventId));
+            const out = await openDialog({ title: `${s.name || s.email} さんに大会を足す`, sub: s.email, showEvents: true, had, requireEvents: true, okLabel: '足す' });
+            if (!out) return;
+            const b = writeBatch(db); putGrants(b, s.email, out.events, out.until);
+            await commit(b, `${out.events.length}大会の権限を付けました`);
+        },
+        async 'event-add'(el) {
+            const eid = el.dataset.eid;
+            const had = new Set(grants.filter(g => g.eventId === eid).map(g => g.email));
+            const cands = staff.filter(s => !had.has(s.email));
+            if (!cands.length) { alert('権限を付けられる利用者がいません。先に「利用者」タブで追加してください。'); return; }
+            // 人を選ぶ: 大会の一覧の代わりに、利用者の一覧を出す
+            const out = await openPeopleDialog(eid, cands);
+            if (!out) return;
+            const b = writeBatch(db); out.emails.forEach(email => putGrants(b, email, [eid], out.until));
+            await commit(b, `${out.emails.length}人に権限を付けました`);
+        },
+        async 'edit-until'(el) {
+            const g = grants.find(x => x.id === el.dataset.gid); if (!g) return;
+            const out = await openDialog({ title: '期限を変える', sub: `${staff.find(s => s.email === g.email)?.name || g.email} ・ ${tourName(g.eventId)}`, until: g.until, okLabel: '保存' });
+            if (!out) return;
+            const b = writeBatch(db); b.update(doc(db, 'grants', g.id), { until: untilTs(out.until) });
+            await commit(b, '期限を変えました');
+        },
+        async revoke(el) {
+            const g = grants.find(x => x.id === el.dataset.gid); if (!g) return;
+            if (!confirm(`${staff.find(s => s.email === g.email)?.name || g.email} さんの「${tourName(g.eventId)}」の権限を外しますか？`)) return;
+            const b = writeBatch(db); b.delete(doc(db, 'grants', g.id));
+            await commit(b, '権限を外しました');
+        },
+        async 'legacy-move'(el) {
+            const l = legacy.find(x => x.uid === el.dataset.uid); if (!l) return;
+            const out = await openDialog({ title: `${l.label} さんを利用者に移す`, sub: '選んだ大会だけ編集できるようになり、全大会の権限（旧権限）は外れます。', emailEditable: true, email: l.email, showName: true, name: l.label, showEvents: true, okLabel: '移す' });
+            if (!out) return;
+            const b = writeBatch(db);
+            b.set(doc(db, 'staff', out.email), { email: out.email, name: out.name, uid: l.broken ? deleteField() : l.uid, approvedAt: serverTimestamp() }, { merge: true });
+            putGrants(b, out.email, out.events, out.until);
+            b.delete(doc(db, 'admins', l.uid));
+            await commit(b, `${out.name || out.email} さんを利用者に移しました`);
+        },
+        async 'legacy-remove'(el) {
+            const l = legacy.find(x => x.uid === el.dataset.uid); if (!l) return;
+            if (!confirm(`${l.label} さんの旧権限（全大会の編集）を外しますか？\n\n利用者にもしないと、管理画面に入れなくなります。`)) return;
+            const b = writeBatch(db); b.delete(doc(db, 'admins', l.uid));
+            await commit(b, '旧権限を外しました');
+        },
+    };
+
+    // 大会に人を足すダイアログ（同じダイアログを、人の一覧で使う）
+    function openPeopleDialog(eid, cands) {
+        const p = openDialog({ title: `「${tourName(eid)}」に人を足す`, sub: '権限を付ける利用者を選びます。', showEvents: true, okLabel: '足す' });
+        // 大会の一覧の代わりに、利用者の一覧を入れる
+        document.querySelector('#f-events .lb').textContent = '利用者';
+        document.querySelector('#f-events .evopts').hidden = true;
+        $('ev-list').innerHTML = cands.map(s => `<label><input type="checkbox" value="${esc(s.email)}"><span>${esc(s.name || s.email)}</span><span class="d">${esc(s.email)}</span></label>`).join('');
+        return p.then(out => {
+            document.querySelector('#f-events .lb').textContent = '編集できる大会';
+            document.querySelector('#f-events .evopts').hidden = false;
+            if (!out) return null;
+            if (!out.events.length) { alert('利用者を選んでください'); return null; }
+            return { emails: out.events, until: out.until };
+        });
+    }
+
+    document.addEventListener('click', e => {
+        const el = e.target.closest('[data-act]');
+        if (el && actions[el.dataset.act]) { e.preventDefault(); actions[el.dataset.act](el); return; }
+        const tb = e.target.closest('#tabs button');
+        if (tb) { tab = tb.dataset.tab; history.replaceState(null, '', '#' + tab); render(); }
+    });
+    document.addEventListener('input', e => {
+        if (e.target.id === 'evf-q') { evFilter.q = e.target.value.trim(); const pos = e.target.selectionStart; render(); const q = $('evf-q'); q.focus(); q.setSelectionRange(pos, pos); }
+        if (e.target.id === 'evf-past') { evFilter.past = e.target.checked; render(); }
+        if (e.target.id === 'evf-test') { evFilter.test = e.target.checked; render(); }
+    });
+
+    ensureAdmin(async (user, a) => {
+        me = a;
+        $('user').textContent = user.displayName || user.email;
+        if (!a.owner) {
+            $('main').innerHTML = '<div class="msg">このページは、システム管理者だけが使えます。<br><a href="admin_index.html" style="color:var(--accent)">大会一覧に戻る</a></div>';
+            $('tabs').hidden = true;
+            return;
+        }
+        try {
+            await loadAll();
+            render();
+        } catch (e) {
+            console.error(e);
+            $('main').innerHTML = `<div class="msg">読み込めませんでした: ${esc(e.message || e)}<br><button class="btn" onclick="location.reload()" style="margin-top:14px">読み込み直す</button></div>`;
+        }
+    });
+</script>
+</body>
+</html>

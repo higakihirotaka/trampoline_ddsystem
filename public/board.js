@@ -132,6 +132,8 @@ export function buildRoutine(res, ctx) {
     sk.push(row);
   }
 
+  // Dのボーナス（トリプルの本数による加点）。会場ディスプレイと同じ: 紙運用は出さない、手動入力は入力値、自動計算は calcCardDD の値
+  const bonusNum = paper ? 0 : (hasManualDD ? num(res.officialDDBonus) : calc?.bonus) ?? 0;
   const penNum = num(res.penalty);
   const routine = {
     at,
@@ -146,9 +148,18 @@ export function buildRoutine(res, ctx) {
     },
     sk,
     land: vl < 10 ? '' : fmtEDeduction(res.officialELanding, synchro),
-    pr: (res.penaltyItems || []).map(p => String(p?.ja || p?.label || p?.name || p?.reason || '')).filter(Boolean),
+    bn: bonusNum > 0 ? f1(bonusNum) : '',
+    pr: (res.penaltyItems || []).map(penaltyLabel).filter(Boolean),
   };
   return routine;
+}
+
+/** 反則の表示（会場ディスプレイと同じ: 英字の表示名＋減点。例 'START DELAY −0.2'） */
+function penaltyLabel(p) {
+  const name = String(p?.display || p?.en || p?.ja || p?.label || p?.name || p?.reason || '');
+  if (!name) return '';
+  const pt = Number(p?.points);
+  return p?.points != null && p.points !== '' && Number.isFinite(pt) ? `${name} −${pt.toFixed(1)}` : name;
 }
 
 // ============================================================
@@ -181,6 +192,8 @@ export function publicRule(tour, type, cls) {
     hasFinal: r.hasFinal !== false,
     finalOnly: r.finalOnly === true,
     useOnlineCard: r.useOnlineCard !== false,
+    // タイブレークの順番（クラスごとの設定。null は既定 = 2本合計→T→H→D。項目は shared.js の TB_KEYS と同じ）
+    tbOrder: Array.isArray(r.tbOrder) ? [...new Set(r.tbOrder.filter(k => ['sum', 'tof', 'hd', 'diff'].includes(k)))] : null,
   };
 }
 function classOrder(tour, type) {
@@ -228,10 +241,14 @@ export function buildIndex(tour, athletes, teams) {
   const tb = teamsByClassGender(teams);
   const groups = listGroups(tour, athletes).map((g, i) => {
     const rule = publicRule(tour, g.type, g.cls);
+    const members = athletes.filter(a => athleteType(a) === g.type && athleteClass(a) === g.cls && (a.gender || '') === g.gender);
     return {
       key: g.key, type: g.type, cls: g.cls, gender: g.gender, label: groupLabel(g.type, g.cls, g.gender), order: i,
       hasFinal: rule.hasFinal, finalOnly: rule.finalOnly,
-      hasTeam: g.type === 'individual' && tb.has(`${g.cls}\u0000${g.gender}`),
+      // 決勝試技順が割り当てられた選手がいるか（いなければ、リアルタイムスコアに決勝の選択肢を出さない）
+      hasFinalists: rule.hasFinal && members.some(a => a.finalOrder != null),
+      // 選手が登録されたチームがあるか（チームはあっても、メンバーが空なら出さない）
+      hasTeam: g.type === 'individual' && (tb.get(`${g.cls}\u0000${g.gender}`) || []).some(t => t.members.length > 0),
     };
   });
   return {
@@ -392,6 +409,11 @@ export function createBoardWriter(db, sdk) {
       try { await sdk.updateDoc(ref(eventId, INDEX_ID), { ...index, updatedAt: stamp() }); return true; }
       catch (e) { if (e?.code === 'not-found') return false; throw e; }
     },
+    /** 目次の大会情報の色テーマだけを、目次があるときだけ書き直す（無ければ何もしない）。書いたら true */
+    async updateIndexTheme(eventId, colorTheme) {
+      try { await sdk.updateDoc(ref(eventId, INDEX_ID), { 'tournament.colorTheme': colorTheme || '', updatedAt: stamp() }); return true; }
+      catch (e) { if (e?.code === 'not-found') return false; throw e; }
+    },
     /** meta の一部（roster / teams / rule）を書き直す（無ければ骨組みごと作る） */
     writeMeta: (eventId, key, field, value, skeleton) => {
       if (!['roster', 'teams', 'rule'].includes(field)) throw new Error('meta のフィールドが不正です: ' + field);
@@ -443,7 +465,8 @@ export function rankGroup(doc, phase, S) {
     let qualScore, tbSum = null, tb;
     if (phase === 'qual') { qualScore = qualPart; ({ tbSum, tb } = S.calcQualifyingTb(t1, t2, p1r, p2r, numPre, scoreMode)); }
     else { qualScore = S.calcFinalScore(qualPart, tf, finalScoreMode); tb = S.extractTbScores(fr); }
-    const isDns = phase === 'qual' ? (p1?.dns === true || p2?.dns === true) : fin?.dns === true;
+    // 予選の棄権は、予選の演技がどれも得点なしのときだけ（1本でも得点があれば、その得点で順位を付ける。shared.js の isQualifyingDns と同じ。asResult が棄権の得点を null にしている）
+    const isDns = phase === 'qual' ? (qualPart == null && [p1, numPre >= 2 ? p2 : null].some(p => p?.dns === true)) : fin?.dns === true;
     if (isDns) qualScore = null;
     let adopted = -1;
     if (phase === 'qual' && numPre >= 2 && scoreMode === 'best') {
@@ -453,6 +476,7 @@ export function rankGroup(doc, phase, S) {
     const r = roster[id];
     return {
       id, ...r, p1, p2, fin, qualScore, qualPart, tbSum, tb, isDns, adopted,
+      tbOrder: Array.isArray(rule.tbOrder) ? rule.tbOrder : undefined,   // タイブレークの順番（無ければ既定）
       showQ: phase === 'qual' && rule.hasFinal !== false && rule.finalOnly !== true && r.fo != null,
     };
   });
@@ -467,43 +491,24 @@ export function rankGroup(doc, phase, S) {
 }
 
 /**
- * 団体の順位（予選のみ）。上位3名の合計。ベスト方式は2本のうち良い方、合計方式は1本目と2本目をそれぞれ上位3名。
- * 同点は、合計→T→H→D の順で比べ、すべて同じなら同順位（ranking.html と同じ）。
+ * 団体の順位（予選のみ）。得点・同点の決め方は shared.js の rankTeamList（印刷用の順位表・会場ディスプレイと同じ）。
+ * 上位3名の合計。ベスト方式は2本のうち良い方、合計方式は1本目と2本目をそれぞれ上位3名。棄権・未実施は0点。
+ * @param {object} doc  表示用データ（meta.rule / meta.roster / meta.teams / rows）
+ * @param {{ rankTeamList: Function }} S  shared.js の関数
  * @returns {Array<{ rank, name, score, T, H, D, members: Array }>}
  */
-export function rankTeams(doc) {
+export function rankTeams(doc, S) {
   const rule = doc?.meta?.rule || {};
   const scoreMode = rule.scoreMode || 'best', numPre = rule.numPre ?? 1;
   const roster = doc?.meta?.roster || {}, rows = doc?.rows || {};
-  const ZERO = { total: 0, T: 0, H: 0, D: 0 };
-  const comp = r => (!r || r.dns === true) ? ZERO : { total: r.total ?? 0, T: r.tof ?? 0, H: r.hd ?? 0, D: r.d ?? 0 };
-  const top3 = arr => [...arr].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
-  const teams = (doc?.meta?.teams || []).map(t => {
-    const members = (t.members || []).map(id => {
+  const comp = r => (!r || r.dns === true) ? null : { total: r.total ?? 0, T: r.tof ?? 0, H: r.hd ?? 0, D: r.d ?? 0 };   // null は0点（rankTeamList が0にする）
+  const teams = (doc?.meta?.teams || []).map(t => ({
+    name: t.name || '–', numPre,
+    members: (t.members || []).map(id => {
       const raw1 = rows[id]?.pre1, raw2 = rows[id]?.pre2;
-      const p1 = comp(raw1), p2 = comp(raw2);
-      const base = { id, name: roster[id]?.n1 || id, p1, p2, has1: raw1 != null, has2: raw2 != null };
-      if (scoreMode === 'best') { const use2 = p2.total > p1.total; const ad = use2 ? p2 : p1; return { ...base, score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1 }; }
-      return base;
-    });
-    let score, T, H, D;
-    if (scoreMode === 'best') {
-      score = top3(members.map(m => m.score)); T = top3(members.map(m => m.T)); H = top3(members.map(m => m.H)); D = top3(members.map(m => m.D));
-      members.sort((a, b) => b.score - a.score); members.forEach((m, i) => { m.counted = i < 3; });
-    } else {
-      score = top3(members.map(m => m.p1.total)) + top3(members.map(m => m.p2.total));
-      T = top3(members.map(m => m.p1.T)) + top3(members.map(m => m.p2.T));
-      H = top3(members.map(m => m.p1.H)) + top3(members.map(m => m.p2.H));
-      D = top3(members.map(m => m.p1.D)) + top3(members.map(m => m.p2.D));
-      const i1 = [...members].sort((a, b) => b.p1.total - a.p1.total).slice(0, 3).map(m => m.id);
-      const i2 = [...members].sort((a, b) => b.p2.total - a.p2.total).slice(0, 3).map(m => m.id);
-      members.forEach(m => { m.c1 = i1.includes(m.id); m.c2 = i2.includes(m.id); });
-      members.sort((a, b) => (b.p1.total + b.p2.total) - (a.p1.total + a.p2.total));
-    }
-    return { name: t.name || '–', members, score, T, H, D, numPre };
-  });
-  teams.sort((a, b) => b.score - a.score || b.T - a.T || b.H - a.H || b.D - a.D);
-  let rank = 0, prev = null;
-  teams.forEach((t, i) => { const k = `${t.score}|${t.T}|${t.H}|${t.D}`; if (k !== prev) { rank = i + 1; prev = k; } t.rank = rank; });
+      return { id, name: roster[id]?.n1 || id, p1: comp(raw1), p2: comp(raw2), has1: raw1 != null, has2: raw2 != null };
+    }),
+  }));
+  S.rankTeamList(teams, scoreMode);
   return teams;
 }

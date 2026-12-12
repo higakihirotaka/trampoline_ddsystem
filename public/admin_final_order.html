@@ -213,6 +213,9 @@
     </table>
   </div>
 
+  <!-- 修正中（CJPで「修正」を押したまま確定し直していない）の予選の得点がある -->
+  <div id="warn-revising" class="warn-box" style="display:none"></div>
+
   <div id="warn-overwrite" class="warn-box" style="display:none">
     ⚠️ このクラスにはすでに決勝試技順が設定されています。保存すると上書きされます。
   </div>
@@ -247,11 +250,11 @@
 
 <script type="module">
   import { db } from "./firebase-config.js";
-  import { doc, getDocs, collection, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { doc, getDocs, collection, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import { ensureAdmin, logout } from "./auth.js";
   import { getTournament, getAthletes, getFinalOrders, invalidateCache } from "./cache.js";
   import { boardSyncMeta } from "./board_client.js";   // 公開スコアボードの名簿（決勝試技順）を書き直す（失敗しても保存は止めない）
-  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks } from "./shared.js";
+  import { normalizeClassRules, calcQualifyingScore, calcQualifyingTb, compareRankEntries, assignRanks, tbOrderOf, routineTotal, isQualifyingDns, isRevisingResult, listRevisingResults } from "./shared.js";
 
   const params  = new URLSearchParams(location.search);
   const eventId = params.get('event');
@@ -358,6 +361,7 @@
     document.getElementById('standings-card').style.display = 'none';
     document.getElementById('save-btn').style.display = 'none';
     document.getElementById('warn-overwrite').style.display = 'none';
+    document.getElementById('warn-revising').style.display = 'none';
   }
 
   function mkTabBtn(label, active, fn) {
@@ -423,6 +427,26 @@
       where('eventId', '==', eventId),
       where('published', '==', true)
     ));
+    // 修正中（CJPで「修正」を押したまま確定し直していない）の予選の得点は「得点なし」になり、
+    // 決勝に進むはずの選手が外れることがある。作る前に確かめ、続けるときは画面にも警告を残す。
+    const warnRev = document.getElementById('warn-revising');
+    warnRev.style.display = 'none';
+    let revList = [];
+    try {
+      const revSnap = await getDocs(query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)));
+      const classIds = new Set(classAthletes.map(a => a.id));
+      revList = listRevisingResults(revSnap.docs.map(d => d.data()), athletes,
+        { rounds: ['pre1', 'pre2'], athleteFilter: a => classIds.has(a.id) });
+    } catch (e) { console.warn('修正中の得点の取得に失敗:', e.message); }
+    if (revList.length) {
+      const revText = x => `${x.name}（${x.roundLabel}）前に確定した得点 ${Number(x.total).toFixed(2)}`;
+      if (!confirm(`CJP で「修正」を押したまま、確定し直していない予選の得点が ${revList.length} 件あります。\n確定し直すまで「得点なし」として予選順位を計算するため、決勝に進むはずの選手が外れることがあります。\n\n${revList.map(x => '・' + revText(x)).join('\n')}\n\nこのまま決勝試技順を作りますか？（先に CJP で確定し直すのがおすすめです）`)) return;
+      const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      warnRev.innerHTML = `⚠️ 修正中（CJP で「修正」を押したまま確定し直していない）の予選の得点が ${revList.length} 件あり、「得点なし」として計算しています：<br>`
+        + revList.map(x => escH(revText(x))).join('<br>');
+      warnRev.style.display = '';
+    }
+
     const resultsByAth = {};
     resSnap.docs.forEach(d => {
       const r = d.data();
@@ -435,23 +459,24 @@
     const rule = (byType[fType] || {})[fClass] || {};
     const numPre    = rule.qualifyingRoutines ?? tourData.qualifyingRoutines ?? 1;
     const scoreMode = rule.scoreMode || 'best';
+    const tbOrder   = tbOrderOf(rule);   // タイブレークの順番（クラスごとの設定）
 
     // 予選スコア計算・順位付け（shared.js 共通関数を使用）
     const sorted = classAthletes.map(a => {
       const rMap  = resultsByAth[a.id] || {};
       const pre1r = rMap['pre1'] || null;
       const pre2r = rMap['pre2'] || null;
-      const pre1  = pre1r?.officialTotal ?? null;
-      const pre2  = pre2r?.officialTotal ?? null;
+      // 棄権（dns）の演技は得点なし。棄権登録は既存の確定スコアをmergeで残したまま行われるため、
+      // officialTotal だけを見ると棄権した演技の得点を使ってしまう（shared.js の routineTotal で除く）。
+      const pre1  = routineTotal(pre1r);
+      const pre2  = routineTotal(pre2r);
       let qualScore         = calcQualifyingScore(pre1, pre2, numPre, scoreMode);
       const { tbSum, tb }   = calcQualifyingTb(pre1, pre2, pre1r, pre2r, numPre, scoreMode);
-      // DNS（棄権）チェック: 棄権登録は既存の確定スコアをmergeで残したまま行われるため、
-      // officialTotalの有無だけでは判定できない。ranking.htmlと同じくdns:trueなら
-      // qualScoreをnullにして最下位・決勝進出対象外にする（そうしないと棄権した選手が
-      // 決勝進出者に選ばれてしまう）。
-      const isDns = pre1r?.dns === true || pre2r?.dns === true;
+      // 予選の棄権: どちらも得点なしのときだけ最下位・決勝進出対象外。1本でも得点があれば、その得点で順位を付ける
+      // （ranking.html・リアルタイムスコア・会場ディスプレイと同じ。shared.js の isQualifyingDns）
+      const isDns = isQualifyingDns(pre1r, pre2r, numPre);
       if (isDns) qualScore = null;
-      return { a, pre1, pre2, qualScore, tbSum, tb, isDns };
+      return { a, pre1, pre2, qualScore, tbSum, tb, isDns, tbOrder };
     }).sort(compareRankEntries);
 
     const actual = Math.min(finalCount, sorted.filter(r => r.qualScore != null).length);

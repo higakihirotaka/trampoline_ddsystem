@@ -73,6 +73,34 @@
   <div class="ts" id="auto-ts"></div>
 </div>
 
+<!-- 選手情報を QIRA に送る（POST /routinemeta） -->
+<div class="card" style="border-color:#8957e5;">
+  <div class="card-title" style="color:#bc8cff;">📤 選手情報を送る（POST /routinemeta）— テスト</div>
+  <div style="font-size:0.78rem; color:#8b949e; line-height:1.6; margin-bottom:10px;">
+    QIRAに「次の選手」の情報を送ります。QIRAの結果画面（REVIEW）の右上に出るか、自動保存のファイル名に使えるか、
+    結果（/routineresult）の <code>meta</code> に戻ってくるかを確かめるためのテストです。
+    項目名は自由です（QIRA側に決まった項目はありません）。<b style="color:#d29922">大会中には使わないでください。</b>
+  </div>
+  <div class="row"><label style="width:96px;">Last Name</label><input type="text" id="meta-last" value="テスト"><label style="margin-left:8px;">First Name</label><input type="text" id="meta-first" value="太郎"></div>
+  <div class="row"><label style="width:96px;">Kana</label><input type="text" id="meta-kana" value="てすと たろう"><label style="margin-left:8px;">Club</label><input type="text" id="meta-club" value="テストクラブ"></div>
+  <div class="row"><label style="width:96px;">Class</label><input type="text" id="meta-class" value="Aクラス 男子"><label style="margin-left:8px;">Round</label><input type="text" id="meta-round" value="予選1"></div>
+  <div class="row"><label style="width:96px;">Start Order</label><input type="text" id="meta-order" value="1" style="width:80px;"><label style="margin-left:8px;">Athlete ID</label><input type="text" id="meta-id" value="TEST_ATHLETE_001"></div>
+  <div class="row" style="margin-top:6px;">
+    <label>送る内容（JSON・直接書き換えてもよい）</label>
+    <button class="btn-secondary" style="padding:3px 12px; font-size:0.72rem;" onclick="rebuildMetaJson()">↺ 上の項目から作り直す</button>
+    <button class="btn-secondary" style="padding:3px 12px; font-size:0.72rem;" onclick="setRomajiSample()">ローマ字の例に入れ替え</button>
+  </div>
+  <textarea id="meta-json" spellcheck="false" style="width:100%; min-height:170px; background:#0d1117; border:1px solid #30363d; color:#e6edf3; border-radius:6px; padding:10px; font-family:'Cascadia Code','Consolas',monospace; font-size:0.8rem;"></textarea>
+  <div class="row" style="margin-top:8px;">
+    <button class="btn-primary" id="btn-meta" onclick="sendMeta()">📤 QIRAに送る</button>
+    <button class="btn-secondary" onclick="autoFetch()">📥 結果を取得して meta を確認</button>
+    <span id="meta-status" style="font-size:0.82rem;margin-left:8px;"></span>
+  </div>
+  <div class="endpoint-label" id="meta-url" style="margin-top:8px;">—</div>
+  <pre id="meta-out">（未送信）</pre>
+  <div class="ts" id="meta-ts"></div>
+</div>
+
 <!-- CJP連携設定 -->
 <div class="card" style="border-color:#0d9488;">
   <div class="card-title" style="color:#0d9488;">⚙️ CJP連携設定（CJP画面のHDTSボタンに反映）</div>
@@ -361,8 +389,95 @@
       });
     }
 
+    // 送った選手情報が結果に戻ってくるか。本物の QIRA では individualResult / synchronizedResult の中に meta がある
+    // （念のため、いちばん外側の meta も見る）
+    lines.push('');
+    const metaObj = (r.meta && typeof r.meta === 'object') ? r.meta : data.meta;
+    if (metaObj && typeof metaObj === 'object' && Object.keys(metaObj).length) {
+      lines.push('<span style="color:#bc8cff">--- meta（送った選手情報）---</span>');
+      Object.entries(metaObj).forEach(([k, v]) => lines.push(`  ${escapeHtml(k)} : ${escapeHtml(typeof v === 'string' ? v : JSON.stringify(v))}`));
+    } else {
+      lines.push('<span style="color:#8b949e">meta : （なし）</span>');
+    }
+
     out.innerHTML = lines.join('\n');
   }
+
+  // ---- 選手情報を QIRA に送る（POST /routinemeta） ----
+  // QIRA は受け取った JSON を「項目名 → 文字列」の組として読む（Qira.exe 内の型名 QMap<QString,QString> より）。
+  // そのため値はすべて文字列にして送る。
+  const META_FIELDS = [
+    ['Last Name', 'meta-last'], ['First Name', 'meta-first'], ['Kana', 'meta-kana'], ['Club', 'meta-club'],
+    ['Class', 'meta-class'], ['Round', 'meta-round'], ['Start Order', 'meta-order'], ['Athlete ID', 'meta-id'],
+  ];
+  window.rebuildMetaJson = function() {
+    const obj = {};
+    META_FIELDS.forEach(([k, id]) => { const v = document.getElementById(id).value; if (v !== '') obj[k] = String(v); });
+    document.getElementById('meta-json').value = JSON.stringify(obj, null, 2);
+  };
+  window.setRomajiSample = function() {
+    const sample = { 'Last Name': 'TEST', 'First Name': 'Taro', 'Kana': 'てすと たろう', 'Club': 'Test Club',
+      'Class': 'A Men', 'Round': 'Qual 1', 'Start Order': '1', 'Athlete ID': 'TEST_ATHLETE_001' };
+    document.getElementById('meta-json').value = JSON.stringify(sample, null, 2);
+  };
+  META_FIELDS.forEach(([, id]) => document.getElementById(id).addEventListener('input', rebuildMetaJson));
+  rebuildMetaJson();
+
+  // CJP画面の取得と同じ順番で送り先を試す（ローカルサーバー経由 → 保存済みの別PC → このPCの 8080）
+  function metaAttempts() {
+    const list = [];
+    if (['localhost','127.0.0.1'].includes(location.hostname))
+      list.push({ url: '/api/qira/meta', note: 'プロキシ /api/qira/meta（ローカルサーバー経由）' });
+    const savedBase = localStorage.getItem(QIRA_KEY);
+    const isRemote = savedBase && !savedBase.includes('localhost') && !savedBase.includes('127.0.0.1');
+    if (isRemote) list.push({ url: savedBase.replace(/\/$/, '') + '/routinemeta', note: '保存済みリモート ' + savedBase });
+    list.push({ url: 'http://localhost:8080/routinemeta', note: '直接 http://localhost:8080' });
+    return list;
+  }
+
+  window.sendMeta = async function() {
+    const stEl = document.getElementById('meta-status'), outEl = document.getElementById('meta-out');
+    const urlEl = document.getElementById('meta-url'), tsEl = document.getElementById('meta-ts');
+    const btn = document.getElementById('btn-meta');
+    let body;
+    try { body = JSON.stringify(JSON.parse(document.getElementById('meta-json').value)); }
+    catch (e) { stEl.innerHTML = '<span class="tag-err">❌ JSONの書き方が正しくありません</span>'; outEl.textContent = e.message; return; }
+    btn.disabled = true;
+    stEl.innerHTML = '<span class="tag-warn">送信中...</span>';
+    const log = [];
+    try {
+      for (const a of metaAttempts()) {
+        urlEl.textContent = 'URL: ' + a.url + '  （' + a.note + '）';
+        try {
+          const t0 = performance.now();
+          const res = await fetch(a.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(4000) });
+          const ms = Math.round(performance.now() - t0);
+          const ct = res.headers.get('content-type') || '(なし)';
+          const raw = await res.text();
+          log.push(`[試行] ${a.note}\n  URL : ${a.url}\n  HTTP: ${res.status} ${res.statusText} (${ms}ms)\n  Content-Type: ${ct}`);
+          // HTMLが返る / 404 = この経路には送り先が無い（配信版や古いローカルサーバー）→ 次の経路へ
+          if (ct.includes('html') || raw.trim().startsWith('<') || (res.status === 404 && a.url.startsWith('/api/'))) {
+            log.push('  ⚠️ QIRAに届いていません（この経路には送り先がありません）。\n');
+            continue;
+          }
+          outEl.innerHTML = `${res.ok ? '<span class="tag-ok">✅ 送信しました</span>' : '<span class="tag-err">❌ QIRAが受け付けませんでした</span>'}: ${escapeHtml(a.note)}\n` +
+                            `<span style="color:#484f58">HTTP ${res.status} ${res.statusText} / ${escapeHtml(ct)} / ${ms}ms</span>\n\n` +
+                            '送った内容:\n' + escapeHtml(JSON.stringify(JSON.parse(body), null, 2)) +
+                            '\n\nQIRAの返事:\n' + escapeHtml(raw || '（空）');
+          stEl.innerHTML = res.ok ? `<span class="tag-ok">✅ ${res.status}</span>` : `<span class="tag-err">❌ ${res.status}</span>`;
+          tsEl.textContent = '送信時刻: ' + ts();
+          return;
+        } catch (e) {
+          log.push(`[試行] ${a.note}\n  URL : ${a.url}\n  ❌ ${e.name}: ${e.message}\n  ${diagnose(e, a.url)}\n`);
+        }
+      }
+      stEl.innerHTML = '<span class="tag-err">❌ すべての経路で失敗</span>';
+      outEl.innerHTML = '<span class="tag-err">送れませんでした。試行ログ：</span>\n\n' + escapeHtml(log.join('\n'));
+      tsEl.textContent = '送信時刻: ' + ts();
+    } finally {
+      btn.disabled = false;
+    }
+  };
 
   async function checkAll() {
     await Promise.all(['health','state','result'].map(k => fetchEndpoint(k)));

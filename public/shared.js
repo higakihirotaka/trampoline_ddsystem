@@ -135,11 +135,98 @@ export function calcFinalScore(qualPre, final, finalScoreMode) {
 }
 
 /**
+ * 1本の演技の得点（officialTotal）。棄権（dns）の演技は得点なし（null）。
+ * 棄権の登録は、前に確定した得点を残したまま行われることがあるため、officialTotal だけを見てはいけない。
+ * @param {object|null} result  Firestore result document data
+ * @returns {number|null}
+ */
+export function routineTotal(result) {
+  if (!result || result.dns === true) return null;
+  return result.officialTotal ?? null;
+}
+
+/**
+ * 予選の棄権（順位の対象外）か。予選の演技がどれも得点なしで、どれかが棄権のとき。
+ * 1本でも得点があれば棄権ではなく、残りの得点で順位を付ける（ベスト採用ならその1本、合計採用なら棄権の演技は0点）。
+ * @param {object|null} pre1r
+ * @param {object|null} pre2r
+ * @param {number} numPre  予選本数
+ * @returns {boolean}
+ */
+export function isQualifyingDns(pre1r, pre2r, numPre) {
+  const rs = numPre >= 2 ? [pre1r, pre2r] : [pre1r];
+  return rs.some(r => r?.dns === true) && rs.every(r => routineTotal(r) == null);
+}
+
+/**
+ * 「修正中」の得点か。CJP が「修正」を押して確定を外し、まだ確定し直していないもの
+ * （published:false で、前に確定した合計点 officialTotal が残っている。合計点は確定のときだけ保存される）。
+ * 印刷用の順位表・会場ディスプレイ・決勝の演技順は、確定（published）した得点だけを使うので、
+ * 修正中の得点は「得点なし」になる（リアルタイムスコアだけは前の確定値を使う）。
+ * 確定し忘れに気づけるよう、各画面で警告を出すのに使う。
+ * @param {object|null} r  results ドキュメント
+ * @returns {boolean}
+ */
+export function isRevisingResult(r) {
+  return !!r && r.published === false && r.officialTotal != null && r.dns !== true;
+}
+
+const ROUND_LABELS = { pre1: '予選1', pre2: '予選2', final: '決勝' };
+const genderRank = g => g === '男子' ? 0 : g === '女子' ? 1 : 2;   // 男子→女子（順位表と同じ）
+
+/**
+ * 修正中の得点を、警告に出す形の一覧にする。
+ * @param {object[]} results   results ドキュメントの配列（修正中以外が混ざっていてもよい）
+ * @param {object[]} athletes  選手（id, name1, name2, type, class, gender, order）
+ * @param {object} [opt]
+ * @param {Function} [opt.athleteFilter]  対象にする選手（省略時は全員）
+ * @param {string[]} [opt.rounds]         対象にするラウンド（省略時は全部）
+ * @returns {{athleteId:string, round:string, name:string, cls:string, gender:string, roundLabel:string, total:number}[]}
+ *          選手の登録順→ラウンド順。選手名簿にいない結果は除く。
+ */
+export function listRevisingResults(results, athletes, opt = {}) {
+  const byId = new Map(athletes.map(a => [a.id, a]));
+  const roundOrder = ['pre1', 'pre2', 'final'];
+  return results
+    .filter(r => isRevisingResult(r) && byId.has(r.athleteId)
+      && (!opt.rounds || opt.rounds.includes(r.round))
+      && (!opt.athleteFilter || opt.athleteFilter(byId.get(r.athleteId))))
+    .map(r => {
+      const a = byId.get(r.athleteId);
+      const name = a.type === 'synchro' && a.name2 ? `${a.name1 || ''} / ${a.name2}` : (a.name1 || '');
+      return { athleteId: r.athleteId, round: r.round, name, cls: a.class || a.category || '', gender: a.gender || '',
+        roundLabel: ROUND_LABELS[r.round] || r.round, total: r.officialTotal, _order: Number(a.order) || 0 };
+    })
+    .sort((x, y) => x.cls.localeCompare(y.cls, 'ja') || genderRank(x.gender) - genderRank(y.gender) || x._order - y._order
+      || roundOrder.indexOf(x.round) - roundOrder.indexOf(y.round))
+    .map(({ _order, ...rest }) => rest);
+}
+
+/**
+ * タイブレーク（同点のときの順位の決め方）の項目と、既定の順番。
+ *   sum  = 2本の合計（予選がベスト採用・2本のときだけ使う。合計採用・1本・決勝では、使わない）
+ *   tof  = T（個人=ToF / シンクロ=Syn）
+ *   hd   = H（水平移動）
+ *   diff = D（難度）
+ * 既定は TR2025 §4.4.4: 2本合計 → T → H → D（これまでの決め方）。
+ * クラスごとの設定は classRules[種目][クラス].tbOrder（使う項目を、優先する順に並べた配列。空なら同点のまま）。
+ */
+export const TB_KEYS = ['sum', 'tof', 'hd', 'diff'];
+export const DEFAULT_TB_ORDER = ['sum', 'tof', 'hd', 'diff'];
+export const TB_LABELS = { sum: '2本の合計', tof: 'T（ToF / Syn）', hd: 'H（水平移動）', diff: 'D（難度）' };
+/** クラスのルールから、タイブレークの順番を取り出す（未設定・不正なら既定） */
+export function tbOrderOf(rule) {
+  const o = rule?.tbOrder;
+  if (!Array.isArray(o)) return DEFAULT_TB_ORDER.slice();
+  return [...new Set(o.filter(k => TB_KEYS.includes(k)))];
+}
+
+/**
  * ランキング用ソート比較関数（降順、null 末尾）
- * TR2025 §4.4.4: 主スコア → 2本合計（best採用時のみ）→ T → H → D
+ * 主スコア → タイブレーク（エントリの tbOrder の順。無ければ既定: 2本合計 → T → H → D）
  *
  * 各エントリは以下を持つこと:
- *   { qualScore: number|null, tbSum: number|null, tb: { tof, hd, diff } }
+ *   { qualScore: number|null, tbSum: number|null, tb: { tof, hd, diff }, tbOrder?: string[] }
  *
  * @returns {number}  負 = a が上位
  */
@@ -151,11 +238,11 @@ export function compareRankEntries(a, b) {
   const as2 = Math.round(a.qualScore * 1000) / 1000;
   const bs2 = Math.round(b.qualScore * 1000) / 1000;
   if (bs2 !== as2) return bs2 - as2;
-  // ② 2本合計（best採用時のみ; total採用時は tbSum = null なので skip）
-  if (a.tbSum != null && b.tbSum != null && Math.abs(b.tbSum - a.tbSum) > 1e-9) return b.tbSum - a.tbSum;
-  // ③ T（個人=ToF / シンクロ=Syn）→ H → D
-  for (const k of ['tof', 'hd', 'diff']) {
-    const va = a.tb?.[k], vb = b.tb?.[k];
+  // ② タイブレーク（クラスの設定の順）
+  for (const k of (a.tbOrder || b.tbOrder || DEFAULT_TB_ORDER)) {
+    // 2本合計: ベスト採用・2本のときだけ（合計採用・1本・決勝では tbSum = null なので skip）
+    const va = k === 'sum' ? a.tbSum : a.tb?.[k];
+    const vb = k === 'sum' ? b.tbSum : b.tb?.[k];
     if (va != null && vb != null && Math.abs(vb - va) > 1e-9) return vb - va;
   }
   return 0;
@@ -177,6 +264,85 @@ export function assignRanks(entries) {
     r.rank = compareRankEntries(r, prev) === 0 ? prev.rank : idx + 1;
   });
   return entries;
+}
+
+// ============================================================
+// 団体の順位（予選のみ）
+// 印刷用の順位表（ranking.html）・会場ディスプレイ（display.html）・リアルタイムスコア（board.js）で同じ計算を使う
+// ============================================================
+
+const TEAM_ZERO = Object.freeze({ total: 0, T: 0, H: 0, D: 0 });
+
+/**
+ * 団体の計算に使う、1本の演技の得点（Firestore の result から）。棄権（dns）・未実施は全部0。
+ * @param {object|null} r  result document data
+ * @returns {{ total:number, T:number, H:number, D:number }}
+ */
+export function teamRoutineComp(r) {
+  if (!r || r.dns === true) return TEAM_ZERO;
+  return { total: r.officialTotal ?? 0, T: r.tof ?? 0, H: r.hd?.total ?? 0, D: r.officialD ?? 0 };
+}
+
+/** 団体の比べ方: 団体得点（小数第3位で比べる）→ T → H → D。個人の compareRankEntries と同じ考え方 */
+export function compareTeams(a, b) {
+  const as3 = Math.round(a.score * 1000) / 1000, bs3 = Math.round(b.score * 1000) / 1000;
+  if (bs3 !== as3) return bs3 - as3;
+  for (const k of ['T', 'H', 'D']) if (Math.abs(b[k] - a[k]) > 1e-9) return b[k] - a[k];
+  return 0;
+}
+
+/**
+ * 団体の得点と順位を付ける。上位3名の合計。
+ *  ・ベスト方式: 選手ごとに2本のうち良い方（同点なら1本目）を採用し、その上位3名
+ *  ・合計方式:   1本目の上位3名 ＋ 2本目の上位3名
+ * 同点のときに使う T・H・D は、得点に数えた3名（の数えた本）の T・H・D の合計。得点・T・H・D がすべて同じなら同順位。
+ * 3位の選手が同点で、どちらを数えても団体得点が同じときは、T → H → D の大きい方を数える。
+ *
+ * 各メンバーには p1 / p2（teamRoutineComp の形）を入れて渡す。ほかの項目（名前など）はそのまま残る。
+ * 付け足すもの:
+ *   メンバー: ベスト方式 → score, T, H, D, adopt（採用した本 1/2）, counted（上位3名か）
+ *             合計方式   → c1, c2（その本が上位3名に入ったか）
+ *             メンバーは、ベスト方式は採用点の高い順、合計方式は2本の合計の高い順に並べ替える
+ *   チーム:   score, T, H, D, rank。チームは順位の順に並べ替えて返す
+ * @param {Array<{ members: Array<{ p1, p2 }> }>} teams
+ * @param {'best'|'total'} scoreMode
+ * @returns {Array} 同じチームの配列（並べ替え済み）
+ */
+export function rankTeamList(teams, scoreMode) {
+  // 1本の得点の高い順（同点なら T → H → D の大きい順）
+  const byComp = pick => (a, b) => { const x = pick(a), y = pick(b); return (y.total - x.total) || (y.T - x.T) || (y.H - x.H) || (y.D - x.D); };
+  const sum = (list, pick) => {
+    const r = { total: 0, T: 0, H: 0, D: 0 };
+    for (const m of list) { const c = pick(m); r.total += c.total; r.T += c.T; r.H += c.H; r.D += c.D; }
+    return r;
+  };
+  for (const t of teams) {
+    const ms = t.members;
+    for (const m of ms) { m.p1 ||= TEAM_ZERO; m.p2 ||= TEAM_ZERO; }
+    let tot;
+    if (scoreMode === 'best') {
+      for (const m of ms) {
+        const use2 = m.p2.total > m.p1.total, ad = use2 ? m.p2 : m.p1;
+        Object.assign(m, { score: ad.total, T: ad.T, H: ad.H, D: ad.D, adopt: use2 ? 2 : 1, _ad: ad });
+      }
+      ms.sort(byComp(m => m._ad));
+      ms.forEach((m, i) => { m.counted = i < 3; });
+      tot = sum(ms.slice(0, 3), m => m._ad);   // 数えた3名の、採用した本
+      ms.forEach(m => { delete m._ad; });
+    } else {
+      const top1 = [...ms].sort(byComp(m => m.p1)).slice(0, 3);
+      const top2 = [...ms].sort(byComp(m => m.p2)).slice(0, 3);
+      const in1 = new Set(top1), in2 = new Set(top2);
+      ms.forEach(m => { m.c1 = in1.has(m); m.c2 = in2.has(m); });
+      const s1 = sum(top1, m => m.p1), s2 = sum(top2, m => m.p2);
+      tot = { total: s1.total + s2.total, T: s1.T + s2.T, H: s1.H + s2.H, D: s1.D + s2.D };
+      ms.sort((a, b) => (b.p1.total + b.p2.total) - (a.p1.total + a.p2.total));
+    }
+    Object.assign(t, { score: tot.total, T: tot.T, H: tot.H, D: tot.D });
+  }
+  teams.sort(compareTeams);
+  teams.forEach((t, i) => { t.rank = i > 0 && compareTeams(t, teams[i - 1]) === 0 ? teams[i - 1].rank : i + 1; });
+  return teams;
 }
 
 // ============================================================
@@ -422,6 +588,120 @@ export function filterHiddenJudgeRosterGroups(groups, hiddenLeafKeys) {
   if (!hiddenLeafKeys || !hiddenLeafKeys.length) return groups;
   const hidden = new Set(hiddenLeafKeys);
   return groups.filter(g => !g.leafKeys.every(k => hidden.has(k)));
+}
+
+// ============================================================
+//  審判配置（judge_config.html）: 名簿・進行表・重複の確認
+// ============================================================
+
+/** 審判配置の台（進行表の列） */
+export const JUDGE_PANELS = ['A', 'B'];
+
+/**
+ * 同じ人かどうかを比べるための名前のキー。全角・半角をそろえ、空白（全角空白も）をすべて取る。
+ * 「山本 宜史」と「山本宜史」は同じ人として扱う。
+ */
+export function judgeNameKey(name) {
+  return String(name ?? '').normalize('NFKC').replace(/\s+/g, '');
+}
+
+/** 審判配置の「枠」（種目・クラス・性別・予選/決勝）を、種目をまたいで一意に表すキー */
+export function judgeBlockKey(type, cls, gender, round) {
+  return `${type}::${cls}::${gender}::${round}`;
+}
+
+/** 役割キーの並び順（CJP → E1… → H5・H6 → D7・D8） */
+export function judgeRoleRank(key) {
+  const m = String(key).match(/^([ehd])(\d+)$/);
+  if (key === 'cjp') return 0;
+  if (!m) return 999;
+  return ({ e: 100, h: 200, d: 300 })[m[1]] + Number(m[2]);
+}
+
+/**
+ * 審判の重なりを探す。
+ *   dup:  同じ枠（まとめた枠を含む）の中で、同じ人が2つ以上の役割に入っている
+ *   time: 進行表で時間が重なる、別の枠（別の台）に同じ人が入っている
+ * units: [{ id, assign: { 役割キー: 氏名 }, panel?, start?, span? }]
+ *   panel が null / undefined の枠は進行表に置いていないので、時間の重なりは調べない。
+ *   start は0始まりの時間帯の番号、span はその枠が続く時間帯の数。
+ * @returns {{ issues: Array, cells: Map<string, Set<'dup'|'time'>> }}  cells のキーは `${unitId}|${役割キー}`
+ */
+export function findJudgeConflicts(units) {
+  const issues = [];
+  const cells = new Map();
+  const mark = (unitId, role, kind) => {
+    const k = `${unitId}|${role}`;
+    if (!cells.has(k)) cells.set(k, new Set());
+    cells.get(k).add(kind);
+  };
+  // 枠ごとに、人 → その人が入っている役割
+  const people = units.map(u => {
+    const m = new Map();
+    for (const [role, name] of Object.entries(u.assign || {})) {
+      const key = judgeNameKey(name);
+      if (!key) continue;
+      if (!m.has(key)) m.set(key, { name: String(name).trim(), roles: [] });
+      m.get(key).roles.push(role);
+    }
+    for (const v of m.values()) v.roles.sort((a, b) => judgeRoleRank(a) - judgeRoleRank(b));
+    return m;
+  });
+  units.forEach((u, i) => {
+    for (const { name, roles } of people[i].values()) {
+      if (roles.length < 2) continue;
+      issues.push({ kind: 'dup', name, unitId: u.id, roles });
+      roles.forEach(r => mark(u.id, r, 'dup'));
+    }
+  });
+  const placed = (u) => u.panel != null && Number.isFinite(u.start) && u.span > 0;
+  for (let i = 0; i < units.length; i++) {
+    const a = units[i];
+    if (!placed(a)) continue;
+    for (let j = i + 1; j < units.length; j++) {
+      const b = units[j];
+      if (!placed(b)) continue;
+      if (!(a.start < b.start + b.span && b.start < a.start + a.span)) continue;
+      for (const [key, pa] of people[i]) {
+        const pb = people[j].get(key);
+        if (!pb) continue;
+        issues.push({ kind: 'time', name: pa.name, a: { unitId: a.id, roles: pa.roles }, b: { unitId: b.id, roles: pb.roles } });
+        pa.roles.forEach(r => mark(a.id, r, 'time'));
+        pb.roles.forEach(r => mark(b.id, r, 'time'));
+      }
+    }
+  }
+  return { issues, cells };
+}
+
+/**
+ * 進行表の枠を、同じ台で時間が重ならないように置けるか。
+ * items: [{ panel, start, span }]、ignore: 調べない（動かしている）item
+ */
+export function canPlaceJudgeItem(items, panel, start, span, slots, ignore = null) {
+  if (start < 0 || span < 1 || start + span > slots) return false;
+  return !items.some(it => it !== ignore && it.panel === panel && start < it.start + it.span && it.start < start + span);
+}
+
+/**
+ * 審判構成画面（judge_roster.html）の表示順を、進行表から作る。
+ * 進行表の枠を「始まる時間帯 → 台」の順に並べ、そのあとに進行表に置いていない枠を、渡した順のまま続ける。
+ * @param {Array<{ panel, start, blocks: string[] }>} items  blocks は judgeBlockKey の配列
+ * @param {string[]} unplacedKeys  進行表に置いていない枠（judgeBlockKey）
+ * @returns {{ individual: string[], synchro: string[] }}  judgeRosterLeafKey の配列（種目ごと）
+ */
+export function rosterOrderFromSchedule(items, unplacedKeys = []) {
+  const sorted = [...items].sort((a, b) => (a.start - b.start) || (JUDGE_PANELS.indexOf(a.panel) - JUDGE_PANELS.indexOf(b.panel)));
+  const out = { individual: [], synchro: [] };
+  const seen = new Set();
+  for (const key of [...sorted.flatMap(it => it.blocks || []), ...unplacedKeys]) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [type, cls, gender, round] = key.split('::');
+    if (!out[type]) out[type] = [];
+    out[type].push(judgeRosterLeafKey(cls, gender, round));
+  }
+  return out;
 }
 
 // ============================================================
