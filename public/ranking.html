@@ -761,7 +761,7 @@
         // S1-S10, L
         let skillCells = '';
         if (res) {
-          const { skills, land } = skillEDeductions(res);   // CJP保存値(officialEPerSkill)。scoring.js（詳細版と同じ）
+          const { skills, land } = skillEDeductions(res);   // CJP保存値(officialEPerSkill)。scoring.js
           const vLimit = res.validCount ?? 10;  // 中断時の有効本数
           const isSyn = fType === 'synchro';
           // CJP画面「Med」行と同じ書式: シンクロ=(×10).toFixed(2) / 個人=round(×10)
