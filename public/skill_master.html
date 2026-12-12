@@ -118,6 +118,8 @@
             background: #323232; color: white; padding: 10px 22px; border-radius: 8px;
             font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 200; white-space: nowrap; }
         .toast.show { opacity: 1; }
+        .history-link { font-size: 0.85rem; font-weight: 600; color: #1a73e8; text-decoration: none; border: 1px solid #c9daf5; background: #fff; border-radius: 8px; padding: 7px 12px; white-space: nowrap; }
+        .history-link:hover { background: #edf3fc; }
     </style>
 </head>
 <body>
@@ -129,6 +131,7 @@
             <span id="user-name"></span>としてログイン中
             <button id="logout-btn" class="logout-btn">ログアウト</button>
         </div>
+        <a class="history-link" href="skill_history.html">🕒 編集履歴</a>
         <button class="btn-add" onclick="toggleAddPanel()">＋ 技を追加</button>
     </div>
 
@@ -260,6 +263,10 @@
     import { db } from "./firebase-config.js";
     import { collection, getDocs, getDoc, setDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { ensureAdmin, logout } from './auth.js';
+    import { logSkillChanges, diffSkill, pickSkill } from './skill_history.js';
+    let currentUser = null;   // 編集履歴に残す人
+    const logChanges = entries => logSkillChanges(db, currentUser, entries);
+    let savedOrderMap = {};   // 最後に保存した表示順（並び順の履歴用）
 
     let skills = [];
     let editingId = null;   // 現在編集中の行ID
@@ -306,6 +313,7 @@
         });
 
         savedOrder = skills.map(s => s.id);
+        savedOrderMap = Object.fromEntries(skills.map(s => [s.id, s.displayOrder ?? null]));
         document.getElementById('loading').style.display = 'none';
         document.getElementById('skill-table').style.display = '';
         render();
@@ -374,6 +382,7 @@
         try {
             await setDoc(doc(db, 'skillMaster', nextId), data);
             touchSkillMasterVersion();
+            logChanges([{ action: 'add', skillId: nextId, symbol, before: null, after: pickSkill(data) }]);
             skills.push({ id: nextId, ...data });
             skills.sort((a, b) => skillSortKey(a) - skillSortKey(b));
             document.getElementById('add-panel').style.display = 'none';
@@ -609,6 +618,12 @@
             }
             await Promise.all(batch);
             touchSkillMasterVersion();
+            {
+                const before = {}, after = {};
+                skills.forEach(s => { if ((savedOrderMap[s.id] ?? null) !== (s.displayOrder ?? null)) { before[s.id] = savedOrderMap[s.id] ?? null; after[s.id] = s.displayOrder ?? null; } });
+                if (Object.keys(after).length) logChanges([{ action: 'order', symbol: `${Object.keys(after).length}技`, before, after }]);
+                savedOrderMap = Object.fromEntries(skills.map(s => [s.id, s.displayOrder ?? null]));
+            }
             savedOrder = skills.map(s => s.id);
             orderDirty = false;
             document.getElementById('order-save-bar').classList.remove('visible');
@@ -725,6 +740,7 @@
             touchSkillMasterVersion();
 
             const idx = skills.findIndex(s => s.id === id);
+            { const d = diffSkill(skills[idx], { ...skills[idx], ...data }); if (d) logChanges([{ action: 'edit', skillId: id, symbol: newSymbol, ...d }]); }
             if (idx >= 0) {
                 skills[idx] = { ...skills[idx], symbol: newSymbol, displaySymbol: newDisplaySymbol, dd: newDd, isTriple: newIsTriple, dJudgeOnly: newDJudgeOnly, direction: newDirection, somersaultType: newSomersault, note: newNote, symbolEn: newSymbolEn, noteEn: newNoteEn };
             }
@@ -784,6 +800,7 @@
             await Promise.all(targets.map(t => setDoc(doc(db, 'skillMaster', t.sk.id),
                 { ...(t.symbolEn ? { symbolEn: t.symbolEn } : {}), ...(t.noteEn ? { noteEn: t.noteEn } : {}) }, { merge: true })));
             touchSkillMasterVersion();
+            logChanges(targets.map(t => { const d = diffSkill(t.sk, { ...t.sk, ...(t.symbolEn ? { symbolEn: t.symbolEn } : {}), ...(t.noteEn ? { noteEn: t.noteEn } : {}) }); return d && { action: 'bulk', skillId: t.sk.id, symbol: t.sk.symbol, note: '英語の既定値を入力', ...d }; }));
             targets.forEach(t => { if (t.symbolEn) t.sk.symbolEn = t.symbolEn; if (t.noteEn) t.sk.noteEn = t.noteEn; });
             render();
             alert(`入力しました（Symbol（英）${nSym}技、注釈（英）${nNote}技）。`);
@@ -796,13 +813,17 @@
     window.bulkCopySymbolToDisplay = async function() {
         const targets = skills.filter(s => !s.displaySymbol || s.displaySymbol === s.symbol);
         if (!confirm(`表示用が未設定の ${targets.length} 件にSymbolをコピーします。\nよろしいですか？`)) return;
+        const logs = [];
         const updates = skills.map(s => {
             const val = s.displaySymbol || s.symbol;
+            const d = diffSkill(s, { ...s, displaySymbol: val });
+            if (d) logs.push({ action: 'bulk', skillId: s.id, symbol: s.symbol, note: 'Symbolを表示用にコピー', ...d });
             s.displaySymbol = val;
             return setDoc(doc(db, 'skillMaster', s.id), { displaySymbol: val }, { merge: true });
         });
         await Promise.all(updates);
         touchSkillMasterVersion();
+        logChanges(logs);
         alert(`${skills.length}件を更新しました`);
         render();
     };
@@ -828,6 +849,7 @@
         try {
             await deleteDoc(doc(db, 'skillMaster', id));
             touchSkillMasterVersion();
+            logChanges([{ action: 'delete', skillId: id, symbol: skill.symbol, before: pickSkill(skill), after: null }]);
             skills = skills.filter(s => s.id !== id);
             render();
         } catch (e) {
@@ -838,11 +860,13 @@
 
     window.autoAssignSoma = async function() {
         if (!confirm('Symbolの先頭数字から宙系を自動判定して一括更新します。\n4始まり→1回宙、8始まり→2回宙、12始まり→3回宙、16始まり→4回宙\nよろしいですか？')) return;
-        const updates = [];
+        const updates = [], somaLogs = [];
         for (const s of skills) {
             if (s.direction === '基礎技') continue; // 基礎技の「開始姿勢」は自動割当の対象外（維持する）
             const soma = detectSomaType(s.symbol);
             if (soma !== (s.somersaultType || '')) {
+                const d = diffSkill(s, { ...s, somersaultType: soma });
+                if (d) somaLogs.push({ action: 'bulk', skillId: s.id, symbol: s.symbol, note: '宙系を自動判定', ...d });
                 s.somersaultType = soma;
                 updates.push(setDoc(doc(db, 'skillMaster', s.id), { somersaultType: soma }, { merge: true }));
             }
@@ -850,6 +874,7 @@
         if (updates.length === 0) { alert('変更対象なし'); return; }
         await Promise.all(updates);
         touchSkillMasterVersion();
+        logChanges(somaLogs);
         alert(`${updates.length}件を更新しました`);
         render();
     };
@@ -860,6 +885,7 @@
         const targets = skills.filter(s => s.direction === '基礎技' && !POSTURES.includes(s.somersaultType || ''));
         if (targets.length === 0) { alert('対象なし（すべての基礎技に開始姿勢が設定済みです）'); return; }
         if (!confirm(`開始姿勢が未設定の基礎技 ${targets.length} 件に「スタンドから」を設定します。\n（すでに 腰から/腹から/背から 等が設定済みのものは変更しません）\nよろしいですか？`)) return;
+        const postureLogs = targets.map(s => { const d = diffSkill(s, { ...s, somersaultType: 'スタンドから' }); return d && { action: 'bulk', skillId: s.id, symbol: s.symbol, note: '基礎技の開始姿勢を設定', ...d }; });
         const updates = targets.map(s => {
             s.somersaultType = 'スタンドから';
             return setDoc(doc(db, 'skillMaster', s.id), { somersaultType: 'スタンドから' }, { merge: true });
@@ -867,6 +893,7 @@
         try {
             await Promise.all(updates);
             touchSkillMasterVersion();
+            logChanges(postureLogs);
             alert(`${targets.length}件の基礎技に「スタンドから」を設定しました`);
             render();
         } catch (e) {
@@ -880,6 +907,7 @@
     // 以前はこのガードが無く、未ログイン状態（Firestoreルール上 write は request.auth != null 必須）
     // でも画面自体は開けてしまい、追加操作だけがpermission-deniedで失敗する不具合があった。
     ensureAdmin(user => {
+        currentUser = user;
         document.getElementById('auth-info').style.display = 'flex';
         document.getElementById('user-name').textContent = user.displayName || user.email;
         document.getElementById('logout-btn').onclick = logout;

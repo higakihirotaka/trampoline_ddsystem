@@ -60,6 +60,7 @@
         .dup-actions .cancel { background: #eceff1; color: #455a64; }
         .dup-actions .go { background: #5c6bc0; color: #fff; }
         .dup-actions button:disabled { opacity: 0.5; cursor: default; }
+        .no-event-note { font-size: 0.85rem; color: #7a4800; background: #fff3dc; border-radius: 8px; padding: 10px 12px; text-align: left; line-height: 1.6; }
     </style>
 </head>
 <body>
@@ -75,11 +76,16 @@
             テスト大会も表示する
         </label>
     </div>
+    <p id="no-event-note" class="no-event-note" hidden>編集できる大会が、まだありません。<br>手伝う大会がある場合は、システム管理者に権限を付けてもらってください。新しい大会は、下の「新規大会を作成」から作れます。</p>
     <button class="btn btn-primary" onclick="goMenu()">管理メニュー（ポータル）を開く</button>
     <hr class="divider">
     <button class="btn btn-create" onclick="createTournament()">＋ 新規大会を作成</button>
     <button class="btn btn-duplicate" id="btn-duplicate" onclick="duplicateTournament()">⧉ 選択中の大会を複製</button>
     <a class="btn btn-outline" href="flight_timer.html">🎬 トランポリン動画検証システム</a>
+    <div id="owner-tools" hidden>
+        <hr class="divider">
+        <a class="btn btn-outline" href="access_admin.html">🔐 権限管理（システム管理者）<span id="req-badge"></span></a>
+    </div>
 </div>
 
 <!-- 大会の複製: 新しい大会名と、コピーする項目を選ぶ -->
@@ -114,7 +120,7 @@
 <script type="module">
     import { doc, collection, setDoc, serverTimestamp, getDoc, getDocs, writeBatch, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { liveFirestore } from "./live_doc.js";
-    import { ensureAdmin, getTournaments } from './auth.js';
+    import { ensureAdmin, getTournaments, canEditEvent, isAllEvents, clearAccessCache } from './auth.js';
     import { db } from "./firebase-config.js";
 
     function isPastTournament(tour) {
@@ -131,7 +137,19 @@
         return opt;
     }
 
-    let _allTours = [];   // 取得した全大会（フィルタ切替で再フェッチしないよう保持）
+    let _allTours = [];   // 取得した全大会（フィルタ切替で再フェッチしないよう保持）。権限のある大会だけ
+    let access = null;    // ログインしている人の権限（auth.js の loadAccess）
+
+    // 新しい大会のドキュメントを作る。全大会を編集できる人でなければ、同じまとめ書きで自分の権限（期限なし）も作る
+    // （ルール: 利用者は、自分の権限と一緒でなければ大会を作れない）
+    async function createTournamentDoc(newRef, data) {
+        if (isAllEvents(access)) { await setDoc(newRef, data); return; }
+        const b = writeBatch(db);
+        b.set(newRef, data);
+        b.set(doc(db, 'grants', `${newRef.id}__${access.email}`), { eventId: newRef.id, email: access.email, until: null, grantedAt: serverTimestamp(), grantedBy: 'creator' });
+        await b.commit();
+        clearAccessCache();
+    }
 
     // 大会名に「テスト」を含むか（テスト大会判定）
     function isTestTournament(tour) {
@@ -193,7 +211,7 @@
         startStage('tours');
         try {
             const list = await getTournaments();
-            _allTours = list;
+            _allTours = list.filter(t => canEditEvent(access, t.id));
             renderTournaments();
             finishLoading();   // タイムアウトのあとで読めた場合も、そのまま一覧を出す
         } catch (e) {
@@ -210,7 +228,8 @@
         select.innerHTML = '';
 
         if (tournaments.length === 0) {
-            select.innerHTML = `<option value="">${_allTours.length ? '表示できる大会がありません' : '登録された大会がありません'}</option>`;
+            select.innerHTML = `<option value="">${_allTours.length ? '表示できる大会がありません' : (isAllEvents(access) ? '登録された大会がありません' : '編集できる大会がありません')}</option>`;
+            if (!_allTours.length && !isAllEvents(access)) document.getElementById('no-event-note').hidden = false;
             return;
         }
 
@@ -251,7 +270,7 @@
         if (!name?.trim()) return;
         try {
             const newRef = doc(collection(db, 'tournaments'));
-            await setDoc(newRef, {
+            await createTournamentDoc(newRef, {
                 name: name.trim(),
                 startDate: '',
                 createdAt: serverTimestamp(),
@@ -353,7 +372,7 @@
         const newRef = doc(collection(db, 'tournaments'));
         const newId = newRef.id;
         say('新しい大会を作成中…');
-        await setDoc(newRef, newData);
+        await createTournamentDoc(newRef, newData);
         onCreated(newId);
 
         const ops = [];
@@ -411,8 +430,16 @@
     document.getElementById('show-test').addEventListener('change', renderTournaments);
 
     startStage('admin');
-    ensureAdmin(user => {
+    ensureAdmin((user, a) => {
+        access = a;
         document.getElementById('welcome-message').textContent = `ようこそ、${user.displayName || user.email}さん`;
+        if (a.owner) {
+            document.getElementById('owner-tools').hidden = false;
+            // 承認待ちの申請の数
+            getDocs(query(collection(db, 'accessRequests'), where('status', '==', 'pending'))).then(snap => {
+                if (snap.size) document.getElementById('req-badge').textContent = ` ・ 申請 ${snap.size}件`;
+            }).catch(() => {});
+        }
         populateTournaments();
     });
 </script>

@@ -184,11 +184,12 @@
     <a href="#after-event">大会が終わったら</a>
 
     <div class="sidebar-section">管理</div>
-    <a href="#google-account">管理者を追加する</a>
-    <a href="#google-account-share" class="sub">① 相手に送るURL</a>
-    <a href="#google-account-add" class="sub">② Firestoreに追加</a>
-    <a href="#google-account-done" class="sub">③ 完了を伝える</a>
-    <a href="#google-account-remove" class="sub">権限の削除</a>
+    <a href="#google-account">権限を管理する</a>
+    <a href="#google-account-share" class="sub">① 手伝う人を追加</a>
+    <a href="#google-account-add" class="sub">② 申請の承認</a>
+    <a href="#google-account-done" class="sub">③ 相手に伝える</a>
+    <a href="#google-account-remove" class="sub">権限を外す・旧管理者</a>
+    <a href="#skill-history" class="sub">技マスターの編集履歴</a>
     <a href="#tools">便利な道具</a>
 </nav>
 
@@ -255,7 +256,7 @@
             <tr><td>選手一覧・競技カード入力</td><td>選手・コーチ</td><td>不要</td><td>競技カード（演技構成）を入力・提出する</td></tr>
         </table>
         <div class="callout callout-info">
-            ℹ️　「ログイン必要」の画面は、管理者として登録された Google アカウントでのログインが必要です。登録のしかたは <a href="#google-account">管理者を追加する</a>。
+            ℹ️　「ログイン必要」の画面は、権限のある Google アカウントでのログインが必要です。手伝う人の追加は <a href="#google-account">権限を管理する</a>。
         </div>
     </section>
 
@@ -915,72 +916,56 @@
     <!-- ====================================================== -->
 
     <section class="section" id="google-account">
-        <h2>管理者を追加する（Googleアカウントの追加）</h2>
+        <h2>権限を管理する（手伝う人を追加する）</h2>
+        <p class="who">画面: 大会一覧 → 🔐 権限管理（システム管理者だけに出ます）</p>
 
         <h3 id="google-account-how">仕組み</h3>
-        <p>
-            管理者ログインには Google アカウントを使います。
-            ログインしたときに、Firestore の <code>admins</code> コレクションに
-            そのアカウントの <strong>UID</strong> が登録されているかを確かめ、
-            登録されている場合だけ管理者として使えます。
-        </p>
-        <div class="callout callout-info">
-            ℹ️　<strong>UID</strong> は、Firebase が各 Google アカウントに付ける番号です。
-            追加される人には、専用のページで UID を調べて送ってもらいます（次の手順）。
-        </div>
+        <table class="t">
+            <tr><th>立場</th><th>できること</th></tr>
+            <tr><td>システム管理者（1人）</td><td>すべて。利用者と、大会ごとの権限を決める。大会の削除もこの人だけ。</td></tr>
+            <tr><td>利用者</td><td>権限のある大会だけ編集できる（CJP・設定・選手・順位表など、その大会のすべて）。大会の新規作成と、技マスターの編集もできる。自分で作った大会には、自動で権限が付く。</td></tr>
+            <tr><td>旧管理者</td><td>これまでの仕組みで登録された人。整理が終わるまでは、全部の大会を編集できる。</td></tr>
+        </table>
+        <ul class="plain">
+            <li>ログインには Google アカウントを使います。権限は、その <strong>メールアドレス</strong> に付けます。</li>
+            <li>大会ごとの権限には、<strong>期限</strong>を付けられます（当日だけ手伝う人など）。期限の日の終わりを過ぎると、その大会は編集できなくなります。</li>
+            <li>この決まりはサーバー側でも守られます。画面を細工しても、権限のない大会は書き換えられません。</li>
+        </ul>
 
-        <h3 id="google-account-share">① 追加したい人に専用URLを送る</h3>
-        <p>
-            次の URL を LINE やメールなどで相手に送ってください。<br>
-            相手はそのページを開いて Google でログインするだけで、自分の UID を確かめてコピーできます。
-        </p>
-        <div class="path-block" id="share-url">https://travaults-system.web.app/request_access.html</div>
-        <button class="copy-btn" onclick="copyShareUrl()">📋 URLをコピー</button>
-        <p style="margin-top:14px;">
-            相手が手続きを終えると、<strong>メールアドレス</strong> と <strong>UID</strong> が送られてきます。
-            受け取ったら次へ進みます。
-        </p>
-        <div class="callout callout-info">
-            ℹ️　LINE の中のブラウザでは Google ログインができません。相手には Safari や Chrome で開き直してもらってください（ページにも案内があります）。
-        </div>
-
-        <h3 id="google-account-add">② 受け取った UID を Firestore に追加する</h3>
+        <h3 id="google-account-share">① 手伝う人を追加する</h3>
+        <p>方法は2つあります。</p>
         <ol class="steps">
-            <li><div>
-                <strong>Firebase Console を開く</strong><br>
-                <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>
-                を開き、プロジェクト <code>trampoline-dd-test</code> を選びます。
-            </div></li>
-            <li><div>
-                <strong>Firestore Database → admins コレクションを開く</strong><br>
-                左のメニューの <strong>Firestore Database</strong> → データのタブを開き、<code>admins</code> コレクションを選びます。
-                <div class="path-block">Firestore Database → データ → admins</div>
-            </div></li>
-            <li><div>
-                <strong>ドキュメントを追加する</strong><br>
-                <strong>「＋ ドキュメントを追加」</strong> を押し、<strong>ドキュメントID</strong> の欄に受け取った UID を貼り付けます。<br>
-                あとで分かるように、<code>name</code>（文字列）の項目に氏名を入れておくと便利です。
-                <div class="path-block">ドキュメントID: &lt;受け取ったUID&gt;<br>フィールド（任意）: name = "氏名"</div>
-                最後に <strong>「保存」</strong> を押します。
-            </div></li>
+            <li><div><strong>メールアドレスで先に登録する</strong><br>
+                <span class="scr">権限管理</span> の「利用者」タブで <span class="btn-name">＋ 利用者を追加</span> を押し、相手の Google アカウントのメールアドレス・名前・大会・期限を入れます。相手がまだ一度もログインしていなくても大丈夫です。</div></li>
+            <li><div><strong>相手にログインしてもらう（申請）</strong><br>
+                相手に次の URL を送り、Google でログインしてもらいます。権限のない人がログインすると、自動で<strong>申請</strong>が届きます（相手の画面には「利用の申請を送りました」と出ます）。
+                <div class="path-block" id="share-url">https://travaults-system.web.app/admin_login.html</div>
+                <button class="copy-btn" onclick="copyShareUrl()">📋 URLをコピー</button></div></li>
         </ol>
-        <div class="callout callout-warn">
-            ⚠️　Firebase Console での操作には、Firebase プロジェクトの編集権限が必要です。
+        <div class="callout callout-info">
+            ℹ️　LINE の中のブラウザでは Google ログインができません。相手には Safari や Chrome で開き直してもらってください。
         </div>
 
-        <h3 id="google-account-done">③ 相手に完了を伝える</h3>
-        <p>追加が終わったら、相手に連絡してください。次の URL からログインできるようになります。</p>
-        <div class="path-block">https://travaults-system.web.app/admin_login.html</div>
+        <h3 id="google-account-add">② 申請を承認する・大会を選ぶ</h3>
+        <ol class="steps">
+            <li><div>大会一覧の <span class="btn-name">🔐 権限管理</span> に「申請 N件」と出ます（メールなどの知らせは届きません）。</div></li>
+            <li><div>「申請」タブで <span class="btn-name">承認する（大会を選ぶ）</span> を押し、編集できる大会と期限を選んで <span class="btn-name">承認する</span>。</div></li>
+            <li><div>心当たりのない申請は <span class="btn-name">却下</span>。却下された人がログインすると「承認されませんでした」と出ます。</div></li>
+        </ol>
+        <p>あとから大会を足すときは「利用者」タブの <span class="btn-name">＋ 大会</span>、大会の側から人を足すときは「大会ごと」タブの <span class="btn-name">＋ 人</span>。期限は、大会の札の ✎ で変えられます。</p>
 
-        <h3 id="google-account-remove">権限の削除</h3>
-        <p>
-            管理者の権限をなくすには、Firestore の <code>admins</code> コレクションから、その UID のドキュメントを削除します。
-            次にログインしたときから、管理者として使えなくなります。
-        </p>
-        <div class="callout callout-ok">
-            ✅　Firebase Authentication 側のアカウント（Users）は削除しなくても、
-            <code>admins</code> のドキュメントを消すだけで権限はなくなります。
-        </div>
+        <h3 id="google-account-done">③ 相手に伝える</h3>
+        <p>相手には「もう一度ログインしてください」と伝えます。大会一覧には、権限のある大会だけが出ます。</p>
+
+        <h3 id="google-account-remove">権限を外す・旧管理者の整理</h3>
+        <ul class="plain">
+            <li>1つの大会だけ外す: 大会の札の ×。</li>
+            <li>全部外す: 「利用者」タブの <span class="btn-name">利用者から外す</span>（その人が作った大会や、入力した得点は消えません）。</li>
+            <li>旧管理者: 「旧管理者」タブで、1人ずつ <span class="btn-name">利用者に移す</span>（大会を選ぶ）か、<span class="btn-name">旧権限を外す</span>。メールアドレスは、その人が一度ログインすると表示されます。</li>
+        </ul>
+
+        <h3 id="skill-history">技マスターの編集履歴</h3>
+        <p>技マスターは全大会共通で、利用者なら誰でも直せます。そのため、誰が・いつ・どの技を・どう変えたかが残ります。<span class="scr">技マスター</span> → <span class="btn-name">🕒 編集履歴</span> で見られ、間違った変更は <span class="btn-name">元に戻す</span> で1件ずつ戻せます。</p>
     </section>
 
     <section class="section" id="tools">

@@ -139,6 +139,7 @@
         <div class="top-row">
             <a href="admin_index.html">← 大会一覧</a>
             <span class="sp"></span>
+            <a href="access_admin.html" id="owner-link" hidden>権限管理</a>
             <a href="readme.html">使い方（Readme）</a>
             <span id="user" class="user"></span>
             <button id="logout-btn" type="button" hidden>ログアウト</button>
@@ -395,8 +396,9 @@
         render(tour);
     }
 
-    ensureAdmin(user => {
+    ensureAdmin((user, access) => {
         document.getElementById('user').textContent = user.displayName || user.email;
+        if (access?.owner) document.getElementById('owner-link').hidden = false;
         const btn = document.getElementById('logout-btn');
         btn.hidden = false;
         btn.onclick = logout;

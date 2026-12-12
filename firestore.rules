@@ -2,23 +2,54 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ログイン済み(request.auth != null)であることに加え、そのUIDが admins コレクションに
-    // 登録済みであることを確認する。これまで「ログインさえしていれば誰でも書込可」に
-    // なっていた各ルールを、これに差し替えて「登録済み管理者のみ」に絞る。
-    function isAdmin() {
-      return request.auth != null
-          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    // ================= 権限の考え方 =================
+    // ・システム管理者（1人だけ。UID で固定）: すべてできる。利用者・大会ごとの権限・申請を管理する。大会の削除もこの人だけ。
+    // ・旧管理者（admins/{uid} がある人）: これまでどおり、全大会を編集できる（権限管理と大会の削除はできない）。
+    //     システム管理者が権限管理ページで1人ずつ「利用者」に移すか外すまでの、つなぎ。
+    // ・利用者（staff/{メールアドレス} がある人）: 大会を新しく作れる・技マスターを直せる。
+    //     大会の編集は、権限（grants/{大会ID}__{メールアドレス}）を持つ大会だけ。期限（until）を過ぎた権限は無効。
+    // ・ログインしていない人: これまでどおり（読むのは自由。審判の入力・選手の提出・会場ディスプレイの接続状況だけ書ける）。
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.uid == 'uAmSUZPKqBa6T3i4X5tabNmgJ4v1'; }
+    function isLegacyAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // 全大会を編集できる人
+    function isAdmin() { return isOwner() || isLegacyAdmin(); }
+    // Google で確かめたメールアドレス（小文字）
+    function hasEmail() {
+      return signedIn() && request.auth.token.email is string && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isStaff() {
+      return hasEmail() && exists(/databases/$(database)/documents/staff/$(myEmail()));
+    }
+    function grantPath(eid) { return /databases/$(database)/documents/grants/$(eid + '__' + myEmail()); }
+    function grantValid(eid) {
+      return exists(grantPath(eid))
+          && (get(grantPath(eid)).data.get('until', null) == null || request.time < get(grantPath(eid)).data.until);
+    }
+    // その大会を編集できるか
+    function canEdit(eid) { return isAdmin() || (isStaff() && grantValid(eid)); }
+    // 大会に関係なく、利用者として使えるか（大会の作成・技マスター）
+    function canUse() { return isAdmin() || isStaff(); }
 
     // ---- 大会設定・選手データ ----
-    // 読込自由、書込は管理者のみ
     match /tournaments/{eventId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow update: if canEdit(eventId);
+      // 作成: 全大会を編集できる人か、利用者（同じまとめ書きで、自分の権限 grants/{大会ID}__{自分} も作る）
+      allow create: if isAdmin()
+          || (isStaff() && existsAfter(/databases/$(database)/documents/grants/$(eventId + '__' + myEmail())));
+      allow delete: if isOwner();
+
+      // チーム・所属別リンク・live・公開データ など、大会の下のデータ
+      match /{sub}/{docId=**} {
+        allow read: if true;
+        allow write: if canEdit(eventId);
+      }
 
       match /athletes/{athleteId} {
-        allow read: if true;
-        allow write: if isAdmin();
         // 未ログイン（選手）: 提出ステータスとふりがなのみ更新可
         allow update: if request.auth == null
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -26,10 +57,8 @@ service cloud.firestore {
       }
 
       // ---- 会場ディスプレイの接続状況（操作画面の「メイン 接続中」表示用） ----
-      // 会場ディスプレイは未ログインのため、決まった項目だけ書込可（validPresence）。読込は自由、削除は管理者のみ。
+      // 会場ディスプレイは未ログインのため、決まった項目だけ書込可（validPresence）。
       match /venuePresence/{pid} {
-        allow read: if true;
-        allow write: if isAdmin();
         allow create, update: if request.auth == null && validPresence(pid);
       }
     }
@@ -50,8 +79,10 @@ service cloud.firestore {
     match /results/{resultId} {
       allow read: if true;
 
-      // 管理者（CJP）: 全フィールド書込可（確定フィールド含む）
-      allow write: if isAdmin();
+      // その大会を編集できる人（CJP）: 全フィールド書込可（確定フィールド含む）。大会（eventId）の付け替えはできない
+      allow create: if canEdit(request.resource.data.eventId);
+      allow update: if canEdit(resource.data.eventId) && request.resource.data.eventId == resource.data.eventId;
+      allow delete: if canEdit(resource.data.eventId);
 
       // 未ログイン（E/D/T/HD 審判）: 審判の入力画面が実際に書く項目（judgeKeys）だけ書込可。
       //   確定した合計・DNS・published 系などは管理者のみ。
@@ -60,25 +91,65 @@ service cloud.firestore {
           && judgeWriteAllowed();
     }
 
-    // ---- 技マスタ ----
-    // 読込自由、書込は管理者のみ
+    // ---- 技マスタ（全大会共通） ----
     match /skillMaster/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canUse();
+    }
+    // 技マスターの変更の印（meta/skillMaster）など
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if canUse();
+    }
+    // 技マスターの編集履歴: 利用者が書き足す（自分の名前で）。書き換え・削除はシステム管理者だけ
+    match /skillHistory/{hid} {
+      allow read: if canUse();
+      allow create: if canUse() && hasEmail() && request.resource.data.byEmail == myEmail();
+      allow update, delete: if isOwner();
     }
 
-    // ---- 管理者一覧 ----
-    // 誰が管理者かは引き続き公開のままだが、書込（管理者の追加・削除）は
-    // 既存の管理者のみ許可する（無関係なログインユーザーが自分を追加できないように）。
+    // ---- 権限の管理（システム管理者だけが書く。本人は自分の分だけ読める） ----
     match /admins/{uid} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow write: if isOwner();
     }
-
-    // ---- その他（将来の拡張コレクション。teams / clubLinks / publicRankings / meta 等）----
-    match /{document=**} {
-      allow read: if true;
-      allow write: if isAdmin();
+    match /staff/{email} {
+      allow read: if isOwner() || (hasEmail() && email == myEmail());
+      allow write: if isOwner();
+    }
+    match /grants/{gid} {
+      allow read: if isOwner() || (hasEmail() && resource.data.email == myEmail());
+      // 利用者が大会を新しく作るとき: 同じまとめ書きで、その大会の自分の権限（期限なし）だけ作れる
+      allow create: if isOwner()
+          || (isStaff()
+              && request.resource.data.keys().hasOnly(['eventId', 'email', 'until', 'grantedAt', 'grantedBy'])
+              && request.resource.data.email == myEmail()
+              && request.resource.data.get('until', null) == null
+              && request.resource.data.grantedBy == 'creator'
+              && gid == request.resource.data.eventId + '__' + myEmail()
+              && !exists(/databases/$(database)/documents/tournaments/$(request.resource.data.eventId))
+              && existsAfter(/databases/$(database)/documents/tournaments/$(request.resource.data.eventId)));
+      allow update, delete: if isOwner();
+    }
+    // 利用の申請: 権限のない人がログインすると、自分の申請を1件だけ作れる（作り直し・書き換えはできない）
+    match /accessRequests/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create: if hasEmail() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'requestedAt', 'status'])
+          && request.resource.data.uid == uid
+          && request.resource.data.email == myEmail()
+          && request.resource.data.status == 'pending'
+          && request.resource.data.requestedAt == request.time;
+      allow update, delete: if isOwner();
+    }
+    // ログインした人の記録（旧管理者のメールアドレスを、権限管理ページで確かめるため）。本人が自分の分だけ書ける
+    match /users/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow write: if isOwner()
+          || (hasEmail() && request.auth.uid == uid
+              && request.resource.data.keys().hasOnly(['email', 'name', 'lastLoginAt'])
+              && request.resource.data.email == myEmail()
+              && request.resource.data.lastLoginAt == request.time);
     }
   }
 

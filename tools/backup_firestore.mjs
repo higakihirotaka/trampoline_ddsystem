@@ -7,8 +7,9 @@
 // 書き出し先: backups/<日時>/ の下に、コレクションごとの JSON（Firestore の REST API の形そのまま。型も日時も失わない）
 //   と、件数をまとめた summary.json。backups/ は選手の氏名などを含むので git には入れない（.gitignore 済み）。
 //
-// ログインは不要（データベースのルールで、読込は誰でもできるため）。
-// 注意: Firestore には「コレクションの一覧を取る」機能がログインなしでは使えないので、書き出すコレクションは下の一覧で決め打ちしている。
+// ログイン: firebase login 済みなら、その認証で読む（権限の管理のデータ staff / grants などは、ログインなしでは読めないため）。
+//   ログインしていなければ、誰でも読めるコレクションだけを書き出し、読めないものは飛ばして知らせる。
+// 注意: 書き出すコレクションは下の一覧で決め打ちしている。
 //       新しいコレクション（大会の下のものを含む）を作ったら、COLLECTIONS / TOURNAMENT_SUBS / SUBMISSION_SUBS に足すこと。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,9 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/
 const ROOT_PREFIX = `projects/${PROJECT}/databases/(default)/documents/`;
 
 const COLLECTIONS = ['tournaments', 'results', 'submissions', 'skillMaster', 'admins', 'meta'];   // いちばん上のコレクション
+// 権限の管理・技マスターの履歴（ログインしないと読めない）
+const PROTECTED = ['admins', 'staff', 'grants', 'accessRequests', 'users', 'skillHistory'];
+COLLECTIONS.push(...PROTECTED.filter(c => !COLLECTIONS.includes(c)));
 const TOURNAMENT_SUBS = ['athletes', 'teams', 'clubLinks', 'venuePresence', 'live', 'publicBoard'];   // tournaments/{id} の下
 const SUBMISSION_SUBS = ['revisions'];   // submissions/{id} の下
 
@@ -26,14 +30,37 @@ const stamp = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).rep
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'backups', EVENT ? `${stamp}_${EVENT}` : stamp);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// firebase login 済みのアクセストークン（無ければ null）。tests/firestore_rules.test.mjs と同じ取り方
+async function getToken() {
+  try {
+    const os = await import('node:os');
+    const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config/configstore/firebase-tools.json'), 'utf8'));
+    const t = cfg.tokens;
+    if (t?.access_token && t.expires_at && t.expires_at > Date.now() + 60000) return t.access_token;
+    if (!t?.refresh_token) return null;
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: t.refresh_token,
+        client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com', client_secret: 'j9iVZfS8kkCEFUPaAeJV0sAi' }),
+    });
+    return (await res.json()).access_token || null;
+  } catch { return null; }
+}
+const TOKEN = await getToken();
+if (!TOKEN) console.warn('※ firebase login の認証が見つからないため、ログインなしで読みます（権限の管理のデータは飛ばします）');
+
 async function call(url, opt) {
   for (let i = 0; ; i++) {
     try {
-      const res = await fetch(url, { ...opt, signal: AbortSignal.timeout(60000) });
+      const headers = { ...(opt?.headers || {}), ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
+      const res = await fetch(url, { ...opt, headers, signal: AbortSignal.timeout(60000) });
+      if (res.status === 403 && !TOKEN) { const e = new Error('403'); e.forbidden = true; throw e; }
       const body = await res.json();
       if (!res.ok) throw new Error(`${res.status} ${body?.error?.message || ''}`);
       return body;
     } catch (e) {
+      if (e.forbidden) throw e;
       if (i >= 4) throw new Error(`読み込みに失敗: ${url}\n  ${e.message}`);
       await sleep(1000 * (i + 1));
     }
@@ -108,7 +135,10 @@ for (const sub of SUBMISSION_SUBS) {
 }
 
 // 大会に関係なく共通のもの
-for (const c of COLLECTIONS.filter(c => !['tournaments', 'results', 'submissions'].includes(c))) save(c, await listAll('', c));
+for (const c of COLLECTIONS.filter(c => !['tournaments', 'results', 'submissions'].includes(c))) {
+  try { save(c, await listAll('', c)); }
+  catch (e) { if (e.forbidden) console.warn(`※ ${c} はログインなしでは読めないため、飛ばしました`); else throw e; }
+}
 
 fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ project: PROJECT, event: EVENT, exportedAt: new Date().toISOString(), counts: summary }, null, 2));
 console.log('完了しました。');
