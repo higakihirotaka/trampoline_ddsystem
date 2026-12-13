@@ -787,13 +787,6 @@
   table.sk td:nth-child(2) {
     font-weight: 700;
   }
-  table.sk td.bn { color: var(--hl-ink, var(--accent)); font-weight: 700; }
-  table.sk td.bn:nth-child(2) { font-family: inherit; font-size: 12px; }
-  table.sk tr.land td {
-    border-top: 1px solid var(--line);
-    font-weight: 700;
-    background: var(--soft);
-  }
   .cap {
     font-size: 12px;
     color: var(--sub);
@@ -1032,9 +1025,9 @@ function detailHtml(rounds, synchro, paper, numPre) {
       if (!k) { body.push(`<tr><td>${i + 1}</td><td>${dash}</td><td>${dash}</td><td>${dash}</td><td>${dash}</td><td>${dash}</td></tr>`); continue; }
       body.push(`<tr><td>${i + 1}</td><td>${paper ? '' : esc(k.sym ?? '–')}</td><td>${paper ? '–' : esc(k.dd ?? '–')}</td><td>${esc(k.e ?? '–')}</td><td>${esc(k.tof ?? '–')}</td><td>${esc(k.hd ?? '–')}</td></tr>`);
     }
-    // Lの行: 着地のE減点。Dのボーナスがあるときは、難度の列に +x.x（技の列に Bonus）
+    // Lの行: 着地のE減点。Dのボーナスがあるときは、難度の列に +x.x（技の列に Bonus）。書式は 1〜10 の行と同じ
     const bn = r.bn ? esc(r.bn) : '';
-    body.push(`<tr class="land"><td>L</td><td class="bn">${bn ? 'Bonus' : ''}</td><td class="bn">${bn ? '+' + bn : ''}</td><td>${esc(r.land === '' || r.land == null ? '–' : r.land)}</td><td></td><td></td></tr>`);
+    body.push(`<tr><td>L</td><td>${bn ? 'Bonus' : ''}</td><td>${bn ? '+' + bn : ''}</td><td>${esc(r.land === '' || r.land == null ? '–' : r.land)}</td><td></td><td></td></tr>`);
     const pens = (r.pr || []).map(esc).filter(Boolean);
     return `<div class="cap">${esc(lb)}</div>
       <table class="sk"><tr><th>#</th><th>${paper ? '' : 'Skill'}</th><th>${paper ? '' : 'DD'}</th><th>E Ded.</th><th>${synchro ? 'Syn' : 'ToF'}</th><th>HD</th></tr>${body.join('')}</table>
