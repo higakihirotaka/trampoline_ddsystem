@@ -15,14 +15,14 @@ const LINES = [[-107, -107, -107, 107], [107, -107, 107, 107], [-214, -53.5, 214
     [-53.5, -53.5, -53.5, 53.5], [53.5, -53.5, 53.5, 53.5], [0, -30, 0, 30], [-30, 0, 30, 0]];
 const FLIP_KEY = 'landingMapFlip';
 
-// HD の減点 → 点の色（大きいほど暗く赤い。白い布・赤い線の上でも見分けられるように、どの色にも濃いふちを付ける）
+// HD の減点 → 点の色（青緑 → 黄 → オレンジ → 濃い赤）。白い布の上ではっきり見え、色覚の違いがあっても見分けられる組み合わせ（緑だとオレンジと区別しにくい）。どの色にも濃いふちを付ける
 const STEPS = [
-    { label: '0', fill: '#ffffff', ink: '#263238', ring: '#263238' },
-    { label: '1', fill: '#ffd54f', ink: '#263238', ring: '#263238' },
+    { label: '0', fill: '#00897b', ink: '#ffffff', ring: '#263238' },
+    { label: '1', fill: '#ffd600', ink: '#263238', ring: '#263238' },
     { label: '2', fill: '#f57c00', ink: '#1b1b1b', ring: '#263238' },
-    { label: '3', fill: '#d32f2f', ink: '#ffffff', ring: '#263238' },
+    { label: '3', fill: '#b71c1c', ink: '#ffffff', ring: '#263238' },
 ];
-const NO_DED = { fill: '#90a4ae', ink: '#1b1b1b', ring: '#263238' };   // 減点の値が無い
+const NO_DED = { fill: '#ffffff', ink: '#263238', ring: '#263238' };   // 減点の値が無い
 /** 減点の大きさから、点の色を決める */
 export const stepOf = ded => ded == null ? NO_DED : STEPS[Math.min(3, Math.max(0, Math.round(ded)))];
 
@@ -97,7 +97,7 @@ function svgHtml(points, flip, title) {
     return `<svg viewBox="${-W} ${-H} ${W * 2} ${H * 2}" role="img" aria-label="${title}着地位置の図。${points.map(p => `S${p.n} 中央から${cm(p.dist)} 減点${p.ded ?? '-'}`).join('、')}">
         <rect x="${-W}" y="${-H}" width="${W * 2}" height="${H * 2}" rx="10" fill="#1f5fd0"/>
         <rect x="${-BED.x}" y="${-BED.y}" width="${BED.x * 2}" height="${BED.y * 2}" fill="#ffffff"/>
-        <path d="${LINES.map(l => `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`).join('')}" fill="none" stroke="#e0503f" stroke-width="1.5"/>
+        <path d="${LINES.map(l => `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`).join('')}" fill="none" stroke="#e0503f" stroke-width="3"/>
         ${points.map(p => { const c = stepOf(p.ded); return `<g class="lm-pt" data-n="${p.n}" transform="translate(${sx(p)} ${sy(p)})"><circle r="${R}" fill="${c.fill}" stroke="${c.ring}" stroke-width="2"/><text text-anchor="middle" dy=".35em" font-size="13" font-weight="700" fill="${c.ink}" font-family="system-ui,sans-serif">${p.n}</text></g>`; }).join('')}
     </svg>`;
 }
