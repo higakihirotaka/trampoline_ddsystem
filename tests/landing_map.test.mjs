@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEsm } from './helpers.mjs';
 
-const { landingPoints, landingBeds, landingSummary } = await loadEsm('landing_map.js');
+const { landingPoints, landingBeds, landingSummary, stepOf } = await loadEsm('landing_map.js');
 const pad = a => [...a, ...Array(10 - a.length).fill(null)];
 // 本物の Qira のデータ（10本、HD 9.6）
 const real = { landX: [-9, 44, -2, 56, 23, 97, -40, 25, 76, 82], landY: [-31, 23, -13, 2, -27, -12, -2, 28, 10, 14],
@@ -45,4 +45,10 @@ test('着地位置: シンクロは 2枚の図に分け、それぞれの減点�
   assert.deepEqual(landingBeds({ ...ps, landX2: pad([]) }).map(x => x.title), ['トランポリン1']);
   assert.deepEqual(landingBeds(real).map(x => x.title), ['']);
   assert.deepEqual(landingBeds(undefined), []);
+});
+
+test('着地位置: 減点 0〜3 で色が変わる。値が無いときは、0 とは別の色にする', () => {
+  const c = [0, 1, 2, 3, null].map(d => stepOf(d).fill);
+  assert.equal(new Set(c).size, 5);
+  assert.equal(stepOf(5).fill, stepOf(3).fill);
 });

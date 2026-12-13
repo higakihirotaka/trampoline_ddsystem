@@ -15,6 +15,17 @@ const LINES = [[-107, -107, -107, 107], [107, -107, 107, 107], [-214, -53.5, 214
     [-53.5, -53.5, -53.5, 53.5], [53.5, -53.5, 53.5, 53.5], [0, -30, 0, 30], [-30, 0, 30, 0]];
 const FLIP_KEY = 'landingMapFlip';
 
+// HD の減点 → 点の色（大きいほど暗く赤い。赤は濃い布に沈むので、白いふちを付ける）
+const STEPS = [
+    { label: '0', fill: '#ffffff', ink: '#263238', ring: '#263238' },
+    { label: '1', fill: '#ffd54f', ink: '#263238', ring: '#263238' },
+    { label: '2', fill: '#f57c00', ink: '#1b1b1b', ring: '#263238' },
+    { label: '3', fill: '#d32f2f', ink: '#ffffff', ring: '#ffffff' },
+];
+const NO_DED = { fill: '#90a4ae', ink: '#1b1b1b', ring: '#263238' };   // 減点の値が無い
+/** 減点の大きさから、点の色を決める */
+export const stepOf = ded => ded == null ? NO_DED : STEPS[Math.min(3, Math.max(0, Math.round(ded)))];
+
 const num = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
 
 /**
@@ -75,6 +86,9 @@ const CSS = `
 .lm-bed dt { font-size:.66rem; color:var(--text-dim,#64748b); font-weight:700; }
 .lm-bed dd { margin:0; font-size:1.15rem; font-weight:800; line-height:1.25; }
 .lm-bed dd small { font-size:.72rem; font-weight:600; color:#475569; margin-left:4px; }
+.lm-legend { display:inline-flex; align-items:center; gap:10px; font-size:.7rem; color:#334155; background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 11px; }
+.lm-legend span { display:inline-flex; align-items:center; gap:4px; font-weight:700; }
+.lm-legend i { width:12px; height:12px; border-radius:50%; box-sizing:border-box; border:1px solid #64748b; }
 .lm-table { grid-column:1 / -1; }
 .lm-table summary { cursor:pointer; font-size:.72rem; font-weight:700; color:#0f766e; }
 .lm-table > div { overflow-x:auto; }
@@ -97,7 +111,7 @@ function svgHtml(points, flip, title) {
         <rect x="${-W}" y="${-H}" width="${W * 2}" height="${H * 2}" rx="10" fill="#37474f"/>
         <rect x="${-BED.x}" y="${-BED.y}" width="${BED.x * 2}" height="${BED.y * 2}" fill="#263238"/>
         <path d="${LINES.map(l => `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`).join('')}" fill="none" stroke="#b0bec5" stroke-width="1.5"/>
-        ${points.map(p => `<g class="lm-pt" data-n="${p.n}" transform="translate(${sx(p)} ${sy(p)})"><circle r="${R}" fill="#ffca28" stroke="#263238" stroke-width="2"/><text text-anchor="middle" dy=".35em" font-size="13" font-weight="700" fill="#263238" font-family="system-ui,sans-serif">${p.n}</text></g>`).join('')}
+        ${points.map(p => { const c = stepOf(p.ded); return `<g class="lm-pt" data-n="${p.n}" transform="translate(${sx(p)} ${sy(p)})"><circle r="${R}" fill="${c.fill}" stroke="${c.ring}" stroke-width="2"/><text text-anchor="middle" dy=".35em" font-size="13" font-weight="700" fill="${c.ink}" font-family="system-ui,sans-serif">${p.n}</text></g>`; }).join('')}
     </svg>`;
 }
 
@@ -162,6 +176,7 @@ export function renderLandingMap(box, ps, opt = {}) {
         return;
     }
     box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-note">トランポリンを上から見た図。数字は何本目か${opt.note ? `　${opt.note}` : ''}</span>
+            <span class="lm-legend"><b>HDの減点</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>
             <span class="lm-flip"><button type="button" data-f="x" aria-pressed="${!!flip.x}">左右反転</button><button type="button" data-f="y" aria-pressed="${!!flip.y}">上下反転</button></span></div>
         <div class="lm-body${beds.length > 1 ? ' two' : ''}">${beds.map(b => bedHtml(b, flip)).join('')}
             <details class="lm-table"${open ? ' open' : ''}><summary>数値で見る</summary><div>${beds.map(tableHtml).join('')}</div></details></div>`;
