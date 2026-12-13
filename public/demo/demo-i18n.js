@@ -173,8 +173,7 @@ const REGEX_RULES = [
   // CJP: 着地位置の図
   [/トランポリンを上から見た図。数字は何本目か/g, 'Top view of the trampoline. Numbers = skill order'], [/（デモ用に作った位置）/g, '(positions simulated for this demo)'],
   [/着地位置の図。/g, 'Landing map. '], [/着地位置/g, 'Landing positions'], [/左右反転/g, 'Flip left/right'], [/上下反転/g, 'Flip up/down'],
-  [/中央からの平均/g, 'Average from centre'], [/一番遠い着地/g, 'Farthest landing'], [/HD減点の本数/g, 'Skills with HD deduction'],
-  [/HDの減点/g, 'HD deduction'], [/^数値（cm）$/g, 'Numbers (cm)'], [/^トランポリン(\d)の数値（cm）$/g, 'Trampoline $1: numbers (cm)'],
+  [/HDの減点/g, 'HD deduction'], [/^単位 cm$/g, 'in cm'],
   [/長い方向/g, 'Lengthwise'], [/短い方向/g, 'Crosswise'], [/中央から/g, 'From centre'], [/^(\d+)本目$/g, 'Skill $1'], [/^本目$/g, 'Skill'], [/^トランポリン(\d)$/g, 'Trampoline $1'],
   [/HDTS で取り込むと、ここに図が出ます。/g, 'Import from HDTS to see the map here.'],
   // CJP: 修正中（「修正」を押したまま確定し直していない）の得点の一覧

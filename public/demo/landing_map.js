@@ -52,26 +52,19 @@ export function landingBeds(ps, validCount = 10) {
         .map(([bed, title]) => ({ title, points: landingPoints(ps, validCount, bed) })).filter(b => b.points.length);
 }
 
-/** まとめの数値: 中央からの平均距離・一番遠い着地・減点のあった本数 */
-export function landingSummary(points) {
-    if (!points.length) return null;
-    const far = points.reduce((a, b) => b.dist > a.dist ? b : a);
-    return { count: points.length, avg: points.reduce((s, p) => s + p.dist, 0) / points.length, far, deducted: points.filter(p => p.ded > 0).length };
-}
-
 const CSS = `
 .lm-card { background:var(--card-bg,#fff); border:1px solid var(--border,#e2e8f0); border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.09); overflow:hidden; color:var(--text,#0f172a); }
 .lm-card[hidden] { display:none; }
 .lm-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:6px 14px 6px 16px; background:#f0fdfa; border-bottom:2px solid #5eead4; box-shadow:inset 5px 0 0 0 #0d9488; }
 .lm-head h3 { margin:0; font-size:.74rem; font-weight:800; color:#0f766e; }
-.lm-head .lm-note { font-size:.68rem; color:#475569; }
+.lm-head .lm-unit, .lm-head .lm-note { font-size:.68rem; color:#475569; }
 .lm-flip { margin-left:auto; display:flex; gap:6px; }
 .lm-flip button { font:inherit; font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; }
 .lm-flip button[aria-pressed="true"] { border-color:#0d9488; background:#ccfbf1; color:#115e59; }
 .lm-empty { padding:0 16px 12px; font-size:.8rem; color:var(--text-dim,#64748b); }
 .lm-body { padding:12px 16px 14px; display:grid; gap:14px 18px; }
 .lm-body.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.lm-bed { display:grid; grid-template-columns:minmax(0,760px) minmax(150px,1fr); gap:8px 18px; align-items:start; }
+.lm-bed { display:grid; grid-template-columns:minmax(0,760px); gap:8px; align-items:start; }
 .two > .lm-bed { grid-template-columns:minmax(0,1fr); align-content:start; }
 .lm-bed h4 { grid-column:1 / -1; margin:0; font-size:.76rem; font-weight:800; }
 .lm-plot { position:relative; }
@@ -81,11 +74,6 @@ const CSS = `
 .lm-tip.below { transform:translate(-50%,0); }
 .lm-tip[hidden] { display:none; }
 .lm-tip b { font-size:.82rem; }
-.lm-bed dl { margin:0; display:grid; gap:8px; }
-.two dl { display:flex; flex-wrap:wrap; gap:6px 20px; }
-.lm-bed dt { font-size:.66rem; color:var(--text-dim,#64748b); font-weight:700; }
-.lm-bed dd { margin:0; font-size:1.15rem; font-weight:800; line-height:1.25; }
-.lm-bed dd small { font-size:.72rem; font-weight:600; color:#475569; margin-left:4px; }
 .lm-legend { display:inline-flex; align-items:center; gap:10px; font-size:.7rem; color:#334155; background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 11px; }
 .lm-legend span { display:inline-flex; align-items:center; gap:4px; font-weight:700; }
 .lm-legend i { width:12px; height:12px; border-radius:50%; box-sizing:border-box; border:1px solid #64748b; }
@@ -95,7 +83,7 @@ const CSS = `
 .lm-table caption { text-align:left; font-weight:700; padding:0 0 2px; color:#0f766e; }
 .lm-table th, .lm-table td { border:1px solid var(--border,#e2e8f0); padding:1px 4px; text-align:center; }
 .lm-table th { background:#f8fafc; color:#475569; font-weight:700; }
-@media (max-width:900px) { .lm-body.two, .lm-bed { grid-template-columns:minmax(0,1fr); } .lm-bed dl { display:flex; flex-wrap:wrap; gap:6px 20px; } }
+@media (max-width:900px) { .lm-body.two, .lm-bed { grid-template-columns:minmax(0,1fr); } }
 `;
 
 const readFlip = () => { try { return JSON.parse(localStorage.getItem(FLIP_KEY) || '{}') || {}; } catch { return {}; } };
@@ -114,16 +102,10 @@ function svgHtml(points, flip, title) {
     </svg>`;
 }
 
-function bedHtml({ title, points }, flip) {
-    const s = landingSummary(points);
-    return `<div class="lm-bed">${title ? `<h4>${title}</h4>` : ''}
-        <div class="lm-plot">${svgHtml(points, flip, title)}<div class="lm-tip" hidden></div></div>
-        <dl><div><dt>中央からの平均</dt><dd>${cm(s.avg)}</dd></div>
-            <div><dt>一番遠い着地</dt><dd>${cm(s.far.dist)}<small>${s.far.n}本目</small></dd></div>
-            <div><dt>HD減点の本数</dt><dd>${s.deducted}<small>/ ${s.count}本</small></dd></div></dl></div>`;
-}
+const bedHtml = ({ title, points }, flip) => `<div class="lm-bed">${title ? `<h4>${title}</h4>` : ''}
+        <div class="lm-plot">${svgHtml(points, flip, title)}<div class="lm-tip" hidden></div></div></div>`;
 
-const tableHtml = ({ title, points }) => `<table><caption>${title ? `${title}の` : ''}数値（cm）</caption>
+const tableHtml = ({ title, points }) => `<table>${title ? `<caption>${title}</caption>` : ''}
     <tr><th>本目</th><th>長い方向</th><th>短い方向</th><th>中央から</th><th>HDの減点</th></tr>
     ${points.map(p => `<tr><th>${p.n}</th><td>${sign(p.x)}</td><td>${sign(p.y)}</td><td>${Math.round(p.dist)}</td><td>${p.ded ?? '-'}</td></tr>`).join('')}</table>`;
 
@@ -171,7 +153,7 @@ export function renderLandingMap(box, ps, opt = {}) {
         box.innerHTML = `<div class="lm-head"><h3>着地位置</h3></div><div class="lm-body"><div class="lm-bed"><div class="lm-plot" style="opacity:.45">${svgHtml([], {}, '')}</div></div></div><div class="lm-empty">${ps ? '取り込んだ HDTS のデータに、着地位置がありません。' : 'HDTS で取り込むと、ここに図が出ます。'}</div>`;
         return;
     }
-    box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-note lm-guide">トランポリンを上から見た図。数字は何本目か</span>${opt.note ? `<span class="lm-note">${opt.note}</span>` : ''}
+    box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-unit">単位 cm</span><span class="lm-note lm-guide">トランポリンを上から見た図。数字は何本目か</span>${opt.note ? `<span class="lm-note">${opt.note}</span>` : ''}
             <span class="lm-legend"><b>HDの減点</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>
             <span class="lm-flip"><button type="button" data-f="x" aria-pressed="${!!flip.x}">左右反転</button><button type="button" data-f="y" aria-pressed="${!!flip.y}">上下反転</button></span></div>
         <div class="lm-body${beds.length > 1 ? ' two' : ''}">${beds.map(b => bedHtml(b, flip)).join('')}

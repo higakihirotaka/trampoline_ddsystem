@@ -406,7 +406,16 @@
             /* 入力・内訳・ボタン: 採点表が長くて入りきらないときも、画面の下に残す */
             .cjp-console .cjp-ops { position: sticky; bottom: 0; z-index: 3; gap: 9px; background: var(--bg); padding-bottom: 12px; }
             /* 右の図は、左をスクロールしても動かない */
-            .cjp-console #landing-map { position: sticky; top: 10px; max-height: calc(100cqh - 20px); overflow-y: auto; }
+            /* 高さは左に合わせ、下の端を「確定&表示」の段にそろえる（--below = その段より下にある、ボタンの2段目と余白）。contain: 図の中身の高さで左の配置を動かさない */
+            .cjp-console #landing-map { --below: 64px; position: sticky; top: 10px; align-self: stretch; contain: size; margin-bottom: var(--below); max-height: calc(100cqh - 20px); overflow-y: auto; }
+            .cjp-console #landing-map:not([hidden]) { display: flex; flex-direction: column; }
+            /* 数値の表は、残りの高さいっぱいに広げる（個人）。シンクロは2台分あるので、入りきらない分は右の列の中でスクロールする */
+            .cjp-console .lm-body { flex: 1 0 auto; grid-template-rows: auto 1fr; }
+            .cjp-console .lm-body.two { grid-template-rows: none; align-content: start; }
+            .cjp-console .lm-body:not(.two) .lm-table { display: flex; }
+            .cjp-console .lm-body:not(.two) .lm-table table { height: 100%; }
+            .cjp-console .lm-empty { flex: 1 0 auto; }
+            .cjp-console .lm-body:has(+ .lm-empty) { flex: none; }
             /* 長い技記号（12003< など）が切れないように、Dの行は字間と左右の余白を詰める */
             .cjp-console .d-info-row th { letter-spacing: 0; padding-left: 1px !important; padding-right: 1px !important; }
             /* 入力: ペナルティの欄を広くし、選んだ違反は見出しの横に出す */
@@ -428,11 +437,8 @@
             .cjp-console .lm-flip button { padding: 2px 7px; }
             .cjp-console .lm-body { padding: 10px; gap: 12px; }
             .cjp-console .lm-body, .cjp-console .lm-body.two, .cjp-console .lm-bed { grid-template-columns: minmax(0, 1fr); }
-            .cjp-console .lm-bed dl, .cjp-console .two dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 10px; }
             .cjp-console .lm-pt circle { r: 15px; }
             .cjp-console .lm-pt text { font-size: 18px; }
-            /* シンクロの2台を、縦に並べても1画面に入る大きさにする */
-            .cjp-console .two .lm-plot { width: 100%; max-width: max(250px, calc((100cqh - 290px) * 0.95)); }
         }
 
         @media (min-width: 1100px) and (max-width: 1450px) {
@@ -468,7 +474,7 @@
             .cjp-console .main-content { padding: 8px 12px 0; gap: 8px 12px; }
             .cjp-console .cjp-left { gap: 7px; }
             .cjp-console .cjp-ops { gap: 6px; padding-bottom: 7px; }
-            .cjp-console #landing-map { top: 8px; max-height: calc(100cqh - 16px); }
+            .cjp-console #landing-map { --below: 43px; top: 8px; max-height: calc(100cqh - 16px); }
             .cjp-console .monitor-table { border-spacing: 2px 1px; }
             .cjp-console .monitor-table th, .cjp-console .monitor-table td { padding: 3px 3px; line-height: 1.2; }
             .cjp-console .monitor-table col:first-child { width: 76px !important; }
@@ -481,7 +487,8 @@
             .cjp-console .input-card label { margin-bottom: 1px; }
             .cjp-console .input-card input, .cjp-console .input-card select { padding: 2px 7px; }
             .cjp-console #pen-chips { margin-bottom: 1px; }
-            .cjp-console .score-summary { padding: 2px 16px; }
+            /* 内訳の6項目と、ボタンの1段目の6個を、同じ幅でそろえる */
+            .cjp-console .score-summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 2px 0; }
             .cjp-console .score-box label { margin-bottom: 0; color: rgba(255,255,255,0.6); }
             .cjp-console .score-box div { font-size: 1.75rem; line-height: 1.15; }
             .cjp-console .score-box:last-child div { font-size: 2.1rem; line-height: 0.96; }
@@ -489,9 +496,8 @@
                あまり使わないインクワイアリ・団体順位表は2段目の右に小さく置き、高さが足りないときは画面の下に見切れてよい（スクロールすると出る） */
             .cjp-console .action-row { display: flex; flex-wrap: wrap; gap: 3px 6px; }
             .cjp-console .action-row::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }
-            .cjp-console .btn-action { order: 1; flex: 1 1 auto; padding: 7px 5px; font-size: 0.82rem; }
-            .cjp-console #btn-confirm { flex-grow: 2.4; font-size: 0.95rem; }
-            .cjp-console #btn-inquiry, .cjp-console #btn-team-ranking { order: 3; flex: 0 0 150px; height: 30px; padding: 0 5px; font-size: 0.76rem; }
+            .cjp-console .btn-action { order: 1; flex: 1 1 0; min-width: 0; padding: 7px 4px; font-size: 0.86rem; }
+            .cjp-console #btn-inquiry, .cjp-console #btn-team-ranking { order: 3; flex: 0 0 calc((100% - 30px) / 6); height: 30px; padding: 0 5px; font-size: 0.76rem; }
             .cjp-console #btn-inquiry { margin-left: auto; }
             .cjp-console .cjp-ops { bottom: -36px; }
         }
@@ -503,7 +509,7 @@
             .cjp-console .cjp-left, .cjp-console .cjp-ops { gap: 10px; }
             .cjp-console .input-card { padding: 7px 10px; }
             .cjp-console .input-card input, .cjp-console .input-card select { padding: 5px 8px; }
-            .cjp-console .score-summary { padding: 7px 16px; }
+            .cjp-console .score-summary { padding: 7px 0; }
             .cjp-console .btn-action { padding: 11px 5px; font-size: 0.88rem; }
         }
 
@@ -512,6 +518,10 @@
             .cjp-console .section-head th { font-size: 0 !important; line-height: 0 !important; padding: 1px 0 0 !important; box-shadow: none !important; }
             .cjp-console .monitor-table th, .cjp-console .monitor-table td { padding-top: 1px; padding-bottom: 1px; line-height: 1.1; }
             .cjp-console .btn-action { padding: 5px; }
-            .cjp-console .score-summary { padding: 0 16px; border-width: 5px; }
+            .cjp-console .score-summary { padding: 0; border-width: 5px; }
+            .cjp-console .lm-head { padding: 3px 8px 3px 12px; gap: 3px 8px; }
+            .cjp-console .lm-body { padding: 7px 8px; gap: 7px; }
+            .cjp-console .lm-table th { white-space: nowrap; font-size: 0.68rem; padding: 1px 2px; }
+            .cjp-console .lm-table table { line-height: 1.15; }
             .cjp-console .monitor-table thead tr:not(.section-head) th { padding-top: 2px; padding-bottom: 2px; }
         }
