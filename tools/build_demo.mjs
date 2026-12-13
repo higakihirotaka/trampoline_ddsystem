@@ -92,10 +92,25 @@ const panelDocs = () => ({
 });
 
 // CJP: 中田選手の決勝（実データ）。全員の結果が揃っている
+// 着地位置の図（CJP画面の下）のための、作りものの座標。元の大会では座標を保存していなかったので、HDの減点に合う場所を決まった乱数で作る
+// （減点0=中央の四角、1=その左右、2=さらに外、3=隅）。画面にも「デモ用に作った位置」と出す
+const withFakeLanding = x => {
+  let s = [...(x.athleteId + x.round)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rnd = (a, b) => { s = (s * 1664525 + 1013904223) >>> 0; return Math.round(a + (b - a) * (s / 4294967296)); };
+  const sg = () => rnd(0, 1) ? 1 : -1;
+  const at = { 0: () => [rnd(-48, 48), rnd(-40, 40)], 1: () => [sg() * rnd(58, 102), rnd(-40, 40)],
+    2: () => rnd(0, 1) ? [sg() * rnd(112, 165), rnd(-40, 40)] : [rnd(-90, 90), sg() * rnd(58, 80)], 3: () => [sg() * rnd(112, 160), sg() * rnd(58, 85)] };
+  for (const p of Object.values(x.hdtsPerSkillByPanel || {})) {
+    if (!Array.isArray(p.hd)) continue;
+    const pos = p.hd.map(d => d == null ? [null, null] : at[Math.min(3, d)]());
+    p.landX = pos.map(q => q[0]); p.landY = pos.map(q => q[1]);
+  }
+  return x;
+};
 const cjpDocs = () => ({
   [`tournaments/${EVENT}`]: tourBase(),
   ...athletesOf(finalists),
-  ...resultsOf(() => true),
+  ...resultsOf(() => true, withFakeLanding),
   ...subsOf(() => true),
   ...skillDocs,
 });
@@ -159,7 +174,7 @@ const read = f => fs.readFileSync(path.join(PUB, f), 'utf8');
 fs.mkdirSync(OUT, { recursive: true });
 
 // 本物のファイルをそのまま使うもの
-for (const f of ['shared.js', 'scoring.js', 'venue_scene.js', 'cjp_panel.css']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
+for (const f of ['shared.js', 'scoring.js', 'venue_scene.js', 'landing_map.js', 'cjp_panel.css']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
 // warmup_timer.js: サーバー時刻の測定（数秒間、同じページへ HEAD を連続で送る）は、デモでは不要なので止める
 {
   const s = read('warmup_timer.js');
@@ -215,6 +230,7 @@ fs.writeFileSync(path.join(OUT, 'judge_cjp.html'), patch(read('judge_cjp.html'),
     ["let fType = 'individual', fClass = '', fGender = '', fFinalOnly = false;", "let fType = 'individual', fClass = '', fGender = '', fFinalOnly = true;   // デモ: 最初から「決勝」の一覧"],
     // デモ: Qira（HDTS）は無いので、選手情報を送らない（送れなかった表示も出さない）
     ['    async function sendQiraMeta() {', '    async function sendQiraMeta() {\n        return;   // デモ: Qira は無いので送らない'],
+    ["synchro: fType === 'synchro' });", "synchro: fType === 'synchro', note: '（デモ用に作った位置）' });"],
   ],
   back: [['ranking.html?event=${eventId}', 'index.html#ranking-not-in-demo']],
 }));

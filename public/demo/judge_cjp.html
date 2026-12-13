@@ -181,6 +181,8 @@
         </div>
         <div id="qira-meta-status" class="qira-status-bar"></div>
         <div id="qira-status" class="qira-status-bar"></div>
+        <!-- 着地位置の図（HDTS で取り込んだ座標）。中身は landing_map.js が作る -->
+        <section id="landing-map" aria-label="着地位置" hidden></section>
     </div>
     </div><!-- /.console-scroll -->
 </div><!-- /.console-wrapper -->
@@ -196,6 +198,7 @@
     import { ensureAdmin } from "./auth.js";
     import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
     import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, isFinalWithoutOrder, listRevisingResults } from "./shared.js";
+    import { renderLandingMap } from "./landing_map.js";
     import { calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（会場ディスプレイ・スコアビューアと共通）
     // 公開スコアボード（docs/realtime-score-spec.md）への書込。失敗しても、ここでの確定・削除は止めない
     import { boardPublish, boardDns, boardRemove } from "./board_client.js";
@@ -1849,6 +1852,7 @@
         document.querySelectorAll('.hdts-section-head, #hdts-tof-row, #hdts-hd-row').forEach(el => {
             el.style.display = show ? '' : 'none';
         });
+        document.getElementById('landing-map').hidden = !show || !ath;
     }
 
     // シンクロHDのTotal表示: 有効本数Nと2人分の減点合計(0.1単位)から合成HDスコア = N − (hd1+hd2)/20
@@ -1862,6 +1866,8 @@
     // ---- HDTS 技別 ToF/HD を Firestore の保存値（パネル別）から復元表示 ----
     function renderHdtsRows(data) {
         const ps = data?.hdtsPerSkillByPanel?.[curPanel()];
+        renderLandingMap(document.getElementById('landing-map'), ps,
+            { validCount: data?.validCount ?? 10, synchro: fType === 'synchro', note: '（デモ用に作った位置）' });
         // シンクロ保存データ（Syn + 2人分HD）の復元
         if (ps && (ps.isSynchro || ps.syn || ps.hd1 || ps.hd2)) {
             for (let i = 1; i <= 10; i++) {

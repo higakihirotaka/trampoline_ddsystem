@@ -170,6 +170,13 @@ const REGEX_RULES = [
   [/技 (\d+) が選択されていません。/g, 'Skill $1 is not selected.'],
   [/(\d+)本目の技が未選択です。すべての技を選択してから保存してください。/g, 'Skill $1 is not selected. Select all skills before saving.'],
   [/試技順(\d+)番/g, 'Start order $1'],
+  // CJP: 着地位置の図
+  [/トランポリンを上から見た図。数字は何本目か/g, 'Top view of the trampoline. Numbers = skill order'], [/（デモ用に作った位置）/g, '(positions simulated for this demo)'],
+  [/着地位置の図。/g, 'Landing map. '], [/着地位置/g, 'Landing positions'], [/左右反転/g, 'Flip left/right'], [/上下反転/g, 'Flip up/down'],
+  [/中央からの平均/g, 'Average from centre'], [/一番遠い着地/g, 'Farthest landing'], [/HDの減点があった本数/g, 'Skills with HD deduction'],
+  [/色 = HDの減点/g, 'Colour = HD deduction'], [/HDの減点/g, 'HD deduction'], [/^3以上$/g, '3+'], [/数値で見る/g, 'Show numbers'],
+  [/長い方向/g, 'Lengthwise'], [/短い方向/g, 'Crosswise'], [/中央から/g, 'From centre'], [/^(\d+)本目$/g, 'Skill $1'], [/^本目$/g, 'Skill'],
+  [/HDTS で取り込むと、ここに図が出ます。/g, 'Import from HDTS to see the map here.'],
   // CJP: 修正中（「修正」を押したまま確定し直していない）の得点の一覧
   [/⚠ 「修正」を押したまま、確定し直していない得点が (\d+) 件あります（確定するまで、順位表・会場ディスプレイの順位・決勝の演技順では得点なし）：/g,
     '⚠ $1 score(s) still under revision (Revise was pressed and not confirmed again). Until confirmed, they count as no score in the standings, the venue display ranking and the final start order:'],
