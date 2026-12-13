@@ -1861,7 +1861,7 @@
     // 左の列（採点表〜ボタン）の高さを CSS に渡す。右の表が長くて画面をスクロールするとき、左を止める位置に使う（cjp_panel.css の .cjp-left）
     new ResizeObserver(([e]) => e.target.style.setProperty('--left-h', `${e.target.offsetHeight}px`)).observe(document.querySelector('.cjp-left'));
 
-    // ---- HDTS 技別行 表示切替（useHDTS 設定に従い section を show/hide） ----
+    // ---- HDTS を使わないクラス（クラス別設定の useHDTS）では、技別の行・着地位置の図・HDTSボタンを隠す ----
     function applyHdtsVisibility(ath) {
         const athType  = ath?.type  || 'individual';
         const athClass = ath?.class || ath?.category || '';
@@ -1871,6 +1871,10 @@
             el.style.display = show ? '' : 'none';
         });
         document.getElementById('landing-map').hidden = !show || !ath;
+        // ボタンが1つ減った分は「確定&表示」を広げて、ほかのボタンの位置を変えない（cjp_panel.css の .no-hdts）
+        const btn = document.getElementById('btn-hdts');
+        btn.style.display = show ? '' : 'none';
+        btn.closest('.action-row').classList.toggle('no-hdts', !show);
     }
 
     // シンクロHDのTotal表示: 有効本数Nと2人分の減点合計(0.1単位)から合成HDスコア = N − (hd1+hd2)/20
@@ -2804,7 +2808,7 @@
         if (isTypingIntoField() && !(isS && inNumField)) return;
         if (e.key === 'h' || e.key === 'H') {
             const btn = document.getElementById('btn-hdts');
-            if (!btn || btn.disabled) return;
+            if (!btn || btn.disabled || btn.style.display === 'none') return;   // HDTS を使わないクラスでは効かせない
             e.preventDefault();
             getFromQira();
         } else if (e.key === 'n' || e.key === 'N') {

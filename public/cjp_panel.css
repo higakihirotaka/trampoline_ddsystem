@@ -240,6 +240,8 @@
 
         /* ── アクションボタン: 5列 × 複数行グリッド ── */
         .action-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+        /* HDTS を使わないクラス: HDTSボタンの分だけ「確定&表示」を広げる（ほかのボタンの位置は変えない） */
+        .action-row.no-hdts .btn-confirm { grid-column: span 2; }
         .btn-action { padding: 10px 6px; border-radius: 10px; font-size: 0.88rem; font-weight: 900; cursor: pointer; border: 2px solid transparent; transition: opacity 0.15s, filter 0.15s; white-space: nowrap; }
         .btn-action:disabled { opacity: 0.28; cursor: not-allowed; filter: grayscale(0.4); }
         .btn-confirm        { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
@@ -500,6 +502,7 @@
             .cjp-console .action-row { display: flex; flex-wrap: wrap; gap: 3px 6px; }
             .cjp-console .action-row::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }
             .cjp-console .btn-action { order: 1; flex: 1 1 0; min-width: 0; padding: 7px 4px; font-size: 0.86rem; }
+            .cjp-console .no-hdts .btn-confirm { flex: 0 0 calc((100% - 30px) / 3 + 6px); }   /* 内訳の2項目分（2列 ＋ すき間6px） */
             .cjp-console #btn-inquiry, .cjp-console #btn-team-ranking { order: 3; flex: 0 0 calc((100% - 30px) / 6); height: 30px; padding: 0 5px; font-size: 0.76rem; }
             .cjp-console #btn-inquiry { margin-left: auto; }
             .cjp-console .cjp-ops { bottom: -36px; }
