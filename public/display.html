@@ -2369,13 +2369,19 @@
       <div class="rk-table">${rowsHTML}</div>
       <div class="rk-footer">SYSTEM DESIGN &amp; DEVELOPMENT BY HIROTAKA.H</div>`;
     overlay.classList.add('visible');
-    if (isFinal && currentMode === 'ranking' && curAthId && isFinalModeFor(lastShownResData) && fmRevealedFor !== curAthId) {
-      fmRevealedFor = curAthId;
-      playFinalInsert(overlay, entries, curAthId, startOffset);
+    // その選手がいるページを出したときに、割り込みの演出をする（2ページ目以降にいるときは、そのページになるまで待つ）
+    const curIdx = entries.findIndex(e => e && e.id === curAthId);
+    if (isFinal && curIdx >= 0 && isFinalModeFor(lastShownResData)) {
+      if (currentMode === 'ranking' && fmRevealedFor !== curAthId) {
+        fmRevealedFor = curAthId;
+        playFinalInsert(overlay, entries, curAthId, startOffset);
+      } else if (entries[curIdx].rank === 1 && entries[curIdx].final !== null) {
+        overlay.querySelectorAll('.rk-row')[curIdx]?.classList.add('fm-champ');   // 演出のあとの描き直しでも、1位の金色を残す
+      }
     }
   }
 
-  // 決勝モードの順位表: 確定した選手が、直前の順位表に割り込む（1人の選手につき1回だけ）。
+  // 決勝モードの順位表: 確定した選手が、直前の順位表に割り込む（1回の確定につき1回だけ）。
   //   ① 直前の順位表（その選手の行はまだない）を出す → ② その選手が入る順位から下の選手が1つずつ下がり、すき間ができる →
   //   ③ その選手の行が、画面の外（右）から、すき間に滑り込む → ④ 順位の数字が新しくなる（1位なら金色で残す）
   // 順位表の表示（行の中身）はそのままで、行の位置と順位の数字だけを、一時的に動かす。
@@ -3299,6 +3305,8 @@
             stopWarmupDisplay();
             // ※ venueScreen:'score' への切替は judge_cjp.html の publish() 側で書き込む
             // （venue_displayは非ログインのためFirestore書き込み不可）
+            // 決勝モード: 確定のたびに割り込みの演出をする（同じ選手を確定し直したとき・画面を開き直したあとも）
+            if (change.doc.data().round === 'final') fmRevealedFor = null;
             enqueueResult(change.doc);
           }
         });
