@@ -475,7 +475,12 @@
         try {
             // 済/未は選手ドキュメントの submissions.{round} フラグを見るので、athletes サブコレクション
             // （選手数分。最大でも submissions コレクションより小さい）だけ再取得すれば済む。
-            const snap = await getDocs(collection(db, "tournaments", eventId, "athletes"));
+            // 大会ドキュメントも読み直し、開いたままの画面の締め切り表示を最新にする。
+            const [tourSnap, snap] = await Promise.all([
+                getDoc(doc(db, "tournaments", eventId)),
+                getDocs(collection(db, "tournaments", eventId, "athletes"))
+            ]);
+            if (tourSnap.exists()) { liveTour = tourSnap.data(); startGlobalTimers(liveTour); }
             const freshAthletes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
             freshAthletes.forEach(ath => {
                 ['pre1','pre2','pre3','final'].forEach(round => {

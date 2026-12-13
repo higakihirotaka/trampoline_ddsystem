@@ -381,7 +381,8 @@
         const main = document.getElementById('main');
         let tour;
         try {
-            tour = await getTournamentDetails(eventId);
+            // 締め切りなどの「今の状況」を出す画面なので、キャッシュを使わず毎回読む
+            tour = await getTournamentDetails(eventId, { fresh: true });
         } catch (e) {
             console.error('大会データの取得に失敗:', e);
             document.getElementById('event-name').textContent = '読み込みに失敗しました';

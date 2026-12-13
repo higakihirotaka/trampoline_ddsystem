@@ -48,13 +48,16 @@ function ssDel(key) {
 /**
  * tournaments/{eventId} ドキュメントを取得（キャッシュあり）
  * @param {string} eventId
+ * @param {{fresh?: boolean}} [opts]  fresh: true ならキャッシュを使わず読み直す（キャッシュも新しくなる）
  * @returns {Object|null}  data オブジェクト。存在しない場合は null。
  */
-export async function getTournament(eventId) {
+export async function getTournament(eventId, { fresh = false } = {}) {
     const key = `tour:${eventId}`;
-    if (_mem.has(key)) return _mem.get(key);
-    const ss = ssGet(key);
-    if (ss !== undefined) { _mem.set(key, ss); return ss; }
+    if (!fresh) {
+        if (_mem.has(key)) return _mem.get(key);
+        const ss = ssGet(key);
+        if (ss !== undefined) { _mem.set(key, ss); return ss; }
+    }
 
     const data = await _live.getTournamentMerged(eventId);   // 存在しない場合は null
     _mem.set(key, data);

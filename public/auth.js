@@ -187,10 +187,10 @@ export async function getTournaments() {
         });
 }
 
-export async function getTournamentDetails(tournamentId) {
+export async function getTournamentDetails(tournamentId, opts) {
     if (!tournamentId) return null;
-    // cache.js 経由（メモリ + sessionStorage 10分TTL）
-    return await getTournament(tournamentId);
+    // cache.js 経由（メモリ + sessionStorage 10分TTL）。opts.fresh でキャッシュを使わない
+    return await getTournament(tournamentId, opts);
 }
 
 // Firestore writeBatch は1コミット500件上限のため、450件ずつ分割してコミット
