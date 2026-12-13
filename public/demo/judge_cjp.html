@@ -1867,7 +1867,7 @@
     function renderHdtsRows(data) {
         const ps = data?.hdtsPerSkillByPanel?.[curPanel()];
         renderLandingMap(document.getElementById('landing-map'), ps,
-            { validCount: data?.validCount ?? 10, synchro: fType === 'synchro', note: '（デモ用に作った位置）' });
+            { validCount: data?.validCount ?? 10, note: '（デモ用に作った位置）' });
         // シンクロ保存データ（Syn + 2人分HD）の復元
         if (ps && (ps.isSynchro || ps.syn || ps.hd1 || ps.hd2)) {
             for (let i = 1; i <= 10; i++) {
@@ -2032,8 +2032,18 @@
     window.sendQiraMeta = sendQiraMeta;
 
     // QIRA の技ごとの着地位置（cm, トランポリン中央が原点）と着地ゾーン → 1本ごとの配列（10本・無ければ null）。
-    // 会場ディスプレイなどで着地位置の図を出すときに使えるよう、技別データと一緒に保存する。
-    function landingArrays(elements) {
+    // 技別データと一緒に保存し、着地位置の図（landing_map.js）に使う。
+    // シンクロは 2台分が別の名前（landingPositionInCmTrampoline1 / 2）で届くので、landX1 … / landX2 … に分けて返す。
+    function landingArrays(elements, synchro = false) {
+        if (synchro) {
+            const out = {};
+            for (const t of ['1', '2']) {
+                const a = landingArrays((elements || []).map(el => el && ({
+                    landingPositionInCm: el[`landingPositionInCmTrampoline${t}`], landingZone: el[`landingZoneTrampoline${t}`] })));
+                out['landX' + t] = a.landX; out['landY' + t] = a.landY; out['landZone' + t] = a.landZone;
+            }
+            return out;
+        }
         const landX = Array(10).fill(null), landY = Array(10).fill(null), landZone = Array(10).fill(null);
         (elements || []).forEach((el, i) => {
             if (i >= 10 || !el) return;
@@ -2170,7 +2180,7 @@
                     if (hdSumEl)  hdSumEl.textContent  = synHdScore(hd1Total, hd2Total, vcVal);
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements, true), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 } else {

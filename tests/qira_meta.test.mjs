@@ -69,3 +69,16 @@ test('着地位置・ゾーンを 10本の配列にする（本物の QIRA の�
   assert.equal(a.landX.length, 10);
   assert.deepEqual(landingArrays(undefined).landZone, Array(10).fill(null));
 });
+
+test('着地位置: シンクロは 2台分を別々の配列にする（Qira の項目名 …Trampoline1 / …Trampoline2）', () => {
+  const a = landingArrays([
+    { landingPositionInCmTrampoline1: { x: 26, y: 14 }, landingPositionInCmTrampoline2: { x: -23, y: -6 }, landingZoneTrampoline1: 6, landingZoneTrampoline2: 6 },
+    { landingPositionInCmTrampoline1: { x: 82, y: 9 } },   // 片方だけ
+    null,
+  ], true);
+  assert.deepEqual([a.landX1.slice(0, 3), a.landY1.slice(0, 3)], [[26, 82, null], [14, 9, null]]);
+  assert.deepEqual([a.landX2.slice(0, 3), a.landY2.slice(0, 3)], [[-23, null, null], [-6, null, null]]);
+  assert.equal(a.landZone2[0], 6);
+  assert.equal(a.landX2.length, 10);
+  assert.deepEqual(landingArrays(undefined, true).landX1, Array(10).fill(null));
+});

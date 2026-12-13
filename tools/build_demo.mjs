@@ -230,7 +230,7 @@ fs.writeFileSync(path.join(OUT, 'judge_cjp.html'), patch(read('judge_cjp.html'),
     ["let fType = 'individual', fClass = '', fGender = '', fFinalOnly = false;", "let fType = 'individual', fClass = '', fGender = '', fFinalOnly = true;   // デモ: 最初から「決勝」の一覧"],
     // デモ: Qira（HDTS）は無いので、選手情報を送らない（送れなかった表示も出さない）
     ['    async function sendQiraMeta() {', '    async function sendQiraMeta() {\n        return;   // デモ: Qira は無いので送らない'],
-    ["synchro: fType === 'synchro' });", "synchro: fType === 'synchro', note: '（デモ用に作った位置）' });"],
+    ['{ validCount: data?.validCount ?? 10 });', "{ validCount: data?.validCount ?? 10, note: '（デモ用に作った位置）' });"],
   ],
   back: [['ranking.html?event=${eventId}', 'index.html#ranking-not-in-demo']],
 }));
