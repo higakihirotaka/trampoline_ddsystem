@@ -105,7 +105,7 @@ const RULES = [
   ['ラウンド', 'Round'], ['種目', 'Event'], ['性別', 'Gender'], ['全て', 'All'], ['グループ ', 'Group '],
   // 画面の上・左
   ['← ポータルに戻る', '← Back to portal'], ['← 役割選択に戻る', '← Back to role select'], ['← 入力画面へ', '← To input screen'],
-  ['☰ 選手一覧', '☰ Athletes'], ['選手を選んでください', 'Select an athlete'], ['選手を選択してください', 'Select an athlete'],
+  ['☰ 選手一覧', '☰ Athletes'], ['選手を選んでください', 'Select an athlete'], ['選手を選択してください', 'Select an athlete'], ['選手を選ぶと、ここにE審判の採点が出ます', 'Select an athlete to see the E judges here'], ['読み込んでいます…', 'Loading…'], ['読み込めませんでした', 'Could not load'],
   ['左のリストからラウンドを選択してください', 'Select a round from the list on the left'], ['選手データが見つかりません', 'Athlete data not found'],
   ['🏆 順位表', '🏆 Standings'], ['🎲 ダミー入力', '🎲 Dummy input'], ['🚫 棄権', '🚫 Withdraw'], ['🗑 得点削除', '🗑 Delete score'], ['✕ 終了', '✕ Exit'],
   ['📋 記録主任', '📋 Chief Recorder'], ['🔄 再読み込み', '🔄 Reload'],

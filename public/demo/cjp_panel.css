@@ -214,6 +214,7 @@
         .manual-cell.high-cell-mild { background: #fee2e2 !important; color: #991b1b !important; }
         .manual-cell.high-cell      { background: #fecaca !important; color: #7f1d1d !important; }
         .middle-row td { background: rgba(5,150,105,0.07) !important; color: var(--success); font-weight: bold; font-size: 0.9rem; border-top: 1px solid rgba(5,150,105,0.25) !important; }
+        .monitor-table .judge-wait td { height: 140px; background: transparent; color: var(--text-dim, #64748b); font-size: 0.9rem; }
         .middle-row .ded-total { color: var(--danger) !important; font-weight: 900; font-size: 1rem; }
 
         /* 入力エリア */

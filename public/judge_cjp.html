@@ -79,7 +79,7 @@
                     <th style="width:36px;font-size:0.55rem;color:var(--th-text);opacity:0.7;line-height:1.2">手動<br>入力</th>
                 </tr>
             </thead>
-            <tbody id="judge-rows"></tbody>
+            <tbody id="judge-rows"><tr class="judge-wait"><td colspan="14">読み込んでいます…</td></tr></tbody>
             <tfoot>
                 <tr class="section-head d-section-head">
                     <th colspan="14">D &nbsp; DIFFICULTY</th>
@@ -288,6 +288,13 @@
         }
         return currentTour?.numExecJudges || 6;
     }
+    // E審判の行の代わりに出す案内。人数は選手のクラスで決まるので、選手と大会の設定がそろうまでは行を出さない
+    // （仮の 6人で描くと、4人のクラスでも、読み込みが終わるまで 6人に見えてしまう）
+    const canDrawJudges = () => !!currentTour && athletes.some(a => a.id === athleteId);
+    function showJudgeWait(msg) {
+        document.getElementById('judge-rows').innerHTML = `<tr class="judge-wait"><td colspan="14">${msg}</td></tr>`;
+    }
+    let _drawnNumE = null;   // いま画面に出しているE審判の人数（null = 行を出していない）
     let skillMasterMap = {};  // skillId → { symbol, dd, ... }
     let dMode = 'auto';           // 'auto' | 'manual'
     let dModeAutoExplicit = false; // ユーザーが明示的にautoを選択した場合true（手動復元を抑制）
@@ -306,6 +313,7 @@
     }
 
     function showLoadState(msg, isError) {
+        showJudgeWait(isError ? '読み込めませんでした' : '読み込んでいます…');
         document.getElementById('sidebar-list').innerHTML = `
             <div style="padding:24px;text-align:center;color:${isError ? '#e53935' : '#90a4ae'};">
                 <div style="font-size:2em;margin-bottom:10px;">${isError ? '⚠️' : '⏳'}</div>
@@ -349,7 +357,7 @@
         // 他の読み込みと直列にする理由がない。まとめて1回のPromise.allで並列取得する。
         const [tourData, athleteList, subSnap, resSnap, smSnap, finalOrders, teamSnap] = await withTimeout(
             Promise.all([
-                getTournament(eventId),
+                getTournament(eventId, { fresh: true }),   // E審判の人数などを、手元に残っている古い設定で描かない
                 getAthletes(eventId),
                 getDocs(query(collection(db, "submissions"), where("eventId", "==", eventId))),
                 getDocs(query(collection(db, "results"), where("eventId", "==", eventId))),
@@ -392,7 +400,7 @@
         teamDocs = teamSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
         renderSidebar();
-        renderScores({}); // 審判行を常に表示（numExecJudges 人分の空行）
+        renderScores({}); // 選手が決まっていれば、そのクラスの人数分の空行を出す
 
         if (athleteId) {
             const ath = athletes.find(a => a.id === athleteId);
@@ -772,6 +780,8 @@
             const _freshSnap = await getDocFromServer(doc(db, 'tournaments', eventId));
             if (_freshSnap.exists()) currentTour = _freshSnap.data();
         } catch(e) { /* ネットワーク不良時は既存の currentTour を使用 */ }
+        // 読み直した設定でE審判の人数が変わっていたら、得点の読み込みを待たずに行を描き直す
+        if (athleteId === aid && round === rid && canDrawJudges() && getNumE() !== _drawnNumE) renderScores(latestData);
 
         // ToF/HD/Pen mode リセット → classRules の初期値を直接適用（'auto' ハードコード不使用）
         isLocked = false;
@@ -1588,7 +1598,8 @@
         m2Row += `<td>${vLimit === 10 && hasLanding ? _medFmt(landingResult.sum) : '-'}</td>`;
         m2Row += `<td class="ded-total">${hasJudgeData ? (isSynchro ? ec.execution.toFixed(2) : ec.execution.toFixed(1)) : '-'}</td><td></td></tr>`;
         rowsHtml.push(m2Row);
-        tbody.innerHTML = rowsHtml.join('');
+        if (canDrawJudges()) { tbody.innerHTML = rowsHtml.join(''); _drawnNumE = numE; }
+        else { showJudgeWait('選手を選ぶと、ここにE審判の採点が出ます'); _drawnNumE = null; }
 
         // フォーカスを復元（手動入力行の再描画後）
         if (focusJKey && manualRows.has(focusJKey)) {
