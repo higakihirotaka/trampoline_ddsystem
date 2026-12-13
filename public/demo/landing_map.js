@@ -90,11 +90,10 @@ const CSS = `
 .lm-legend span { display:inline-flex; align-items:center; gap:4px; font-weight:700; }
 .lm-legend i { width:12px; height:12px; border-radius:50%; box-sizing:border-box; border:1px solid #64748b; }
 .lm-table { grid-column:1 / -1; }
-.lm-table summary { cursor:pointer; font-size:.72rem; font-weight:700; color:#0f766e; }
-.lm-table > div { overflow-x:auto; }
-.lm-table table { margin-top:8px; border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums; width:100%; max-width:560px; }
-.lm-table caption { text-align:left; font-weight:700; padding:2px 0 4px; }
-.lm-table th, .lm-table td { border:1px solid var(--border,#e2e8f0); padding:3px 4px; text-align:center; }
+.lm-table table + table { margin-top:8px; }
+.lm-table table { border-collapse:collapse; font-size:.74rem; line-height:1.25; font-variant-numeric:tabular-nums; width:100%; max-width:560px; }
+.lm-table caption { text-align:left; font-weight:700; padding:0 0 2px; color:#0f766e; }
+.lm-table th, .lm-table td { border:1px solid var(--border,#e2e8f0); padding:1px 4px; text-align:center; }
 .lm-table th { background:#f8fafc; color:#475569; font-weight:700; }
 @media (max-width:900px) { .lm-body.two, .lm-bed { grid-template-columns:minmax(0,1fr); } .lm-bed dl { display:flex; flex-wrap:wrap; gap:6px 20px; } }
 `;
@@ -124,7 +123,7 @@ function bedHtml({ title, points }, flip) {
             <div><dt>HD減点の本数</dt><dd>${s.deducted}<small>/ ${s.count}本</small></dd></div></dl></div>`;
 }
 
-const tableHtml = ({ title, points }) => `<table>${title ? `<caption>${title}</caption>` : ''}
+const tableHtml = ({ title, points }) => `<table><caption>${title ? `${title}の` : ''}数値（cm）</caption>
     <tr><th>本目</th><th>長い方向</th><th>短い方向</th><th>中央から</th><th>HDの減点</th></tr>
     ${points.map(p => `<tr><th>${p.n}</th><td>${sign(p.x)}</td><td>${sign(p.y)}</td><td>${Math.round(p.dist)}</td><td>${p.ded ?? '-'}</td></tr>`).join('')}</table>`;
 
@@ -164,7 +163,6 @@ export function renderLandingMap(box, ps, opt = {}) {
     const beds = landingBeds(ps, opt.validCount), flip = readFlip();
     const sig = JSON.stringify([beds, flip, ps != null]);
     if (box._lmSig === sig) return;
-    const open = box.querySelector('details')?.open === true;
     box._lmSig = sig;
     box.classList.add('lm-card');
 
@@ -177,7 +175,7 @@ export function renderLandingMap(box, ps, opt = {}) {
             <span class="lm-legend"><b>HDの減点</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>
             <span class="lm-flip"><button type="button" data-f="x" aria-pressed="${!!flip.x}">左右反転</button><button type="button" data-f="y" aria-pressed="${!!flip.y}">上下反転</button></span></div>
         <div class="lm-body${beds.length > 1 ? ' two' : ''}">${beds.map(b => bedHtml(b, flip)).join('')}
-            <details class="lm-table"${open ? ' open' : ''}><summary>数値で見る（cm）</summary><div>${beds.map(tableHtml).join('')}</div></details></div>`;
+            <div class="lm-table">${beds.map(tableHtml).join('')}</div></div>`;
 
     box.querySelectorAll('.lm-plot').forEach((plot, i) => attachTip(plot, beds[i].points));
     box.querySelectorAll('.lm-flip button').forEach(b => b.addEventListener('click', () => {
