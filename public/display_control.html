@@ -55,12 +55,6 @@
         .timeline { background:#f8fbff; border-radius:10px; padding:12px 16px; font-size:0.83rem; color:var(--text-sub); margin-top:8px; border:1px solid #e3eaf5; }
         .timeline strong { color:var(--text-main); }
 
-        /* 色テーマ選択スウォッチ */
-        .theme-swatches { display:flex; gap:10px; flex-wrap:wrap; }
-        .theme-swatch { display:flex; align-items:center; gap:8px; padding:8px 18px; border:2px solid #e0e0e0; border-radius:10px; background:#fff; cursor:pointer; font-size:0.88rem; font-weight:700; color:var(--text-sub); transition:0.15s; }
-        .theme-swatch:hover { border-color:#ccc; }
-        .theme-swatch.active { border-color:var(--swatch-color); color:var(--text-main); background:#fafafa; }
-        .theme-swatch .swatch-dot { width:16px; height:16px; border-radius:50%; background:var(--swatch-color); box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--swatch-color); flex-shrink:0; }
         .btn-save { display:block; width:100%; padding:15px; background:var(--green); color:white; border:none; border-radius:12px; font-size:1.0rem; font-weight:700; cursor:pointer; transition:0.2s; margin-top:18px; }
         .btn-save:hover { background:#1b5e20; }
         .btn-save:disabled { background:#aaa; cursor:default; }
@@ -299,26 +293,11 @@
     <div id="tab-display" class="tab-panel active">
         <div class="section-title">🎨 色テーマ</div>
         <div class="card">
-            <div class="setting-row">
-                <div class="setting-label">
-                    <strong>会場ディスプレイの配色</strong>
-                    <span>会場ディスプレイ（すべての画面）の配色を切り替えます</span>
-                </div>
-                <div class="setting-control theme-swatches" id="theme-swatches">
-                    <button type="button" class="theme-swatch active" data-theme="blue" style="--swatch-color:#00f2ff;">
-                        <span class="swatch-dot"></span>青パターン
-                    </button>
-                    <button type="button" class="theme-swatch" data-theme="red" style="--swatch-color:#e63a54;">
-                        <span class="swatch-dot"></span>赤パターン
-                    </button>
-                    <button type="button" class="theme-swatch" data-theme="ueyama" style="--swatch-color:#d9b25f;">
-                        <span class="swatch-dot"></span>上山杯パターン（墨と金）
-                    </button>
-                    <button type="button" class="theme-swatch" data-theme="dreamers" style="--swatch-color:#e8891c;">
-                        <span class="swatch-dot"></span>ドリーマーズカップパターン（墨と金）
-                    </button>
-                </div>
+            <div class="setting-label">
+                <strong>会場ディスプレイの配色</strong>
+                <span>会場ディスプレイ（すべての画面）とリアルタイムスコアの配色です。下の「保存する」で反映します。</span>
             </div>
+            <div id="theme-swatches"></div><!-- 中身は theme_picker.js が作る -->
         </div>
 
         <div class="section-title">🏁 決勝モード</div>
@@ -586,6 +565,7 @@
     import { doc, getDoc, setDoc, getDocs, collection, updateDoc as fsUpdateDoc, onSnapshot as fsOnSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { ensureAdmin, logout } from "./auth.js";
     import { boardSyncTheme } from "./board_client.js";   // 色テーマをリアルタイムスコアの公開データにも書く（失敗しても保存は止めない）
+    import { renderThemePicker, markTheme, themeIdOf } from "./theme_picker.js";   // 色テーマの一覧と選ぶ欄
     import { liveFirestore } from "./live_doc.js";
     // 大会ドキュメントの読み書きを、分割（live_doc.js）に対応させる。既定（dual）では、従来どおり書き、live にも写す
     const liveFs = liveFirestore({ doc, getDoc, setDoc, updateDoc: fsUpdateDoc, onSnapshot: fsOnSnapshot, serverTimestamp }, db);
@@ -621,12 +601,8 @@
 
     // 色テーマ（スライダー類とは別枠。selectedColorThemeを readDispSettings() で拾う）
     let selectedColorTheme = 'blue';
-    document.querySelectorAll('.theme-swatch').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedColorTheme = btn.dataset.theme;
-            document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b === btn));
-        });
-    });
+    const themeBox = document.getElementById('theme-swatches');
+    renderThemePicker(themeBox, id => { selectedColorTheme = id; });
 
     // 決勝モード（ON/OFF）。readDispSettings() で拾い、「保存」で displaySettings.finalMode に書く
     function setFinalModeUI(on) {
@@ -659,9 +635,9 @@
             if (r) r.value = v; if (i) i.value = v;
         });
         updateTimeline();
-        selectedColorTheme = ['red', 'ueyama', 'dreamers'].includes(s.colorTheme) ? s.colorTheme : 'blue';
+        selectedColorTheme = themeIdOf(s.colorTheme);
         setFinalModeUI(s.finalMode === true);
-        document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === selectedColorTheme));
+        markTheme(themeBox, selectedColorTheme);
     }
     function readDispSettings() {
         const o = { colorTheme: selectedColorTheme, finalMode: document.getElementById('fm-toggle').checked };
