@@ -405,11 +405,13 @@
             .cjp-console .main-content:has(#landing-map[hidden]) { grid-template-columns: minmax(0, 1fr); }
             /* 入力・内訳・ボタン: 採点表が長くて入りきらないときも、画面の下に残す */
             .cjp-console .cjp-ops { position: sticky; bottom: 0; z-index: 3; gap: 9px; background: var(--bg); padding-bottom: 12px; }
-            /* 右の図は、左をスクロールしても動かない */
-            /* 高さは左に合わせ、下の端を「確定&表示」の段にそろえる（--below = その段より下にある、ボタンの2段目と余白）。contain: 図の中身の高さで左の配置を動かさない */
-            .cjp-console #landing-map { --below: 64px; position: sticky; top: 10px; align-self: stretch; contain: size; margin-bottom: var(--below); max-height: calc(100cqh - 20px); overflow-y: auto; }
+            /* 右の表が長いとき（シンクロ）は、画面全体をスクロールして見る。その間、左の採点表・ボタンは動かない。
+               左も画面より高いときは、左の下の端まで送ってから止める（--left-h = 左の高さ。judge_cjp.html が入れる） */
+            .cjp-console .cjp-left { position: sticky; top: min(8px, calc(100cqh - var(--left-h, 0px))); }
+            /* 高さは左に合わせ、下の端を「確定&表示」の段にそろえる（--below = その段より下にある、ボタンの2段目と余白）。中身のほうが長いときは、中身に合わせて伸びる */
+            .cjp-console #landing-map { --below: 64px; align-self: stretch; margin-bottom: var(--below); }
             .cjp-console #landing-map:not([hidden]) { display: flex; flex-direction: column; }
-            /* 数値の表は、残りの高さいっぱいに広げる（個人）。シンクロは2台分あるので、入りきらない分は右の列の中でスクロールする */
+            /* 数値の表は、残りの高さいっぱいに広げる（個人） */
             .cjp-console .lm-body { flex: 1 0 auto; grid-template-rows: auto 1fr; }
             .cjp-console .lm-body.two { grid-template-rows: none; align-content: start; }
             .cjp-console .lm-body:not(.two) .lm-table { display: flex; }
@@ -474,7 +476,7 @@
             .cjp-console .main-content { padding: 8px 12px 0; gap: 8px 12px; }
             .cjp-console .cjp-left { gap: 7px; }
             .cjp-console .cjp-ops { gap: 6px; padding-bottom: 7px; }
-            .cjp-console #landing-map { --below: 43px; top: 8px; max-height: calc(100cqh - 16px); }
+            .cjp-console #landing-map { --below: 43px; }
             .cjp-console .monitor-table { border-spacing: 2px 1px; }
             .cjp-console .monitor-table th, .cjp-console .monitor-table td { padding: 3px 3px; line-height: 1.2; }
             .cjp-console .monitor-table col:first-child { width: 76px !important; }

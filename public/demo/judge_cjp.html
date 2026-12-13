@@ -1851,6 +1851,9 @@
         }
     };
 
+    // 左の列（採点表〜ボタン）の高さを CSS に渡す。右の表が長くて画面をスクロールするとき、左を止める位置に使う（cjp_panel.css の .cjp-left）
+    new ResizeObserver(([e]) => e.target.style.setProperty('--left-h', `${e.target.offsetHeight}px`)).observe(document.querySelector('.cjp-left'));
+
     // ---- HDTS 技別行 表示切替（useHDTS 設定に従い section を show/hide） ----
     function applyHdtsVisibility(ath) {
         const athType  = ath?.type  || 'individual';
