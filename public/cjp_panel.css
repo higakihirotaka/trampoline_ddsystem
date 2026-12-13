@@ -389,3 +389,107 @@
         .d-manual-cell { color: #c2410c !important; font-weight: bold !important; cursor: text; border-radius: 3px; background: #fff7ed !important; }
         .d-manual-cell:focus { background: rgba(249,115,22,0.12) !important; outline: 2px solid #f97316; }
     
+        /* ===== CJP画面（judge_cjp.html）だけの配置。得点表示の score_viewer.html には効かせない ===== */
+        .cjp-console .cjp-rail { display: flex; flex-direction: column; gap: 12px; }
+        .cjp-console .ath-id { flex-shrink: 0; }
+        .cjp-console .qira-status-area { flex: 1; min-width: 0; }
+        .cjp-console .qira-status-bar { min-height: 0; padding: 1px 4px; font-size: 0.74rem; font-weight: 600; }
+        .cjp-console #ath-meta { white-space: nowrap; }
+
+        /* 横幅があるとき（ノートPC・デスクトップ）: 左に採点表と着地位置、右に入力・得点・ボタンを固定 */
+        @media (min-width: 1100px) {
+            .cjp-console .sidebar { width: 256px; }
+            .cjp-console .console-scroll { container-type: size; }
+            .cjp-console .main-content { display: grid; grid-template-columns: minmax(0, 1fr) clamp(272px, 21vw, 340px); grid-template-rows: auto 1fr; gap: 12px 14px; padding: 10px 14px 14px; }
+            /* 長い技記号（12003< など）が切れないように、Dの行は字間と左右の余白を詰める */
+            .cjp-console .d-info-row th { letter-spacing: 0; padding-left: 1px !important; padding-right: 1px !important; }
+            .cjp-console .table-card { grid-column: 1; grid-row: 1; align-self: start; }
+            .cjp-console #landing-map { grid-column: 1; grid-row: 2; align-self: start; }
+            /* 右の列は、左をスクロールしても動かない。高さが足りないときは入力欄だけが中でスクロールし、得点とボタンは必ず見える */
+            .cjp-console .cjp-rail { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 10px; max-height: calc(100cqh - 20px); gap: 10px; }
+            .cjp-console .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+            .cjp-console .score-summary, .cjp-console .action-row { flex: none; }
+            .cjp-console .input-card { padding: 7px 9px; }
+            .cjp-console .input-card label { white-space: nowrap; margin-bottom: 4px; }
+            .cjp-console .input-card input, .cjp-console .input-card select { padding: 5px 7px; font-size: 1.1rem; }
+            .cjp-console .input-card { display: flex; flex-direction: column; justify-content: space-between; }
+            .cjp-console .btn-th-mode { padding: 0 3px; margin-left: 2px; font-size: 0.56rem; line-height: 1.4; }
+            /* ペナルティ: 選ぶ欄と手動加点を横に並べ、選んだ違反はその下 */
+            .cjp-console .input-card:has(#pen-select) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 0 6px; }
+            .cjp-console .input-card:has(#pen-select) label { grid-column: 1 / -1; }
+            .cjp-console #pen { grid-column: 2; grid-row: 2; }
+            .cjp-console #pen-chips { grid-column: 1 / -1; grid-row: 3; min-height: 21px; margin: 5px 0 0; }
+            .cjp-console .pen-chip { white-space: normal; line-height: 1.35; }
+            /* 得点: 上2段が内訳、下に合計を大きく */
+            .cjp-console .score-summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 4px; padding: 8px 10px 6px; }
+            .cjp-console .score-box { grid-column: span 2; }
+            .cjp-console .score-box:nth-child(4), .cjp-console .score-box:nth-child(5) { grid-column: span 3; }
+            .cjp-console .score-box label { margin-bottom: 0; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); }
+            .cjp-console .score-box div { font-size: 1.45rem; line-height: 1.2; min-height: 1.2em; }
+            .cjp-console .score-box:last-child { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.16); padding: 4px 6px 0; }
+            .cjp-console .score-box:last-child label { font-size: 0.78rem; }
+            .cjp-console .score-box:last-child div { font-size: 2.5rem; line-height: 1.1; }
+            /* ボタン: 確定&表示を一番大きく。隠れているボタンがあっても、残りが広がって隙間を作らない */
+            .cjp-console .action-row { display: flex; flex-wrap: wrap; gap: 7px; }
+            .cjp-console .btn-action { flex: 1 1 28%; padding: 8px 4px; font-size: 0.82rem; order: 3; }
+            .cjp-console #btn-confirm { order: 1; flex: 1 1 58%; padding: 13px 4px; font-size: 1.05rem; }
+            .cjp-console #btn-confirm-silent { order: 2; flex: 1 1 30%; }
+            .cjp-console #btn-hdts, .cjp-console #btn-inquiry { order: 4; flex: 1 1 42%; }
+            .cjp-console #btn-team-ranking { order: 5; flex: 1 1 100%; }
+            /* 着地位置の図: 左の列で一目に入る大きさにする */
+            .cjp-console .lm-bed { grid-template-columns: minmax(0, 620px) minmax(130px, 1fr); }
+            .cjp-console .two > .lm-bed { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        @media (min-width: 1100px) and (max-width: 1450px) {
+            .cjp-console .sidebar { width: 236px; }
+        }
+
+        @media (min-width: 1100px) and (max-width: 1340px) {
+            .cjp-console .d-info-row .d-declared, .cjp-console .d-info-row .skill-header { font-size: 0.76rem; }
+        }
+
+        /* 高さが低いとき（ノートPC）: 見出しと行の余白を詰めて、採点表を1画面に収める。数字の大きさは変えない */
+        @media (min-width: 1100px) and (max-height: 860px) {
+            .cjp-console .sidebar-header { padding: 10px 14px 8px; }
+            .cjp-console .sidebar-header::after { margin-top: 8px; height: 2px; }
+            .cjp-console .sb-system-label { display: none; }
+            .cjp-console .sb-event-name { font-size: 0.86rem; }
+            .cjp-console .sb-back-link { margin-top: 5px; }
+            .cjp-console .sidebar-filters { padding: 7px 12px; gap: 5px; }
+            .cjp-console .athlete-row { padding: 5px 10px 5px 9px; }
+            .cjp-console .top-bar { padding: 5px 14px; }
+            .cjp-console .athlete-banner { padding: 5px 16px; min-height: 34px; gap: 14px; }
+            .cjp-console .ath-id { display: flex; align-items: baseline; gap: 12px; }
+            .cjp-console #ath-name { font-size: 1.35rem !important; }
+            .cjp-console .revise-banner { padding: 3px 12px; font-size: 0.74rem; }
+            .cjp-console .dns-banner { flex-direction: row; justify-content: center; padding: 7px 16px; gap: 16px; }
+            .cjp-console .dns-label { font-size: 1.6rem; }
+            .cjp-console .btn-cancel-dns { margin-top: 0; }
+            .cjp-console .main-content { padding: 8px 12px 12px; gap: 10px 12px; }
+            .cjp-console .cjp-rail { top: 8px; max-height: calc(100cqh - 16px); gap: 8px; }
+            .cjp-console .monitor-table { border-spacing: 2px 1px; }
+            .cjp-console .monitor-table th, .cjp-console .monitor-table td { padding: 3px 3px; line-height: 1.3; }
+            .cjp-console .monitor-table col:first-child { width: 76px !important; }
+            .cjp-console .section-head th { padding: 2px 14px 1px 14px !important; }
+            /* 「実施」「DD」の確定の印を、2段目でなく横に出す */
+            .cjp-console #skill-symbols-row th:first-child br, .cjp-console #dd-row th:first-child br, .cjp-console #designated-row th:first-child br { display: none; }
+            .cjp-console .d-info-row th:first-child { white-space: nowrap !important; }
+            .cjp-console .d-badge { font-size: 0.62rem; padding: 1px 4px; }
+            .cjp-console .lm-bed { grid-template-columns: minmax(0, 560px) minmax(130px, 1fr); }
+        }
+
+        /* さらに低いとき（1366×768 のノートPCなど）: 右の列も詰めて、入力欄をスクロールなしで出す */
+        @media (min-width: 1100px) and (max-height: 700px) {
+            .cjp-console .cjp-rail { gap: 7px; }
+            .cjp-console .input-grid { gap: 6px; }
+            .cjp-console .input-card { padding: 5px 8px; }
+            .cjp-console .input-card label { margin-bottom: 3px; }
+            .cjp-console .input-card input, .cjp-console .input-card select { padding: 4px 6px; }
+            .cjp-console .score-summary { padding: 4px 10px 3px; gap: 3px 4px; }
+            .cjp-console .score-box:last-child { padding-top: 1px; }
+            .cjp-console .score-box:last-child div { font-size: 2.3rem; }
+            .cjp-console .action-row { gap: 6px; }
+            .cjp-console .btn-action { padding: 6px 4px; }
+            .cjp-console #btn-confirm { padding: 10px 4px; }
+        }

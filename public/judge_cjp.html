@@ -5,7 +5,7 @@
     <title>Technical Console - Trampoline System</title>
     <link rel="stylesheet" href="cjp_panel.css">
 </head>
-<body>
+<body class="cjp-console">
 
 <div class="sidebar">
     <div class="sidebar-header">
@@ -32,9 +32,14 @@
     </div>
 
     <div class="athlete-banner">
-        <div>
+        <div class="ath-id">
             <div style="font-size: 1.6rem; font-weight: 900;" id="ath-name">選手を選択してください</div>
             <div id="ath-club" style="font-size: 0.8rem; color: var(--text-dim); font-weight: 600; margin-top: 2px;"></div>
+        </div>
+        <!-- Qira の送信・取り込みの結果。出たり消えたりしても下の表が動かないよう、選手名の横に出す -->
+        <div class="qira-status-area">
+            <div id="qira-meta-status" class="qira-status-bar"></div>
+            <div id="qira-status" class="qira-status-bar"></div>
         </div>
         <div id="ath-meta" style="color: var(--text-dim); font-size: 0.9rem; margin-left: auto;">- / -</div>
     </div>
@@ -128,6 +133,8 @@
         </div>
         </div>
 
+        <!-- 入力・得点・ボタン。横幅があるとき（ノートPCなど）は右側に固定し、スクロールしても隠れない（cjp_panel.css の .cjp-console） -->
+        <div class="cjp-rail">
         <div class="input-grid">
             <div class="input-card">
                 <label>VALID SKILLS</label>
@@ -176,8 +183,7 @@
             <!-- 団体順位表は常に最後尾（表示/非表示しても他ボタンのレイアウトが変わらないように） -->
             <button class="btn-action"                    id="btn-team-ranking"   onclick="showTeamRanking()" style="display:none; background:#7e57c2; color:#fff;">団体順位表</button>
         </div>
-        <div id="qira-meta-status" class="qira-status-bar"></div>
-        <div id="qira-status" class="qira-status-bar"></div>
+        </div><!-- /.cjp-rail -->
         <!-- 着地位置の図（HDTS で取り込んだ座標）。中身は landing_map.js が作る -->
         <section id="landing-map" aria-label="着地位置" hidden></section>
     </div>
