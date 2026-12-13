@@ -442,13 +442,13 @@
             .cjp-console .lm-flip button { padding: 2px 7px; }
             .cjp-console .lm-body { padding: 10px; gap: 12px; }
             .cjp-console .lm-body, .cjp-console .lm-body.two, .cjp-console .lm-bed { grid-template-columns: minmax(0, 1fr); }
-            .cjp-console .lm-pt circle { r: 15px; }
-            .cjp-console .lm-pt text { font-size: 18px; }
+            .cjp-console .lm-pt circle { r: 10px; stroke-width: 1.5; }
+            .cjp-console .lm-pt text { font-size: 13.5px; }
         }
 
         @media (min-width: 1100px) and (max-width: 1450px) {
-            .cjp-console .lm-pt circle { r: 15.5px; }
-            .cjp-console .lm-pt text { font-size: 19px; }
+            .cjp-console .lm-pt circle { r: 11.5px; }
+            .cjp-console .lm-pt text { font-size: 15.5px; }
             .cjp-console .sidebar { width: 236px; }
         }
 
