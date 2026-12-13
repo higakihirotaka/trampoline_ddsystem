@@ -171,6 +171,20 @@ export function isRevisingResult(r) {
   return !!r && r.published === false && r.officialTotal != null && r.dns !== true;
 }
 
+/**
+ * 決勝に出ない選手の「決勝」か。決勝試技順（finalOrder）が割り当てられていない選手の決勝の得点は、
+ * 試しに開いたものなどで、確定し直す必要がない（「修正中」の警告を出さない）。
+ * 「決勝のみ」のクラスは、試技順を作らずに採点することがあるので、ここには含めない。
+ * @param {object|undefined} athlete  選手（finalOrder, type, class）
+ * @param {string} round
+ * @param {object} [classRules]       大会の classRules（{individual:{クラス:{…}}, synchro:{…}}）
+ * @returns {boolean}
+ */
+export function isFinalWithoutOrder(athlete, round, classRules) {
+  if (!athlete || round !== 'final' || athlete.finalOrder != null) return false;
+  return classRules?.[athlete.type || 'individual']?.[athlete.class || athlete.category || '']?.finalOnly !== true;
+}
+
 const ROUND_LABELS = { pre1: '予選1', pre2: '予選2', final: '決勝' };
 const genderRank = g => g === '男子' ? 0 : g === '女子' ? 1 : 2;   // 男子→女子（順位表と同じ）
 

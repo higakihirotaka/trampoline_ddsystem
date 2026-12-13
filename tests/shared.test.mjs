@@ -6,7 +6,7 @@ const {
   round1, applyIfChanged, normalizeClassRules, extractTbScores, calcQualifyingScore, calcQualifyingTb,
   calcFinalScore, compareRankEntries, assignRanks, calcBonus, resolveEJudgeCount, getJudgeRoles,
   judgeRosterLeafKey, buildJudgeRosterGroups, applyJudgeRosterOrder, filterHiddenJudgeRosterGroups, buildIntroSteps,
-  tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, listRevisingResults,
+  tbOrderOf, routineTotal, isQualifyingDns, teamRoutineComp, rankTeamList, isRevisingResult, isFinalWithoutOrder, listRevisingResults,
   judgeNameKey, judgeBlockKey, judgeRoleRank, findJudgeConflicts, canPlaceJudgeItem, rosterOrderFromSchedule,
 } = await loadEsm('shared.js');
 
@@ -283,6 +283,17 @@ test('isRevisingResult: 「修正」を押したまま確定し直していな�
   assert.equal(isRevisingResult({ officialTotal: 50 }), false);                       // published が無い
   assert.equal(isRevisingResult({ published: false, officialTotal: 50, dns: true }), false);   // 棄権
   assert.equal(isRevisingResult(null), false);
+});
+
+test('isFinalWithoutOrder: 決勝試技順のない選手の決勝だけ（予選・決勝のみのクラスは含めない）', () => {
+  const rules = { individual: { A: { hasFinal: true }, B: { finalOnly: true } }, synchro: { A: { finalOnly: true } } };
+  assert.equal(isFinalWithoutOrder({ class: 'A', finalOrder: null }, 'final', rules), true);
+  assert.equal(isFinalWithoutOrder({ class: 'A' }, 'final', undefined), true);
+  assert.equal(isFinalWithoutOrder({ class: 'A', finalOrder: 3 }, 'final', rules), false);   // 決勝に出る
+  assert.equal(isFinalWithoutOrder({ class: 'A', finalOrder: null }, 'pre1', rules), false);   // 予選
+  assert.equal(isFinalWithoutOrder({ class: 'B', finalOrder: null }, 'final', rules), false);   // 決勝のみのクラス
+  assert.equal(isFinalWithoutOrder({ type: 'synchro', class: 'A' }, 'final', rules), false);
+  assert.equal(isFinalWithoutOrder(undefined, 'final', rules), false);
 });
 
 test('listRevisingResults: 修正中だけを、クラス・性別・登録順・ラウンド順に並べる（対象の絞り込みもできる）', () => {

@@ -191,7 +191,7 @@
     const setDoc = liveFirestore({ doc, getDoc, setDoc: fsSetDoc, updateDoc: fsUpdateDoc, onSnapshot, serverTimestamp }, db).setDoc;
     import { ensureAdmin } from "./auth.js";
     import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
-    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, listRevisingResults } from "./shared.js";
+    import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, isFinalWithoutOrder, listRevisingResults } from "./shared.js";
     import { calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（会場ディスプレイ・スコアビューアと共通）
     // 公開スコアボード（docs/realtime-score-spec.md）への書込。失敗しても、ここでの確定・削除は止めない
     import { boardPublish, boardDns, boardRemove } from "./board_client.js";
@@ -373,7 +373,7 @@
         });
         subSnap.forEach(d => submissions[d.id] = d.data());
         resSnap.forEach(d => results[d.id] = d.data());
-        resSnap.forEach(d => { if (isRevisingResult(d.data())) revisingMap[d.id] = d.data(); });
+        resSnap.forEach(d => { if (needsReviseWarn(d.data())) revisingMap[d.id] = d.data(); });
         watchRevising();
 
         // 団体戦: チーム登録のあるカテゴリー(class|gender)を収集（ボタン表示判定用）
@@ -656,10 +656,13 @@
     // ほかのパネルの CJP や記録主任が押した「修正」も分かるよう、未確定（published:false）の結果を監視する。
     let revisingMap = {};   // docId -> data（修正中のものだけ）
     let unsubRevising = null;
+    // 警告の対象か。決勝試技順のない選手の決勝は、確定し直す必要がないので出さない（「決勝のみ」のクラスは出す）
+    const needsReviseWarn = r => isRevisingResult(r)
+        && !isFinalWithoutOrder(athletes.find(a => a.id === r.athleteId), r.round, currentTour?.classRules);
     const curResId = () => (athleteId && round) ? `${eventId}_${athleteId}_${round}` : null;
     // 今見ている演技は、個別の監視（watchScores）の最新値で判定する（「修正」を押した瞬間に反映される）
     function isRevisingNow(id) {
-        return id === curResId() ? isRevisingResult(results[id]) : !!revisingMap[id];
+        return id === curResId() ? needsReviseWarn(results[id]) : !!revisingMap[id];
     }
     function watchRevising() {
         if (unsubRevising) return;
@@ -667,7 +670,7 @@
             query(collection(db, 'results'), where('eventId', '==', eventId), where('published', '==', false)),
             snap => {
                 const next = {};
-                snap.forEach(d => { const r = d.data(); if (isRevisingResult(r)) next[d.id] = r; });
+                snap.forEach(d => { const r = d.data(); if (needsReviseWarn(r)) next[d.id] = r; });
                 const changed = [...new Set([...Object.keys(revisingMap), ...Object.keys(next)])]
                     .filter(id => !!revisingMap[id] !== !!next[id]);
                 revisingMap = next;
@@ -698,7 +701,7 @@
         if (!el) return;
         const m = { ...revisingMap };
         const cur = curResId();
-        if (cur) { if (isRevisingResult(results[cur])) m[cur] = results[cur]; else delete m[cur]; }
+        if (cur) { if (needsReviseWarn(results[cur])) m[cur] = results[cur]; else delete m[cur]; }
         const list = listRevisingResults(Object.values(m), athletes);
         el.classList.toggle('show', list.length > 0);
         if (!list.length) { el.innerHTML = ''; return; }
