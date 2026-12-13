@@ -535,12 +535,14 @@
     .rank-val{ font-size: 10.5cqw; font-weight:900; color: var(--accent-gold); line-height:1; }
     /* ===== 決勝モード（大会画面コントロールで ON。決勝の個人スコア画面に順位を出さない） ===== */
     /* 下の段は、得点だけを中央に大きく（両側に金の線） */
-    .result-section.fm-center{ display:flex; align-items:center; gap:3cqw; }
-    .fm-center .fm-line{ flex:1; height:0.25cqw; min-height:2px; background:linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.9)); }
+    /* 数字の上下の余白（line-height）を詰め、その分を上に空けて、TOTAL の文字が上の線にくっつかないようにする */
+    .result-section.fm-center{ display:flex; align-items:center; gap:3cqw; padding-top:1.4cqw; }
+    .fm-center .fm-line{ margin-top:1.8cqw; flex:1; height:0.25cqw; min-height:2px; background:linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.9)); }
     .fm-center .fm-line:last-child{ background:linear-gradient(90deg, rgba(var(--gold-rgb),0.9), transparent); }
     .fm-center .fm-score{ display:flex; flex-direction:column; align-items:center; }
-    .fm-center .fm-score label{ font-size:1.3cqw; font-weight:900; color:var(--accent-gold); letter-spacing:0.6cqw; margin-bottom:0.3cqw; }
-    .fm-center .total-val{ font-size:10cqw; letter-spacing:-3px; text-shadow:0 0 3cqw rgba(var(--gold-rgb),0.25); }
+    .fm-center .fm-score label{ font-size:1.3cqw; font-weight:900; color:var(--accent-gold); letter-spacing:0.6cqw; line-height:1; margin-bottom:0.5cqw; }
+    .fm-center .total-val{ font-size:10cqw; line-height:0.8; letter-spacing:-3px; text-shadow:0 0 3cqw rgba(var(--gold-rgb),0.25); }
+    :root[data-theme="dreamers"] .fm-center .total-val{ font-size:9.4cqw; }   /* ロゴの分、この段が低い */
     /* 順位表の割り込み: 確定した選手の行を光らせ、得点を弾ませ、1位なら金色で残す */
     .rk-row.fm-ins-lift{ position:relative; z-index:2; background:rgba(var(--gold-rgb),0.22) !important; border-color:rgba(var(--gold-rgb),0.95) !important; box-shadow:0 0 2.4cqw rgba(var(--gold-rgb),0.45); }
     .rk-row.fm-ins-pop .rk-tot{ animation:fmPop 700ms ease-out; }
