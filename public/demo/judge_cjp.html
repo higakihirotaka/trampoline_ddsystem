@@ -58,6 +58,7 @@
 
     <div class="console-scroll">
     <div class="main-content">
+        <div class="cjp-left">
         <div class="table-card">
         <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
         <table class="monitor-table">
@@ -136,8 +137,8 @@
         </div>
         </div>
 
-        <!-- 入力・得点・ボタン。横幅があるとき（ノートPCなど）は右側に固定し、スクロールしても隠れない（cjp_panel.css の .cjp-console） -->
-        <div class="cjp-rail">
+        <!-- 入力・内訳・ボタン。横幅があるとき（ノートPCなど）は、採点表が長くても画面の下に残る（cjp_panel.css の .cjp-console） -->
+        <div class="cjp-ops">
         <div class="input-grid">
             <div class="input-card">
                 <label>VALID SKILLS</label>
@@ -186,8 +187,9 @@
             <!-- 団体順位表は常に最後尾（表示/非表示しても他ボタンのレイアウトが変わらないように） -->
             <button class="btn-action"                    id="btn-team-ranking"   onclick="showTeamRanking()" style="display:none; background:#7e57c2; color:#fff;">団体順位表</button>
         </div>
-        </div><!-- /.cjp-rail -->
-        <!-- 着地位置の図（HDTS で取り込んだ座標）。中身は landing_map.js が作る -->
+        </div><!-- /.cjp-ops -->
+        </div><!-- /.cjp-left -->
+        <!-- 着地位置の図（HDTS で取り込んだ座標）。横幅があるときは右側に出る。中身は landing_map.js が作る -->
         <section id="landing-map" aria-label="着地位置" hidden></section>
     </div>
     </div><!-- /.console-scroll -->

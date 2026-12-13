@@ -68,7 +68,7 @@ const CSS = `
 .lm-flip { margin-left:auto; display:flex; gap:6px; }
 .lm-flip button { font:inherit; font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; }
 .lm-flip button[aria-pressed="true"] { border-color:#0d9488; background:#ccfbf1; color:#115e59; }
-.lm-empty { padding:12px 16px; font-size:.8rem; color:var(--text-dim,#64748b); }
+.lm-empty { padding:0 16px 12px; font-size:.8rem; color:var(--text-dim,#64748b); }
 .lm-body { padding:12px 16px 14px; display:grid; gap:14px 18px; }
 .lm-body.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .lm-bed { display:grid; grid-template-columns:minmax(0,760px) minmax(150px,1fr); gap:8px 18px; align-items:start; }
@@ -92,9 +92,9 @@ const CSS = `
 .lm-table { grid-column:1 / -1; }
 .lm-table summary { cursor:pointer; font-size:.72rem; font-weight:700; color:#0f766e; }
 .lm-table > div { overflow-x:auto; }
-.lm-table table { margin-top:8px; border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums; width:100%; min-width:560px; }
+.lm-table table { margin-top:8px; border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums; width:100%; max-width:560px; }
 .lm-table caption { text-align:left; font-weight:700; padding:2px 0 4px; }
-.lm-table th, .lm-table td { border:1px solid var(--border,#e2e8f0); padding:4px 6px; text-align:center; }
+.lm-table th, .lm-table td { border:1px solid var(--border,#e2e8f0); padding:3px 4px; text-align:center; }
 .lm-table th { background:#f8fafc; color:#475569; font-weight:700; }
 @media (max-width:900px) { .lm-body.two, .lm-bed { grid-template-columns:minmax(0,1fr); } .lm-bed dl { display:flex; flex-wrap:wrap; gap:6px 20px; } }
 `;
@@ -121,15 +121,12 @@ function bedHtml({ title, points }, flip) {
         <div class="lm-plot">${svgHtml(points, flip, title)}<div class="lm-tip" hidden></div></div>
         <dl><div><dt>中央からの平均</dt><dd>${cm(s.avg)}</dd></div>
             <div><dt>一番遠い着地</dt><dd>${cm(s.far.dist)}<small>${s.far.n}本目</small></dd></div>
-            <div><dt>HDの減点があった本数</dt><dd>${s.deducted}<small>/ ${s.count}本</small></dd></div></dl></div>`;
+            <div><dt>HD減点の本数</dt><dd>${s.deducted}<small>/ ${s.count}本</small></dd></div></dl></div>`;
 }
 
 const tableHtml = ({ title, points }) => `<table>${title ? `<caption>${title}</caption>` : ''}
-    <tr><th>本目</th>${points.map(p => `<th>${p.n}</th>`).join('')}</tr>
-    <tr><th>長い方向 (cm)</th>${points.map(p => `<td>${sign(p.x)}</td>`).join('')}</tr>
-    <tr><th>短い方向 (cm)</th>${points.map(p => `<td>${sign(p.y)}</td>`).join('')}</tr>
-    <tr><th>中央から (cm)</th>${points.map(p => `<td>${Math.round(p.dist)}</td>`).join('')}</tr>
-    <tr><th>HDの減点</th>${points.map(p => `<td>${p.ded ?? '-'}</td>`).join('')}</tr></table>`;
+    <tr><th>本目</th><th>長い方向</th><th>短い方向</th><th>中央から</th><th>HDの減点</th></tr>
+    ${points.map(p => `<tr><th>${p.n}</th><td>${sign(p.x)}</td><td>${sign(p.y)}</td><td>${Math.round(p.dist)}</td><td>${p.ded ?? '-'}</td></tr>`).join('')}</table>`;
 
 /** 一番近い点の数値を出す（点が重なっていても選びやすいように、点の外側まで反応させる） */
 function attachTip(plot, points) {
@@ -172,14 +169,15 @@ export function renderLandingMap(box, ps, opt = {}) {
     box.classList.add('lm-card');
 
     if (!beds.length) {
-        box.innerHTML = `<div class="lm-head"><h3>着地位置</h3></div><div class="lm-empty">${ps ? '取り込んだ HDTS のデータに、着地位置がありません。' : 'HDTS で取り込むと、ここに図が出ます。'}</div>`;
+        // 取り込む前も、何も乗っていないベッドを出しておく（取り込んだときに、まわりの配置が動かない）
+        box.innerHTML = `<div class="lm-head"><h3>着地位置</h3></div><div class="lm-body"><div class="lm-bed"><div class="lm-plot" style="opacity:.45">${svgHtml([], {}, '')}</div></div></div><div class="lm-empty">${ps ? '取り込んだ HDTS のデータに、着地位置がありません。' : 'HDTS で取り込むと、ここに図が出ます。'}</div>`;
         return;
     }
-    box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-note">トランポリンを上から見た図。数字は何本目か${opt.note ? `　${opt.note}` : ''}</span>
+    box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-note lm-guide">トランポリンを上から見た図。数字は何本目か</span>${opt.note ? `<span class="lm-note">${opt.note}</span>` : ''}
             <span class="lm-legend"><b>HDの減点</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>
             <span class="lm-flip"><button type="button" data-f="x" aria-pressed="${!!flip.x}">左右反転</button><button type="button" data-f="y" aria-pressed="${!!flip.y}">上下反転</button></span></div>
         <div class="lm-body${beds.length > 1 ? ' two' : ''}">${beds.map(b => bedHtml(b, flip)).join('')}
-            <details class="lm-table"${open ? ' open' : ''}><summary>数値で見る</summary><div>${beds.map(tableHtml).join('')}</div></details></div>`;
+            <details class="lm-table"${open ? ' open' : ''}><summary>数値で見る（cm）</summary><div>${beds.map(tableHtml).join('')}</div></details></div>`;
 
     box.querySelectorAll('.lm-plot').forEach((plot, i) => attachTip(plot, beds[i].points));
     box.querySelectorAll('.lm-flip button').forEach(b => b.addEventListener('click', () => {
