@@ -151,7 +151,26 @@ export function buildRoutine(res, ctx) {
     bn: bonusNum > 0 ? f1(bonusNum) : '',
     pr: (res.penaltyItems || []).map(penaltyLabel).filter(Boolean),
   };
+  const lp = landingOf(hd, vl, synchro);
+  if (lp) routine.lp = lp;
   return routine;
+}
+
+/**
+ * 着地位置（cm の整数。x・y の両方がある技だけ）と、その HD の減点。landing_map.js がそのまま読める形にする。
+ * 個人は landX / landY / hd、シンクロは台ごとに landX1 / landY1 / hd1 … 。位置が1つも無ければ null（公開データに項目を作らない）
+ */
+function landingOf(hd, vl, synchro) {
+  const out = {};
+  for (const t of synchro ? ['1', '2'] : ['']) {
+    const xs = [], ys = [], ds = [];
+    for (let i = 0; i < 10; i++) {
+      const x = num(hd['landX' + t]?.[i]), y = num(hd['landY' + t]?.[i]), ok = i < vl && x != null && y != null;
+      xs.push(ok ? Math.round(x) : null); ys.push(ok ? Math.round(y) : null); ds.push(ok ? num(hd['hd' + t]?.[i]) : null);
+    }
+    if (xs.some(v => v != null)) Object.assign(out, { ['landX' + t]: xs, ['landY' + t]: ys, ['hd' + t]: ds });
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** 反則の表示（会場ディスプレイと同じ: 英字の表示名＋減点。例 'START DELAY −0.2'） */

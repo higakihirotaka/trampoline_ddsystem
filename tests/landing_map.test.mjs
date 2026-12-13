@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEsm } from './helpers.mjs';
 
-const { landingPoints, landingBeds, stepOf } = await loadEsm('landing_map.js');
+const { landingPoints, landingBeds, stepOf, landingPublicHtml } = await loadEsm('landing_map.js');
 const pad = a => [...a, ...Array(10 - a.length).fill(null)];
 // 本物の Qira のデータ（10本、HD 9.6）
 const real = { landX: [-9, 44, -2, 56, 23, 97, -40, 25, 76, 82], landY: [-31, 23, -13, 2, -27, -12, -2, 28, 10, 14],
@@ -46,4 +46,14 @@ test('着地位置: 減点 0〜3 で色が変わる。値が無いときは、0 
   const c = [0, 1, 2, 3, null].map(d => stepOf(d).fill);
   assert.equal(new Set(c).size, 5);
   assert.equal(stepOf(5).fill, stepOf(3).fill);
+});
+
+test('リアルタイムスコアの図: 位置があるときだけ出す。シンクロは台ごとに出す', () => {
+  assert.equal(landingPublicHtml(undefined), '');
+  assert.equal(landingPublicHtml({ hd: [0, 1] }), '');
+  const h = landingPublicHtml(real, 10);
+  assert.equal(h.match(/class="lm-pt"/g).length, 10);
+  assert.ok(!/[ぁ-んァ-ヶ一-龠]/.test(h), 'detail は英語なので、日本語を含まない');
+  const syn = landingPublicHtml({ landX1: pad([26]), landY1: pad([14]), hd1: pad([0]), landX2: pad([-23]), landY2: pad([-6]), hd2: pad([0]) });
+  assert.ok(syn.includes('Trampoline 1') && syn.includes('Trampoline 2') && !/[ぁ-んァ-ヶ一-龠]/.test(syn));
 });

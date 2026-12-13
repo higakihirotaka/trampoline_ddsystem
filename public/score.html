@@ -796,6 +796,36 @@
   .cap:first-child {
     margin-top: 4px;
   }
+  /* 着地位置の図（HDTS の位置のデータがあるときだけ。図の中身は landing_map.js） */
+  .lm-pub {
+    margin: 12px 0 18px;
+  }
+  .lm-pub-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .lm-pub .lm-legend {
+    font-size: 11px;
+    color: var(--sub);
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .lm-pub-beds.two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px 14px;
+  }
+  .lm-pub .lm-bed h4 {
+    font-size: 11px;
+    color: var(--sub);
+  }
   .cap.n {
     font-weight: 600;
     color: var(--danger);
@@ -920,6 +950,7 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase
 import { db } from "./firebase-config.js";
 import { calcQualifyingScore, calcQualifyingTb, calcFinalScore, compareRankEntries, assignRanks, extractTbScores, rankTeamList } from "./shared.js";
 import { INDEX_ID, BOARD_COLLECTION, rankGroup, rankTeams } from "./board.js";
+import { landingPublicHtml, attachLandingPublic } from "./landing_map.js";
 
 // 観客・コーチ向けの公開スコアページ（docs/realtime-score-spec.md）。
 // 読むのは、目次（_index）と、いま見ている種目のドキュメントだけ。順位・Q・団体は、ここで計算する。
@@ -1031,7 +1062,7 @@ function detailHtml(rounds, synchro, paper, numPre) {
     const pens = (r.pr || []).map(esc).filter(Boolean);
     return `<div class="cap">${esc(lb)}</div>
       <table class="sk"><tr><th>#</th><th>${paper ? '' : 'Skill'}</th><th>${paper ? '' : 'DD'}</th><th>E Ded.</th><th>${synchro ? 'Syn' : 'ToF'}</th><th>HD</th></tr>${body.join('')}</table>
-      ${pens.length ? `<div class="cap n">Pen: ${pens.join(', ')}</div>` : ''}`;
+      ${pens.length ? `<div class="cap n">Pen: ${pens.join(', ')}</div>` : ''}${landingPublicHtml(r.lp, r.vl)}`;   // 着地位置の図は、HDTS の位置のデータ（lp）があるときだけ出る
   }).join('');
   return out || '<div class="cap">No details available</div>';
 }
@@ -1154,6 +1185,7 @@ async function renderOut() {
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
     <div id="cards-list">${listHtml}</div>`;
+  attachLandingPublic(out);
 }
 
 // ---------- 操作 ----------

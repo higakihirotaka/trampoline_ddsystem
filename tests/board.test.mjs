@@ -475,3 +475,12 @@ test('再生成: 各本の時刻は、結果の確定時刻（publishedAt）を�
   const out = buildAll({ tour: TOUR, athletes: ATH, teams: [], skills: MASTER, ...dd, now: 5, results: [{ athleteId: 'a2', round: 'pre1', ...baseRes(), publishedAt: { seconds: 7 } }] });
   assert.equal(out.groups['individual__Aクラス__男子'].rows.a2.pre1.at, 7000);
 });
+
+test('buildRoutine: 着地位置（lp）は、HDTS の位置があるときだけ入れる。整数にし、有効本数を超えた技・片方だけの技は入れない', () => {
+  assert.ok(!('lp' in buildRoutine(baseRes(), ctx())), '位置が無ければ項目を作らない');
+  const pad = a => [...a, ...Array(10 - a.length).fill(null)];
+  const ind = buildRoutine(baseRes({ validCount: 3, hdtsPerSkillByPanel: { A: { hd: [0, 1, 2, 3], landX: pad([-9.4, 44.6, null, 5]), landY: pad([0, 23, 4, 5]) } } }), ctx());
+  assert.deepEqual(ind.lp, { landX: pad([-9, 45]), landY: pad([0, 23]), hd: pad([0, 1]) });
+  const syn = buildRoutine(baseRes({ validCount: 10, hdtsPerSkillByPanel: { A: { isSynchro: true, hd1: [1], hd2: [2], landX1: pad([10]), landY1: pad([20]), landX2: pad([]), landY2: pad([]) } } }), ctx({ synchro: true }));
+  assert.deepEqual(syn.lp, { landX1: pad([10]), landY1: pad([20]), hd1: pad([1]) });
+});

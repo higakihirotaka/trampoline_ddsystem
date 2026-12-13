@@ -1,5 +1,5 @@
 /**
- * 着地位置の図（CJP画面の下）: HDTS（Qira）から取り込んだ 1本ごとの着地位置を、トランポリンを上から見た図に出す。
+ * 着地位置の図（CJP画面・リアルタイムスコアの detail）: HDTS（Qira）から取り込んだ 1本ごとの着地位置を、トランポリンを上から見た図に出す。
  *
  * 元データは results の hdtsPerSkillByPanel.{台}（cm。トランポリン中央が 0。x = ベッドの長い方向、y は上がプラス）
  *   個人    : landX / landY / landZone と、減点 hd
@@ -86,15 +86,25 @@ const CSS = `
 @media (max-width:900px) { .lm-body.two, .lm-bed { grid-template-columns:minmax(0,1fr); } }
 `;
 
+// 図の中の言葉（CJP は日本語、リアルタイムスコアの detail は英語）
+const JA = {
+    aria: (title, points) => `${title}着地位置の図。${points.map(p => `S${p.n} 中央から${cm(p.dist)} 減点${p.ded ?? '-'}`).join('、')}`,
+    tip: p => `<b>${p.n}本目</b>　中央から ${cm(p.dist)}<br>長い方向 ${sign(p.x)}cm・短い方向 ${sign(p.y)}cm<br>HDの減点 ${p.ded ?? '-'}${p.tof != null ? `　ToF ${p.tof.toFixed(3)}` : ''}`,
+};
+const EN = {
+    aria: (title, points) => `Landing positions${title ? ` (${title})` : ''}. ${points.map(p => `Skill ${p.n}: ${cm(p.dist)} from center, HD deduction ${p.ded ?? '-'}`).join('; ')}`,
+    tip: p => `<b>Skill ${p.n}</b>　${cm(p.dist)} from center<br>HD Ded. ${p.ded ?? '-'}`,
+};
+
 const readFlip = () => { try { return JSON.parse(localStorage.getItem(FLIP_KEY) || '{}') || {}; } catch { return {}; } };
 const sign = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}`;
 const cm = v => `${Math.round(v)}cm`;
 const clamp = (v, m) => Math.max(-m, Math.min(m, v));
 
-function svgHtml(points, flip, title) {
+function svgHtml(points, flip, title, T = JA) {
     const W = BED.x + FRAME, H = BED.y + FRAME;
     const sx = p => clamp(p.x * (flip.x ? -1 : 1), BED.x), sy = p => clamp(-p.y * (flip.y ? -1 : 1), BED.y);   // 画面は下向きが正なので、y は符号を変える。ベッドの外は端に寄せる
-    return `<svg viewBox="${-W} ${-H} ${W * 2} ${H * 2}" role="img" aria-label="${title}着地位置の図。${points.map(p => `S${p.n} 中央から${cm(p.dist)} 減点${p.ded ?? '-'}`).join('、')}">
+    return `<svg viewBox="${-W} ${-H} ${W * 2} ${H * 2}" role="img" aria-label="${T.aria(title, points)}">
         <rect x="${-W}" y="${-H}" width="${W * 2}" height="${H * 2}" rx="10" fill="#1f5fd0"/>
         <rect x="${-BED.x}" y="${-BED.y}" width="${BED.x * 2}" height="${BED.y * 2}" fill="#ffffff"/>
         <path d="${LINES.map(l => `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`).join('')}" fill="none" stroke="#e0503f" stroke-width="3"/>
@@ -102,15 +112,15 @@ function svgHtml(points, flip, title) {
     </svg>`;
 }
 
-const bedHtml = ({ title, points }, flip) => `<div class="lm-bed">${title ? `<h4>${title}</h4>` : ''}
-        <div class="lm-plot">${svgHtml(points, flip, title)}<div class="lm-tip" hidden></div></div></div>`;
+const bedHtml = ({ title, points }, flip, T = JA) => `<div class="lm-bed">${title ? `<h4>${title}</h4>` : ''}
+        <div class="lm-plot">${svgHtml(points, flip, title, T)}<div class="lm-tip" hidden></div></div></div>`;
 
 const tableHtml = ({ title, points }) => `<table>${title ? `<caption>${title}</caption>` : ''}
     <tr><th>本目</th><th>長い方向</th><th>短い方向</th><th>中央から</th><th>HDの減点</th></tr>
     ${points.map(p => `<tr><th>${p.n}</th><td>${sign(p.x)}</td><td>${sign(p.y)}</td><td>${Math.round(p.dist)}</td><td>${p.ded ?? '-'}</td></tr>`).join('')}</table>`;
 
 /** 一番近い点の数値を出す（点が重なっていても選びやすいように、点の外側まで反応させる） */
-function attachTip(plot, points) {
+function attachTip(plot, points, T = JA) {
     const svg = plot.querySelector('svg'), tip = plot.querySelector('.lm-tip'), marks = [...svg.querySelectorAll('.lm-pt')];
     const show = e => {
         const r = plot.getBoundingClientRect();
@@ -119,7 +129,7 @@ function attachTip(plot, points) {
         marks.forEach(m => { m.style.opacity = !best || m === best.m ? '' : '.35'; });
         if (!best) { tip.hidden = true; return; }
         const p = points.find(q => q.n === Number(best.m.dataset.n));
-        tip.innerHTML = `<b>${p.n}本目</b>　中央から ${cm(p.dist)}<br>長い方向 ${sign(p.x)}cm・短い方向 ${sign(p.y)}cm<br>HDの減点 ${p.ded ?? '-'}${p.tof != null ? `　ToF ${p.tof.toFixed(3)}` : ''}`;
+        tip.innerHTML = T.tip(p);
         tip.hidden = false;
         const half = tip.offsetWidth / 2, cx = best.c.left + best.c.width / 2 - r.left, below = best.c.top - r.top < tip.offsetHeight + 8;
         tip.classList.toggle('below', below);
@@ -131,6 +141,28 @@ function attachTip(plot, points) {
     svg.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; tip.hidden = true; marks.forEach(m => { m.style.opacity = ''; }); });
 }
 
+function ensureCss() {
+    if (document.getElementById('landing-map-css')) return;
+    const st = document.createElement('style'); st.id = 'landing-map-css'; st.textContent = CSS; document.head.appendChild(st);
+}
+const legendHtml = label => `<span class="lm-legend"><b>${label}</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>`;
+
+/**
+ * リアルタイムスコアの detail 用: 図だけの HTML（英語。反転ボタン・数値の表は付けない）。位置が1つも無ければ空文字。
+ * 画面に入れたあと attachLandingPublic を呼ぶと、点に触れたときに数値が出る（点の値は data-pts に入れておく）
+ */
+export function landingPublicHtml(ps, validCount = 10) {
+    const beds = landingBeds(ps, validCount);
+    if (!beds.length) return '';
+    return `<div class="lm-pub"><div class="lm-pub-h"><b>Landing Position</b>${legendHtml('HD Ded.')}</div><div class="lm-pub-beds${beds.length > 1 ? ' two' : ''}">${beds.map(b =>
+        `<div class="lm-pub-bed" data-pts="${JSON.stringify(b.points).replace(/"/g, '&quot;')}">${bedHtml({ ...b, title: b.title.replace('トランポリン', 'Trampoline ') }, {}, EN)}</div>`).join('')}</div></div>`;
+}
+export function attachLandingPublic(root) {
+    const beds = root.querySelectorAll('.lm-pub-bed');
+    if (beds.length) ensureCss();
+    beds.forEach(el => attachTip(el.querySelector('.lm-plot'), JSON.parse(el.dataset.pts), EN));
+}
+
 /**
  * 図を描く。中身が同じときは描き直さない（採点中の更新で、触れている点の表示が消えないように）
  * @param {HTMLElement} box
@@ -139,9 +171,7 @@ function attachTip(plot, points) {
  */
 export function renderLandingMap(box, ps, opt = {}) {
     if (!box) return;
-    if (!document.getElementById('landing-map-css')) {
-        const st = document.createElement('style'); st.id = 'landing-map-css'; st.textContent = CSS; document.head.appendChild(st);
-    }
+    ensureCss();
     const beds = landingBeds(ps, opt.validCount), flip = readFlip();
     const sig = JSON.stringify([beds, flip, ps != null]);
     if (box._lmSig === sig) return;
@@ -154,7 +184,7 @@ export function renderLandingMap(box, ps, opt = {}) {
         return;
     }
     box.innerHTML = `<div class="lm-head"><h3>着地位置</h3><span class="lm-unit">単位 cm</span><span class="lm-note lm-guide">トランポリンを上から見た図。数字は何本目か</span>${opt.note ? `<span class="lm-note">${opt.note}</span>` : ''}
-            <span class="lm-legend"><b>HDの減点</b>${STEPS.map(t => `<span><i style="background:${t.fill}"></i>${t.label}</span>`).join('')}</span>
+            ${legendHtml('HDの減点')}
             <span class="lm-flip"><button type="button" data-f="x" aria-pressed="${!!flip.x}">左右反転</button><button type="button" data-f="y" aria-pressed="${!!flip.y}">上下反転</button></span></div>
         <div class="lm-body${beds.length > 1 ? ' two' : ''}">${beds.map(b => bedHtml(b, flip)).join('')}
             <div class="lm-table">${beds.map(tableHtml).join('')}</div></div>`;

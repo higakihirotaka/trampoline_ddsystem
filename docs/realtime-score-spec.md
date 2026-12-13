@@ -105,7 +105,8 @@ tournaments/{eventId}/publicBoard/{グループキー}    … 種目×クラス�
   sk: [ { sym, dd, e, tof, hd } ×10 ],    // 技ごとの表示用文字列（紙運用クラスは sym・dd を省く）
   land,                                   // 着地のE減点（文字列）
   bn,                                     // Dのボーナス（文字列。0なら空。紙運用は出さない）。内訳のL行の難度の列に「+0.3」と出す
-  pr: [ "減点の理由", ... ]
+  pr: [ "減点の理由", ... ],
+  lp,                                     // 着地位置（HDTS の位置があるときだけ。cm の整数）。個人 { landX, landY, hd }、シンクロ { landX1, landY1, hd1, landX2, … }。detail に図を出す
 }
 ```
 
