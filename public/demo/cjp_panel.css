@@ -485,10 +485,15 @@
             .cjp-console .score-box label { margin-bottom: 0; color: rgba(255,255,255,0.6); }
             .cjp-console .score-box div { font-size: 1.75rem; line-height: 1.15; }
             .cjp-console .score-box:last-child div { font-size: 2.1rem; line-height: 0.96; }
-            /* ボタンは1段（並び順は2段のときと同じ）。隠れているボタンの分は、残りが広がる */
-            .cjp-console .action-row { display: flex; gap: 6px; }
-            .cjp-console .btn-action { flex: 1 1 auto; padding: 7px 5px; font-size: 0.82rem; }
+            /* ボタン: よく使うものを1段目に並べる（隠れているボタンの分は、残りが広がる）。
+               あまり使わないインクワイアリ・団体順位表は2段目の右に小さく置き、高さが足りないときは画面の下に見切れてよい（スクロールすると出る） */
+            .cjp-console .action-row { display: flex; flex-wrap: wrap; gap: 3px 6px; }
+            .cjp-console .action-row::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }
+            .cjp-console .btn-action { order: 1; flex: 1 1 auto; padding: 7px 5px; font-size: 0.82rem; }
             .cjp-console #btn-confirm { flex-grow: 2.4; font-size: 0.95rem; }
+            .cjp-console #btn-inquiry, .cjp-console #btn-team-ranking { order: 3; flex: 0 0 150px; height: 30px; padding: 0 5px; font-size: 0.76rem; }
+            .cjp-console #btn-inquiry { margin-left: auto; }
+            .cjp-console .cjp-ops { bottom: -36px; }
         }
 
         /* フルHDのノートPCなど、少し高さに余裕があるとき */
