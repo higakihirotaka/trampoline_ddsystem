@@ -1,7 +1,8 @@
 // 中継担当向けの見本ページ（public/relay.html）のデータ（public/demo/relay-data.js）を作る。1回だけ使う道具。
 //   使い方: node tools/make_relay_data.mjs <fetch_demo_data.mjs と同じ形の、大会データの JSON>
-// 元の大会: 第50回東日本トランポリン競技選手権大会・Aクラス男子。岸 大貴選手が、予選1本目・決勝のそれぞれで最後に演技した場面にする。
-// 順位表は、予選は2本とも終わった時点、決勝は岸選手が確定した直後。どちらも1ページ目（8人）だけを出し、その8人は決勝進出者と同じ。
+// 元の大会: 第50回東日本トランポリン競技選手権大会・Aクラス男子。岸 大貴選手が、予選2本目・決勝のそれぞれで最後に演技した場面にする。
+// 予選は、岸選手の1本目（61.71）と2本目（中断して25.61）を入れ替えてある。通した演技を最後の得点として見せ、順位表まで同じ場面でつながるようにするため。
+// 順位表は、どちらも1ページ目（8人）だけを出し、その8人は決勝進出者と同じ。
 // 公開するページなので、画面に出る8人（決勝進出者）のほかは、氏名・所属を入れない（順位を出すための得点だけにする）。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,9 @@ const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined
 const newId = new Map(list.map((a, i) => [a.id, a === star ? 'star' : 'x' + (i + 1)]));
 const athletes = {}, rounds = { pre1: {}, pre2: {}, final: {} };
 for (const a of list) athletes[newId.get(a.id)] = { ...pick(a, ['type', 'class', 'gender', 'order']), name1: a.finalOrder != null ? a.name1.replace(/\s+/g, '　') : '', club1: a.finalOrder != null ? a.club1 : '', ...(a === star ? pick(a, ['flightGroup', 'finalOrder']) : {}) };
-for (const r of R.results) {
+const SWAP = { pre1: 'pre2', pre2: 'pre1' };
+for (const src of R.results) {
+  const r = src.athleteId === star.id && SWAP[src.round] ? { ...src, round: SWAP[src.round] } : src;
   const id = newId.get(r.athleteId);
   if (!id || !rounds[r.round] || !r.published) continue;
   const mine = id === 'star';
@@ -34,13 +37,12 @@ fs.writeFileSync(path.resolve(import.meta.dirname, '../public/demo/relay-data.js
 import { seed } from "./fake-firestore.js";
 const D = ${JSON.stringify(data)};
 const p = new URLSearchParams(location.search);
-const cup = p.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', final = p.get('round') === 'final', rank = p.get('view') === 'rank';
-// 予選の個人スコアは1本目の直後、予選の順位表は2本とも終わった時点
-const results = Object.assign({}, ...(final ? ['final'] : rank ? ['pre1', 'pre2'] : ['pre1']).map(k => D.rounds[k]));
+const cup = p.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', final = p.get('round') === 'final';
+const results = final ? D.rounds.final : { ...D.rounds.pre1, ...D.rounds.pre2 };
 const docs = { "tournaments/${EVENT}": {
   name: cup === 'dreamers' ? 'ドリーマーズカップ' : '上山杯', classRules: D.classRules, venueScreen: 'score', calculating: false, inquiry: false, rankingCarousel: { active: false }, liveState: {},
-  // 得点の画面・順位表の1ページ目で止めておく（本番は、順に切り替わる）
-  displaySettings: { animTotalSec: 10, holdSec: 1000000, rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
+  // view=score は得点の画面で止める。それ以外は、得点が出そろってから5秒で順位表へ（大会の設定と同じ）。順位表は1ページ目で止める（本番は、順に切り替わる）
+  displaySettings: { animTotalSec: 10, holdSec: p.get('view') === 'score' ? 1000000 : 5, rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
 } };
 const put = (prefix, o) => { for (const [id, v] of Object.entries(o)) docs[prefix + id] = v; };
 put("tournaments/${EVENT}/athletes/", D.athletes); put("results/", results); put("submissions/", D.subs); put("skillMaster/", D.skills);

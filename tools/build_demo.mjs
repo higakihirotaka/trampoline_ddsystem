@@ -321,10 +321,11 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
 fs.writeFileSync(path.join(OUT, 'relay_display.html'), patch(read('display.html'), {
   params: { event: 'relay' }, dataFile: 'relay-data.js', showBadge: false,
   edits: [
-    // ?view=rank のときは、得点の画面を出さず、そのあとの順位表から始める（決勝モードの割り込みの演出もする）
+    // ?view=rank のときは、得点の画面を出さず、そのあとの順位表から始める
     ['          enqueueResult(_initialResultDoc);',
-     `          if (new URLSearchParams(location.search).get('view') === 'rank') {
-            fmRevealedFor = null; lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};
+     `          fmRevealedFor = null;   // 見本では、開いたときの順位表でも、決勝モードの割り込みの演出をする
+          if (new URLSearchParams(location.search).get('view') === 'rank') {
+            lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};
             startRankingLoop();
           } else enqueueResult(_initialResultDoc);`],
     ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>']],
