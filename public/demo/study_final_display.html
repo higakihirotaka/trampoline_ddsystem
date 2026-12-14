@@ -416,17 +416,16 @@
       display:flex;
       flex-direction:column;
       align-items:center;
-      justify-content:flex-end;
-      gap: 0.12cqh;
-      padding-bottom: 0.35cqh;
+      justify-content:center;   /* 技の記号の行と同じ高さ。下の数字は、Dの値の行と同じ高さ */
+      gap: 0.25cqw;
       min-height:0;
       pointer-events:none;
       white-space: nowrap;
     }
     .skill-stack.bonus-style .bonus-note-block span{
-      font-size: 0.82cqw;
+      font-size: 0.95cqw;
       font-weight: 900;
-      letter-spacing: 0.12cqw;
+      letter-spacing: 0.06cqw;
       text-transform: uppercase;
       line-height: 1;
       color: var(--accent-cyan);
@@ -445,10 +444,8 @@
       line-height: 1;
       color: var(--text-white);
     }
-    /* ===== 難度ボーナスがある演技だけ: 数えられた3回宙返り以上の技と、ボーナスの数字の枠に色をつける ===== */
-    .skill-stack.rare .card.d-card, .rare-end .rare-frame{ border:2.5px solid var(--rare-line, var(--accent-gold)); }
-    .rare-end .rare-frame{ grid-row:3 / 5; grid-column:1; border-radius:4px; }
-    .rare-end .bonus-note-block, .rare-end .bonus-dval{ grid-column:1; }
+    /* ===== 難度ボーナスがある演技だけ: 数えられた3回宙返り以上の技の枠に色をつける ===== */
+    .skill-stack.rare .card.d-card{ border:2.5px solid var(--rare-line, var(--accent-gold)); }
     /* ===== 4. 内訳 ===== */
     .breakdown-row{
       display:grid;
@@ -1735,11 +1732,10 @@
     // LAN(着地)は中断時のみ薄く。ボーナスは 0 なら非表示・>0 なら常に濃く表示（中断でも薄くしない）
     const lanDim = isLanValid ? '' : 'opacity:0.25;';
     const bonusCol = `
-      <div class="skill-stack bonus-style${hasDDBonus ? ' rare-end' : ''}">
+      <div class="skill-stack bonus-style">
         <div class="col-idx" style="${lanDim}">LAN</div>
         <div class="card e-card" style="${lanDim}"><div class="e-val num${synchro ? ' syn' : ''}">${isLanValid && landDed !== null ? (synchro ? (landDed * 10).toFixed(2) : Math.round(landDed * 10)) : '--'}</div></div>
         ${hasDDBonus ? `
-        <div class="rare-frame"></div>
         <div class="bonus-note-block">
           <span>D-SCORE</span>
           <span>BONUS</span>
