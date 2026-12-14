@@ -428,8 +428,7 @@
       letter-spacing: 0.06cqw;
       text-transform: uppercase;
       line-height: 1;
-      color: var(--accent-cyan);
-      opacity: 0.95;
+      color: var(--rare-line, var(--accent-gold));   /* ボーナスの対象の技の枠（.rare）と同じ色にして、つながりが分かるように */
     }
     .skill-stack.bonus-style .bonus-dval{
       grid-row: 4;
@@ -442,7 +441,7 @@
       font-size: 2cqw;
       font-weight: 900;
       line-height: 1;
-      color: var(--text-white);
+      color: var(--rare-line, var(--accent-gold));
     }
     /* ===== 難度ボーナスがある演技だけ: 数えられた3回宙返り以上の技の枠に色をつける ===== */
     .skill-stack.rare .card.d-card{ border:2.5px solid var(--rare-line, var(--accent-gold)); }
@@ -1736,7 +1735,7 @@
         <div class="card e-card" style="${lanDim}"><div class="e-val num${synchro ? ' syn' : ''}">${isLanValid && landDed !== null ? (synchro ? (landDed * 10).toFixed(2) : Math.round(landDed * 10)) : '--'}</div></div>
         ${hasDDBonus ? `
         <div class="bonus-note-block">
-          <span>D-SCORE</span>
+          <span>TRIPLE</span>
           <span>BONUS</span>
         </div>
         <div class="bonus-dval">
