@@ -331,4 +331,15 @@ fs.writeFileSync(path.join(OUT, 'relay_display.html'), patch(read('display.html'
     ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>']],
 }));
 
+// ---------- 検討用: 個人スコアに顔写真を出す見本（study_photo.html・手書き。その枠の中で開く） ----------
+fs.writeFileSync(path.join(OUT, 'study_photo_display.html'), patch(read('display.html'), {
+  params: { event: 'relay', view: 'score' }, dataFile: 'study-photo.js', showBadge: false,
+  edits: [
+    ['        <div class="class-no">${classGender} / ${orderLabel}</div>', '        ${window.__photoCorner}\n        <div class="class-no">${classGender} / ${orderLabel}</div>'],
+    ["          ${ath.type === 'synchro' && ath.name2\n            ? `<h1", "          ${window.__photoBeside}${ath.type === 'synchro' && ath.name2\n            ? `<h1"],
+    ['          enqueueResult(_initialResultDoc);', '          Promise.resolve(window.__photoIntro()).then(() => enqueueResult(_initialResultDoc));'],
+    ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>'],
+  ],
+}));
+
 console.log('demo built:', { finalists: finalists.map(a => `${a.finalOrder}:${a.name1}`), nakata: nakata.id, next: nextAth?.id });
