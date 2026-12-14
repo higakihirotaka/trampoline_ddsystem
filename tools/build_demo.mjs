@@ -320,7 +320,14 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
 // 本物の会場ディスプレイを、上山杯・ドリーマーズカップの配色、予選・決勝モードで見せる。データは relay-data.js（tools/make_relay_data.mjs で作ったもの）
 fs.writeFileSync(path.join(OUT, 'relay_display.html'), patch(read('display.html'), {
   params: { event: 'relay' }, dataFile: 'relay-data.js', showBadge: false,
-  edits: [['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>']],
+  edits: [
+    // ?view=rank のときは、得点の画面を出さず、そのあとの順位表から始める（決勝モードの割り込みの演出もする）
+    ['          enqueueResult(_initialResultDoc);',
+     `          if (new URLSearchParams(location.search).get('view') === 'rank') {
+            fmRevealedFor = null; lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};
+            startRankingLoop();
+          } else enqueueResult(_initialResultDoc);`],
+    ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>']],
 }));
 
 console.log('demo built:', { finalists: finalists.map(a => `${a.finalOrder}:${a.name1}`), nakata: nakata.id, next: nextAth?.id });

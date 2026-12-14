@@ -3258,7 +3258,10 @@
         if (_initialResultDoc && screen === 'score' && currentMode === 'idle') {
           // ページを開き直したときは、最後の得点をもう一度出すが、決勝モードの割り込みの演出はしない
           fmRevealedFor = _initialResultDoc.data()?.athleteId ?? null;
-          enqueueResult(_initialResultDoc);
+          if (new URLSearchParams(location.search).get('view') === 'rank') {
+            fmRevealedFor = null; lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};
+            startRankingLoop();
+          } else enqueueResult(_initialResultDoc);
         }
       }
 
