@@ -5,10 +5,23 @@ const docs = {"tournaments/demo":{"revisionDeadline":null,"start_date":"2026-08-
 const ds = docs["tournaments/demo"].displaySettings = { ...(docs["tournaments/demo"].displaySettings || {}) };
 // 本物と同じ設定項目で切り替える（画面コントロールの「決勝モード」「会場ディスプレイの配色」）
 ds.finalMode = p.get('fm') === '1';
-ds.colorTheme = ['ueyama', 'dreamers'].includes(p.get('logo')) ? p.get('logo') : 'blue';
+ds.colorTheme = ['red', 'ueyama', 'dreamers'].includes(p.get('logo')) ? p.get('logo') : 'blue';
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
 // 得点画面で止める（見た目を、ゆっくり見るため）
 if (p.get('speed') === 'hold') { ds.holdSec = 3600; }
+// 難度ボーナスの演出の検討用（?bonus=1）: 最後の選手を、3回宙返りが8本の架空の選手にする（男子は6本目から1本 +0.3 → +0.9）
+// ?hdts=0 で、技別の ToF / HD の段を出さない
+if (p.get('bonus') === '1') {
+  const r = docs["results/demo_JU3DsHsO2gJQhSUanmQd_final"], a = docs["tournaments/demo/athletes/JU3DsHsO2gJQhSUanmQd"];
+  const skills = ["7", "12", "8", "46", "13", "15", "14", "16", "27", "11"];
+  const dd = skills.map(id => Number(docs["skillMaster/" + id].dd));
+  const D = Math.round((dd.reduce((x, y) => x + y, 0) + 0.9) * 10) / 10;
+  Object.assign(a, { name1: '見本　太郎', kana1: 'みほん　たろう', club1: 'サンプル大学', clubKana1: 'さんぷるだいがく', clubNames: ['サンプル大学'] });
+  r.officialTotal = Math.round((r.officialTotal - r.officialD + D) * 100) / 100;
+  r.officialSkills = skills; r.officialD = r.officialTotalDD = D;
+  docs["submissions/demo_JU3DsHsO2gJQhSUanmQd_final"].skills = skills.map((id, i) => ({ id, skill: docs["skillMaster/" + id].symbol, dd: dd[i] }));
+  if (p.get('hdts') === '0') delete r.hdtsPerSkillByPanel;
+}
 seed(docs);
 // 中山選手の確定（CJP の「確定&表示」と同じく、結果を公開にする）
 const at = Number(p.get('at') ?? 3);
