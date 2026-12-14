@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-32.png">
+<title>会場ディスプレイの見本（中継用）</title>
+<!--
+  中継担当の人に、会場ディスプレイの個人スコア画面のレイアウトを事前に見てもらうためのページ。どこからもリンクしていない（URL を渡して使う）。
+  枠の中は demo/relay_display.html（本物の display.html を、見本のデータで動くようにしたもの。tools/build_demo.mjs で作る）。
+  1920×1080 で描いて、画面の幅に合わせてそのまま縮める。どこにも接続せず、何も保存しない。
+  URL: ?cup=ueyama|dreamers & round=pre|final で、最初に出す画面を指定できる。
+-->
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f3f4f6; color:#1f2937; font-family:'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', sans-serif; line-height:1.6; }
+  main { max-width:1240px; margin:0 auto; padding:20px 16px 32px; }
+  h1 { font-size:20px; margin:0 0 14px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin-bottom:12px; }
+  .seg { display:inline-flex; border:1px solid #9ca3af; border-radius:8px; overflow:hidden; background:#fff; }
+  button { font:inherit; font-size:15px; font-weight:700; min-height:44px; padding:6px 16px; border:0; background:#fff; color:#374151; cursor:pointer; }
+  .seg button + button { border-left:1px solid #9ca3af; }
+  .seg button[aria-pressed="true"] { background:#17324f; color:#fff; }
+  .act { display:flex; gap:8px; margin-left:auto; }
+  .act button { border:1px solid #9ca3af; border-radius:8px; }
+  button:focus-visible { outline:3px solid #f59e0b; outline-offset:-3px; }
+  .stage { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#000; }
+  .stage iframe { position:absolute; width:1920px; height:1080px; border:0; transform-origin:0 0; }
+  .stage:fullscreen { aspect-ratio:auto; width:100vw; height:100vh; }
+  ul { margin:14px 0 0; padding-left:1.3em; font-size:14px; color:#4b5563; }
+  @media (max-width:640px) {
+    main { padding:14px 0 24px; } h1, .controls { padding:0 12px; } h1 { font-size:17px; } ul { margin-right:12px; margin-left:12px; }
+    .seg { display:flex; width:100%; } .seg button { flex:1; padding:6px 4px; } .act { margin-left:0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>会場ディスプレイの見本（個人スコア）</h1>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="大会">
+      <button type="button" data-k="cup" data-v="ueyama">上山杯</button><button type="button" data-k="cup" data-v="dreamers">ドリーマーズカップ</button>
+    </div>
+    <div class="seg" role="group" aria-label="予選・決勝">
+      <button type="button" data-k="round" data-v="pre">予選</button><button type="button" data-k="round" data-v="final">決勝</button>
+    </div>
+    <div class="act"><button type="button" id="again">もう一度再生</button><button type="button" id="full">全画面</button></div>
+  </div>
+  <div class="stage" id="stage"><iframe id="frame" title="会場ディスプレイの見本"></iframe></div>
+  <ul>
+    <li>画面の比率は 16:9 です。得点が確定すると、約10秒かけて上から順に出ます。</li>
+    <li>本番では、数秒後に順位表へ切り替わります（この見本は、得点の画面で止まります）。</li>
+    <li>決勝は、順位を出さず、得点を中央に大きく出します。</li>
+    <li>選手と得点は見本です（別の大会のもの）。赤い文字は、申請と違う技を行ったところです。</li>
+    <li>予選の金色の枠は、ボーナス（TRIPLE BONUS）の対象になった3回宙返りの技です。ボーナスがある演技のときだけ出ます。</li>
+  </ul>
+</main>
+<script>
+  const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const S = { cup: q.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', round: q.get('round') === 'final' ? 'final' : 'pre' };
+  const stage = $('stage'), frame = $('frame'), buttons = [...document.querySelectorAll('[data-k]')];
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight, k = Math.min(w / 1920, h / 1080);
+    frame.style.transform = `translate(${(w - 1920 * k) / 2}px, ${(h - 1080 * k) / 2}px) scale(${k})`;
+  }
+  function play() {
+    for (const b of buttons) b.setAttribute('aria-pressed', String(S[b.dataset.k] === b.dataset.v));
+    history.replaceState(null, '', '?' + new URLSearchParams(S));
+    // replace: 切り替えるたびに「戻る」の履歴が増えないように
+    frame.contentWindow.location.replace(new URL('demo/relay_display.html?' + new URLSearchParams(S), location.href));
+  }
+  for (const b of buttons) b.addEventListener('click', () => { S[b.dataset.k] = b.dataset.v; play(); });
+  $('again').addEventListener('click', play);
+  // iPhone はページの一部を全画面にできないので、ボタンを出さない
+  if (stage.requestFullscreen) $('full').addEventListener('click', () => stage.requestFullscreen()); else $('full').hidden = true;
+  new ResizeObserver(fit).observe(stage);
+  fit(); play();
+</script>
+</body>
+</html>
