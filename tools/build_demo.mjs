@@ -309,6 +309,8 @@ fs.writeFileSync(path.join(OUT, 'study_final_display.html'), patch(read('display
      '          // 検討用: 直前の選手の得点は出さず、そのあとの順位表から始める\n' +
      '          lastShownResData = _initialResultDoc.data(); lastShownAth = athleteMap[lastShownResData.athleteId] || {};\n' +
      '          startRankingLoop();'],
+    // 幅の狭い画面（スマホなど）で直接開いたときは、PCの全画面（1600×900）をそのまま縮めて見せるページ（study_view.html・手書き）へ移る
+    ['  <title>Trampoline Competition Monitor</title>', "  <title>Trampoline Competition Monitor</title>\n  <script>if (window === top && innerWidth < 1200) location.replace('study_view.html' + location.search);</script>"],
     // デモの置き場所（/demo/）から、大会ロゴ（/logo_ueyama.png・/logo_dreamers_*.png）を読む
     ['  </style>', '    :root{ --ueyama-logo: url("../logo_ueyama.png"); --dreamers-text: url("../logo_dreamers_text.png"); --dreamers-main: url("../logo_dreamers_main.png"); --dreamers-wide: url("../logo_dreamers_wide.png"); }\n  </style>'],
   ],

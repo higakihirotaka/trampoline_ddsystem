@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon-32.png">
+<title>会場ディスプレイの見本</title>
+<!--
+  検討用のページ。study_final_display.html（会場ディスプレイの見本）を、幅の狭い画面（スマホなど）で開いたとき、ここに移ってくる。
+  PCの全画面（1600×900）で描いた見本を、画面の幅に合わせてそのまま縮める。文字・余白の比率は PC と同じ。URL の ?bonus=1 などは、そのまま見本に渡す。
+-->
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#000; color:#cbd5e1; font-family:'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:100dvh; overflow:hidden; }
+  .stage { position:relative; overflow:hidden; flex-shrink:0; }
+  .stage iframe { position:absolute; left:0; top:0; width:1600px; height:900px; border:0; transform-origin:0 0; background:#000; }
+  .bar { display:flex; align-items:center; gap:12px; font-size:12px; flex-shrink:0; }
+  .bar button { font:inherit; font-size:14px; font-weight:700; padding:10px 18px; border-radius:999px; border:1px solid #475569; background:#1e293b; color:#fff; }
+  /* 横向き: 見本を画面いっぱいにして、ボタンは右下に小さく重ねる */
+  @media (orientation: landscape) {
+    .bar { position:fixed; right:10px; bottom:8px; }
+    .bar .hint { display:none; }
+    .bar button { font-size:18px; line-height:1; width:40px; height:40px; padding:0; opacity:.7; }
+    .bar button .t { display:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage"><iframe id="frame" title="会場ディスプレイの見本"></iframe></div>
+  <div class="bar"><button type="button" id="again" aria-label="もう一度再生">↻<span class="t"> もう一度再生</span></button><span class="hint">横向きにすると大きく見えます</span></div>
+<script>
+  const stage = document.getElementById('stage'), frame = document.getElementById('frame');
+  const src = 'study_final_display.html' + location.search;
+  function fit() {
+    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    stage.style.width = 1600 * k + 'px'; stage.style.height = 900 * k + 'px';
+    frame.style.transform = 'scale(' + k + ')';
+  }
+  // 見本を読み直すたびに戻る履歴を増やさない
+  const play = () => frame.contentWindow.location.replace(src);
+  fit(); addEventListener('resize', fit);
+  play(); document.getElementById('again').addEventListener('click', play);
+</script>
+</body>
+</html>
