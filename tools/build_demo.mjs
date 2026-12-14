@@ -279,7 +279,7 @@ ds.colorTheme = ['red', 'ueyama', 'dreamers'].includes(p.get('logo')) ? p.get('l
 if (p.get('speed') === 'fast') { ds.animTotalSec = 4; ds.holdSec = 1; }
 // 得点画面で止める（見た目を、ゆっくり見るため）
 if (p.get('speed') === 'hold') { ds.holdSec = 3600; }
-// 難度ボーナスの演出の検討用（?bonus=1）: 最後の選手を、3回宙返りが8本の架空の選手にする（男子は6本目から1本 +0.3 → +0.9）
+// 難度ボーナスの枠の色の検討用（?bonus=1）: 最後の選手を、3回宙返りが8本の架空の選手にする（男子は6本目から1本 +0.3 → +0.9）
 // ?hdts=0 で、技別の ToF / HD の段を出さない
 if (p.get('bonus') === '1') {
   const r = docs["results/${lastResultId}"], a = docs["tournaments/${EVENT}/athletes/${lastAth.id}"];
