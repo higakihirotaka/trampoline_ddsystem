@@ -442,6 +442,9 @@
     }
     /* ===== 難度ボーナスがある演技だけ: 数えられた3回宙返り以上の技の枠に色をつける ===== */
     .skill-stack.rare .card.d-card{ border:2.5px solid var(--rare-line, var(--accent-gold)); }
+    /* 上山杯・ドリーマーズカップは、画面全体が金色で枠だけでは目立ちにくいので、薄い金の背景もつける */
+    :root[data-theme="ueyama"] .skill-stack.rare .card.d-card,
+    :root[data-theme="dreamers"] .skill-stack.rare .card.d-card{ background:rgba(var(--gold-rgb),0.2); }
     /* ===== 4. 内訳 ===== */
     .breakdown-row{
       display:grid;
