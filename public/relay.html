@@ -62,7 +62,7 @@
   </div>
   <div class="stage" id="stage"><iframe id="frame" title="会場ディスプレイの見本"></iframe></div>
   <ul>
-    <li>画面の比率は 16:9 です。「自動で切り替え」は本番と同じ流れです。個人スコアが上から順に出て、少しおいて順位表へ切り替わります。秒数は上のつまみで変えられます（大会画面コントロールの「アニメーション時間」「保持時間」と同じ設定で、初めは今の両大会と同じ10秒・5秒です）。</li>
+    <li>画面の比率は 16:9 です。「自動で切り替え」は本番と同じ流れです。個人スコアが上から順に出て、少しおいて順位表へ切り替わります。秒数は上のつまみで変えられます（大会画面コントロールの「アニメーション時間」「保持時間」と同じ設定で、初めは8秒・3秒です）。</li>
     <li>決勝の個人スコアは、順位を出さず、得点を中央に大きく出します。決勝の順位表では、確定した選手が順位に割り込む動きが入ります。</li>
     <li>順位表は8人ずつです。人数が多いときは、本番では約8秒ごとに次のページへ進みます（この見本は1ページ目で止まります）。</li>
     <li>選手と得点は見本です（別の大会のもので、演技の順番を一部入れ替えています）。赤い文字は、申請と違う技を行ったところです。</li>
@@ -72,7 +72,7 @@
 <script>
   const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   const S = { cup: q.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', round: q.get('round') === 'final' ? 'final' : 'pre', view: ['score', 'rank'].includes(q.get('view')) ? q.get('view') : 'auto' };
-  const T = { anim: [3, 10], hold: [0, 5] };   // [最小, 初めの値]
+  const T = { anim: [3, 8], hold: [0, 3] };   // [最小, 初めの値]
   for (const [k, [min, def]] of Object.entries(T)) {
     const n = Number(q.get(k));
     S[k] = q.has(k) && Number.isFinite(n) ? Math.min(20, Math.max(min, Math.round(n))) : def;

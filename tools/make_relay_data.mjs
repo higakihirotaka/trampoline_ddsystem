@@ -43,7 +43,7 @@ const sec = (k, min, def) => { const n = Number(p.get(k)); return p.has(k) && Nu
 const docs = { "tournaments/${EVENT}": {
   name: cup === 'dreamers' ? 'ドリーマーズカップ' : '上山杯', classRules: D.classRules, venueScreen: 'score', calculating: false, inquiry: false, rankingCarousel: { active: false }, liveState: {},
   // anim: 得点が出そろうまでの秒数、hold: そのあと順位表に移るまでの秒数（範囲は大会画面コントロールと同じ）。view=score は得点の画面で止める。順位表は1ページ目で止める（本番は、順に切り替わる）
-  displaySettings: { animTotalSec: sec('anim', 3, 10), holdSec: p.get('view') === 'score' ? 1000000 : sec('hold', 0, 5), rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
+  displaySettings: { animTotalSec: sec('anim', 3, 8), holdSec: p.get('view') === 'score' ? 1000000 : sec('hold', 0, 3), rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
 } };
 const put = (prefix, o) => { for (const [id, v] of Object.entries(o)) docs[prefix + id] = v; };
 put("tournaments/${EVENT}/athletes/", D.athletes); put("results/", results); put("submissions/", D.subs); put("skillMaster/", D.skills);
