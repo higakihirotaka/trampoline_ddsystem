@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>大会画面コントロール（新）</title>
     <link rel="stylesheet" href="style.css">
@@ -851,14 +852,15 @@
     document.getElementById('save-settings-btn').addEventListener('click', async () => {
         const btn = document.getElementById('save-settings-btn');
         const st  = document.getElementById('save-settings-status');
-        btn.disabled = true; st.textContent = '保存中...'; st.style.color = '#888';
+        btn.disabled = true; st.textContent = '保存中...'; st.dataset.saveStamp = ''; st.style.color = '#888';
         try {
             const ds = readDispSettings();
             await updateDoc(doc(db,'tournaments',eventId), { displaySettings: ds });
             st.textContent = '✅ 保存しました'; st.style.color = '#2e7d32';
+            const stamp = st.dataset.saveStamp = String(Date.now());   // 英語表示では画面の文字が英語に変わるので、文字ではなくこの印で、この保存の表示のままか見分ける
             // リアルタイムスコアの公開データにも色テーマを書く（公開データがまだ無い大会では何もしない）
             boardSyncTheme({ eventId, colorTheme: ds.colorTheme }).then(ok => {
-                if (ok === true && st.textContent === '✅ 保存しました') st.textContent = '✅ 保存しました（リアルタイムスコアの色テーマにも反映）';
+                if (ok === true && st.dataset.saveStamp === stamp) st.textContent = '✅ 保存しました（リアルタイムスコアの色テーマにも反映）';
             });
         } catch(e) { st.textContent = `❌ ${e.message}`; st.style.color = '#c62828'; }
         finally { btn.disabled = false; }

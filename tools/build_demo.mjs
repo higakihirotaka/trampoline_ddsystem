@@ -157,6 +157,7 @@ const badge = langButtons => `
 const patch = (html, { params, dataFile, back = [], usesFirestore = true, edits = [], replaceAll = [], langButtons = true, showBadge = true }) => {
   const g = 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';   // 本物の画面と同じ版（上げたらここも）
   if (usesFirestore && !html.includes(g)) throw new Error('firestore import not found');
+  html = html.replace(/\n?[ \t]*<script src="i18n.js"><\/script>/, '');   // 本物の言語切り替え（デモは demo-i18n.js を使う）
   html = html.split(g).join('./fake-firestore.js');
   // URL の初期値（本物の画面は ?event=…&panel=… を読む）
   const init = `<script>(function(){var u=new URL(location.href),d=${JSON.stringify(params)};Object.keys(d).forEach(function(k){if(!u.searchParams.has(k))u.searchParams.set(k,d[k]);});history.replaceState(null,'',u);})();</script>`;

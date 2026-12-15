@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <script src="i18n.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>決勝試技順処理</title>
   <link rel="stylesheet" href="style.css">
@@ -309,6 +310,7 @@
         const b = document.createElement('button');
         b.className = 'tab-btn' + (fType === v ? ' active' : '');
         b.textContent = l;
+        b.dataset.type = v;   // 表示の文字（英語表示で変わる）ではなく、これで見分ける
         b.onclick = () => { fType = v; fGender = ''; fClass = ''; renderFilters(); updateFinalCountFromRule(); };
         typeRow.appendChild(b);
       });
@@ -354,7 +356,7 @@
 
     // アクティブボタン更新
     document.querySelectorAll('#type-row .tab-btn').forEach(b => {
-      b.classList.toggle('active', (b.textContent === '個人' && fType === 'individual') || (b.textContent === 'シンクロ' && fType === 'synchro'));
+      b.classList.toggle('active', b.dataset.type === fType);
     });
 
     pendingFinalOrder = null;
