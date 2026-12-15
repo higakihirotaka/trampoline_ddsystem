@@ -10,7 +10,7 @@
   中継担当の人に、会場ディスプレイの個人スコア・順位表のレイアウトを事前に見てもらうためのページ。どこからもリンクしていない（URL を渡して使う）。
   枠の中は demo/relay_display.html（本物の display.html を、見本のデータで動くようにしたもの。tools/build_demo.mjs で作る）。
   1920×1080 で描いて、画面の幅に合わせてそのまま縮める。どこにも接続せず、何も保存しない。
-  URL: ?cup=ueyama|dreamers & round=pre|final & view=auto|score|rank で、最初に出す画面を指定できる。
+  URL: ?cup=ueyama|dreamers & round=pre|final & view=auto|score|rank & anim=秒 & hold=秒 で、最初に出す画面を指定できる。
 -->
 <style>
   * { box-sizing:border-box; }
@@ -25,12 +25,18 @@
   .act { display:flex; gap:8px; margin-left:auto; }
   .act button { border:1px solid #9ca3af; border-radius:8px; }
   button:focus-visible { outline:3px solid #f59e0b; outline-offset:-3px; }
+  .timing { display:flex; flex-wrap:wrap; gap:6px 28px; margin:0 0 12px; font-size:14px; }
+  .timing label { display:flex; align-items:center; gap:10px; }
+  .timing input { width:180px; accent-color:#17324f; }
+  .timing output { min-width:3.2em; font-weight:700; font-variant-numeric:tabular-nums; }
+  .timing label.off { opacity:.4; }
   .stage { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#000; }
   .stage iframe { position:absolute; width:1920px; height:1080px; border:0; transform-origin:0 0; }
   .stage:fullscreen { aspect-ratio:auto; width:100vw; height:100vh; }
   ul { margin:14px 0 0; padding-left:1.3em; font-size:14px; color:#4b5563; }
   @media (max-width:640px) {
     main { padding:14px 0 24px; } h1, .controls { padding:0 12px; } h1 { font-size:17px; } ul { margin-right:12px; margin-left:12px; }
+    .timing { padding:0 12px; } .timing label { width:100%; } .timing span { width:9.5em; flex-shrink:0; } .timing input { flex:1; width:auto; }
     .seg { display:flex; width:100%; } .seg button { flex:1; padding:6px 4px; font-size:14px; } .act { margin-left:0; }
   }
 </style>
@@ -50,9 +56,13 @@
     </div>
     <div class="act"><button type="button" id="again">もう一度再生</button><button type="button" id="full">全画面</button></div>
   </div>
+  <div class="timing">
+    <label><span>得点が出そろうまで</span><input type="range" id="anim" min="3" max="20" step="1"><output id="anim-v"></output></label>
+    <label><span>順位表に移るまで</span><input type="range" id="hold" min="0" max="20" step="1"><output id="hold-v"></output></label>
+  </div>
   <div class="stage" id="stage"><iframe id="frame" title="会場ディスプレイの見本"></iframe></div>
   <ul>
-    <li>画面の比率は 16:9 です。「自動で切り替え」は本番と同じ流れです。個人スコアが約10秒かけて上から順に出て、その約5秒後に順位表へ切り替わります。</li>
+    <li>画面の比率は 16:9 です。「自動で切り替え」は本番と同じ流れです。個人スコアが上から順に出て、少しおいて順位表へ切り替わります。秒数は上のつまみで変えられます（大会画面コントロールの「アニメーション時間」「保持時間」と同じ設定で、初めは今の両大会と同じ10秒・5秒です）。</li>
     <li>決勝の個人スコアは、順位を出さず、得点を中央に大きく出します。決勝の順位表では、確定した選手が順位に割り込む動きが入ります。</li>
     <li>順位表は8人ずつです。人数が多いときは、本番では約8秒ごとに次のページへ進みます（この見本は1ページ目で止まります）。</li>
     <li>選手と得点は見本です（別の大会のもので、演技の順番を一部入れ替えています）。赤い文字は、申請と違う技を行ったところです。</li>
@@ -62,6 +72,15 @@
 <script>
   const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   const S = { cup: q.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', round: q.get('round') === 'final' ? 'final' : 'pre', view: ['score', 'rank'].includes(q.get('view')) ? q.get('view') : 'auto' };
+  const T = { anim: [3, 10], hold: [0, 5] };   // [最小, 初めの値]
+  for (const [k, [min, def]] of Object.entries(T)) {
+    const n = Number(q.get(k));
+    S[k] = q.has(k) && Number.isFinite(n) ? Math.min(20, Math.max(min, Math.round(n))) : def;
+    const el = $(k);
+    el.value = S[k];
+    el.addEventListener('input', () => { $(k + '-v').textContent = el.value + '秒'; });
+    el.addEventListener('change', () => { S[k] = Number(el.value); play(); });   // つまみを離したら、最初から再生
+  }
   const stage = $('stage'), frame = $('frame'), buttons = [...document.querySelectorAll('[data-k]')];
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight, k = Math.min(w / 1920, h / 1080);
@@ -69,6 +88,10 @@
   }
   function play() {
     for (const b of buttons) b.setAttribute('aria-pressed', String(S[b.dataset.k] === b.dataset.v));
+    for (const k of Object.keys(T)) $(k + '-v').textContent = S[k] + '秒';
+    // 使わない秒数は薄くする（個人スコアのみ: 順位表へ移らない / 順位表のみ: 得点の画面を出さない）
+    $('anim').closest('label').classList.toggle('off', S.view === 'rank');
+    $('hold').closest('label').classList.toggle('off', S.view !== 'auto');
     history.replaceState(null, '', '?' + new URLSearchParams(S));
     // replace: 切り替えるたびに「戻る」の履歴が増えないように
     frame.contentWindow.location.replace(new URL('demo/relay_display.html?' + new URLSearchParams(S), location.href));

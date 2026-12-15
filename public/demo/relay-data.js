@@ -4,10 +4,11 @@ const D = {"athletes":{"x1":{"type":"individual","class":"Aクラス","gender":"
 const p = new URLSearchParams(location.search);
 const cup = p.get('cup') === 'dreamers' ? 'dreamers' : 'ueyama', final = p.get('round') === 'final';
 const results = final ? D.rounds.final : { ...D.rounds.pre1, ...D.rounds.pre2 };
+const sec = (k, min, def) => { const n = Number(p.get(k)); return p.has(k) && Number.isFinite(n) ? Math.min(20, Math.max(min, Math.round(n))) : def; };
 const docs = { "tournaments/relay": {
   name: cup === 'dreamers' ? 'ドリーマーズカップ' : '上山杯', classRules: D.classRules, venueScreen: 'score', calculating: false, inquiry: false, rankingCarousel: { active: false }, liveState: {},
-  // view=score は得点の画面で止める。それ以外は、得点が出そろってから5秒で順位表へ（大会の設定と同じ）。順位表は1ページ目で止める（本番は、順に切り替わる）
-  displaySettings: { animTotalSec: 10, holdSec: p.get('view') === 'score' ? 1000000 : 5, rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
+  // anim: 得点が出そろうまでの秒数、hold: そのあと順位表に移るまでの秒数（範囲は大会画面コントロールと同じ）。view=score は得点の画面で止める。順位表は1ページ目で止める（本番は、順に切り替わる）
+  displaySettings: { animTotalSec: sec('anim', 3, 10), holdSec: p.get('view') === 'score' ? 1000000 : sec('hold', 0, 5), rankingRows: 8, rankingPageSec: 1000000, colorTheme: cup, finalMode: final },
 } };
 const put = (prefix, o) => { for (const [id, v] of Object.entries(o)) docs[prefix + id] = v; };
 put("tournaments/relay/athletes/", D.athletes); put("results/", results); put("submissions/", D.subs); put("skillMaster/", D.skills);
