@@ -186,26 +186,8 @@
     font-size: 11px;
     color: rgba(255, 255, 255, .65);
   }
-  /* 大会ロゴ: 上山杯・ドリーマーズカップのパターンのときだけ出す（ほかのテーマでは表示せず、画像も読み込まない）。
-     元の画像は黒い筆文字なので、ヘッダーの濃い背景に合わせて白にする */
+  /* 大会ロゴ: 上山杯・ドリーマーズカップのパターンのときだけ出す（下の「大会ロゴのパターン」。ほかのテーマでは表示せず、画像も読み込まない） */
   .t-logo { display: none; }
-  :root[data-theme="ueyama"] .t-logo {
-    display: block;
-    width: min(66%, 300px);
-    aspect-ratio: 1200 / 489;
-    margin: 14px 0 4px;
-    background: url("logo_ueyama.png") left center / contain no-repeat;
-    filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, .35));
-  }
-  /* ドリーマーズカップ: 横長の文字ロゴ（オレンジの札）を、色そのままで */
-  :root[data-theme="dreamers"] .t-logo {
-    display: block;
-    width: min(92%, 440px);   /* 横長なので、上山杯より幅を広げて高さをそろえる */
-    aspect-ratio: 1400 / 388;
-    margin: 14px 0 4px;
-    background: url("logo_dreamers_wide.png") left center / contain no-repeat;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .35));
-  }
   .hero h1 {
     font-size: 20px;
     line-height: 1.35;
@@ -902,6 +884,225 @@
     padding: 16px;
     margin-top: 16px;
   }
+
+  /* ============================================================
+     大会ロゴのパターン（大会画面コントロールの色テーマ）: 上山杯 / ドリーマーズカップ
+     会場ディスプレイと同じ「墨と金」。中身・並びは変えず、色とヘッダーの飾りだけを変える。
+     明るい表示は生成りの紙、暗い表示（スマホのダークモード）は墨色。
+     ============================================================ */
+  :root[data-theme="ueyama"], :root[data-theme="dreamers"] {
+    --bg: #f4efe3;
+    --card: #fffdf8;
+    --soft: #f7f1e4;
+    --soft-hover: #efe6d3;
+    --line: #e4d8bd;
+    --line-soft: #efe6d3;
+    --ink: #1d180f;
+    --sub: #5b5039;
+    --mute: #9a8d70;
+    --hero: #0b0906;
+    --hero2: #2b2519;
+    --sel: #2b2519;
+    --on-sel: #f1e4c3;
+    --accent: #8c6a1c;
+    --accent-soft: #f5ead0;
+    --hl: #c9a14a;
+    --on-hl: #1d1508;
+    --hl-soft: #fbf3de;
+    --hl-border: #e2c784;
+    --gold: #d9b25f;
+    --gold-hi: #f3dc9c;
+    --gold-lo: #9c7a2e;
+    --cream: #f1e4c3;
+    --shadow-sm: 0 1px 3px rgba(43, 37, 25, 0.06), 0 1px 2px rgba(43, 37, 25, 0.03);
+    --shadow-md: 0 4px 12px -2px rgba(43, 37, 25, 0.12), 0 2px 6px -1px rgba(43, 37, 25, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="ueyama"], :root[data-theme="dreamers"] {
+      --bg: #0a0805;
+      --card: #16120b;
+      --soft: #1f1a10;
+      --soft-hover: #2a2316;
+      --line: #372d1c;
+      --line-soft: #241e13;
+      --ink: #f4ecd8;
+      --sub: #c8b994;
+      --mute: #857858;
+      --hero: #050403;
+      --hero2: #231e14;
+      --sel: #d9b25f;
+      --on-sel: #1d1508;
+      --accent: #e2c179;
+      --accent-soft: rgba(217, 178, 95, 0.14);
+      --hl: #d9b25f;
+      --on-hl: #1d1508;
+      --hl-soft: rgba(217, 178, 95, 0.10);
+      --hl-border: rgba(217, 178, 95, 0.38);
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  /* --- ヘッダー: 墨の地に金。会場ディスプレイの円弧の飾りは出さない --- */
+  :root[data-theme="ueyama"] .hero,
+  :root[data-theme="dreamers"] .hero {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(217, 178, 95, 0.16), transparent 62%),
+      linear-gradient(170deg, #2b2519 0%, #120f09 58%, #050403 100%);
+    color: var(--cream);
+    padding: 18px 0 18px;
+  }
+  :root[data-theme="ueyama"] .hero::after,
+  :root[data-theme="dreamers"] .hero::after {   /* 下の金の細い線 */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-lo) 15%, var(--gold-hi) 50%, var(--gold-lo) 85%, transparent);
+  }
+  :root[data-theme="ueyama"] .hero .arc,
+  :root[data-theme="dreamers"] .hero .arc { display: none; }
+  :root[data-theme="ueyama"] .kicker,
+  :root[data-theme="dreamers"] .kicker {
+    color: var(--gold-hi);
+    background: rgba(217, 178, 95, 0.14);
+    border-color: rgba(217, 178, 95, 0.4);
+  }
+  :root[data-theme="ueyama"] .kicker::before,
+  :root[data-theme="dreamers"] .kicker::before { background: var(--gold); }
+  :root[data-theme="ueyama"] .stamp,
+  :root[data-theme="dreamers"] .stamp { color: rgba(241, 228, 195, 0.6); }
+  /* ロゴの下の大会名・会場は、ロゴに合わせて真ん中に */
+  :root[data-theme="ueyama"] .hero h1,
+  :root[data-theme="dreamers"] .hero h1 {
+    text-align: center;
+    color: var(--cream);
+    font-size: 17px;
+    letter-spacing: .04em;
+    margin-top: 6px;
+  }
+  :root[data-theme="ueyama"] .hero .meta,
+  :root[data-theme="dreamers"] .hero .meta {
+    text-align: center;
+    color: rgba(241, 228, 195, 0.68);
+  }
+  :root[data-theme="ueyama"] .hero .row,
+  :root[data-theme="dreamers"] .hero .row { border-top-color: rgba(217, 178, 95, 0.22); }
+  :root[data-theme="ueyama"] .notice,
+  :root[data-theme="dreamers"] .notice { color: rgba(241, 228, 195, 0.66); }
+  :root[data-theme="ueyama"] .ctl button,
+  :root[data-theme="dreamers"] .ctl button {
+    border-color: rgba(217, 178, 95, 0.4);
+    background: rgba(217, 178, 95, 0.08);
+    color: var(--cream);
+  }
+  :root[data-theme="ueyama"] .ctl button:hover,
+  :root[data-theme="dreamers"] .ctl button:hover { background: rgba(217, 178, 95, 0.18); }
+  :root[data-theme="ueyama"] .ctl button[aria-pressed="true"],
+  :root[data-theme="dreamers"] .ctl button[aria-pressed="true"] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1d1508;
+  }
+
+  /* --- 上山杯: 筆文字のロゴを金色で大きく。うしろに同じロゴを大きく傾けて、うっすら --- */
+  :root[data-theme="ueyama"] .t-logo {
+    display: block;
+    width: min(86%, 380px);
+    aspect-ratio: 1200 / 489;
+    margin: 16px auto 2px;
+    background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 48%, var(--gold-lo) 100%);
+    -webkit-mask: url("logo_ueyama.png") center / contain no-repeat;
+    mask: url("logo_ueyama.png") center / contain no-repeat;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+  }
+  :root[data-theme="ueyama"] .hero::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 150%;
+    aspect-ratio: 1200 / 489;
+    transform: translate(-46%, -50%) rotate(-8deg);
+    background: var(--gold);
+    opacity: .07;
+    -webkit-mask: url("logo_ueyama.png") center / contain no-repeat;
+    mask: url("logo_ueyama.png") center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  /* --- ドリーマーズカップ: 太陽とトランポリンのメインロゴを真ん中に。うしろに太陽の光（放射の線と、オレンジの光） --- */
+  :root[data-theme="dreamers"] .hero {
+    background:
+      radial-gradient(60% 55% at 50% 34%, rgba(242, 163, 58, 0.34), transparent 70%),
+      linear-gradient(170deg, #2b2519 0%, #120f09 58%, #050403 100%);
+  }
+  :root[data-theme="dreamers"] .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(from 0deg at 50% 34%, rgba(245, 190, 90, 0.10) 0deg 5deg, transparent 5deg 13deg);
+    -webkit-mask: radial-gradient(70% 70% at 50% 34%, #000 10%, transparent 72%);
+    mask: radial-gradient(70% 70% at 50% 34%, #000 10%, transparent 72%);
+    pointer-events: none;
+  }
+  :root[data-theme="dreamers"] .t-logo {
+    display: block;
+    height: clamp(170px, 46vw, 230px);
+    aspect-ratio: 1000 / 1106;
+    margin: 8px auto 0;
+    background: url("logo_dreamers_main.png") center / contain no-repeat;
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45));
+  }
+
+  /* --- 下の固定ナビ・本文 --- */
+  :root[data-theme="ueyama"] .sticky-nav,
+  :root[data-theme="dreamers"] .sticky-nav { background: rgba(244, 239, 227, 0.9); }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="ueyama"] .sticky-nav,
+    :root[data-theme="dreamers"] .sticky-nav { background: rgba(10, 8, 5, 0.9); }
+  }
+  :root[data-theme="ueyama"] .chip[aria-pressed="true"],
+  :root[data-theme="dreamers"] .chip[aria-pressed="true"] { box-shadow: 0 2px 6px rgba(43, 37, 25, 0.2); }
+  /* 本文のうしろの透かし（画面に固定。カードの隙間に、うっすら見える） */
+  :root[data-theme="ueyama"] body::before,
+  :root[data-theme="dreamers"] body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    left: 50%; top: 58%;
+    width: 130vmin;
+    aspect-ratio: 1200 / 489;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    background: #2b2519;
+    opacity: .05;
+    -webkit-mask: url("logo_ueyama.png") center / contain no-repeat;
+    mask: url("logo_ueyama.png") center / contain no-repeat;
+    pointer-events: none;
+  }
+  :root[data-theme="dreamers"] body::before {
+    width: 105vmin;
+    aspect-ratio: 1400 / 802;
+    -webkit-mask-image: url("logo_dreamers_text.png");
+    mask-image: url("logo_dreamers_text.png");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="ueyama"] body::before,
+    :root[data-theme="dreamers"] body::before { background: var(--gold); opacity: .06; }
+  }
+  /* 見出しの下の進み具合の線を金に */
+  :root[data-theme="ueyama"] .bar i,
+  :root[data-theme="dreamers"] .bar i { background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--gold-hi)); }
+  :root[data-theme="ueyama"] .rt.use .rt-g > span,
+  :root[data-theme="dreamers"] .rt.use .rt-g > span { border-color: rgba(201, 161, 74, 0.3); }
+  /* 1〜3位の順位の丸を、金・銀・銅に */
+  :root[data-theme="ueyama"] .rank[data-r],
+  :root[data-theme="dreamers"] .rank[data-r] { color: #1d1508; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
+  :root[data-theme="ueyama"] .rank[data-r="1"],
+  :root[data-theme="dreamers"] .rank[data-r="1"] { background: linear-gradient(160deg, #f6e2a6, #d9b25f 55%, #b08a3a); }
+  :root[data-theme="ueyama"] .rank[data-r="2"],
+  :root[data-theme="dreamers"] .rank[data-r="2"] { background: linear-gradient(160deg, #f1f1ef, #c9c9c4 55%, #9d9d97); }
+  :root[data-theme="ueyama"] .rank[data-r="3"],
+  :root[data-theme="dreamers"] .rank[data-r="3"] { background: linear-gradient(160deg, #f0c9a2, #c98e5a 55%, #9b6537); }
 </style>
 </head>
 <body>
@@ -1079,7 +1280,7 @@ function personRow(r, g, phase, idx, leader, rule) {
   const open = state.open.has(key), exp = state.exp.has(key);
   return `<div class="card${r.showQ ? ' q-on' : ''}${synchro ? ' syn' : ''}${exp ? ' exp' : ''}" data-key="${esc(key)}">
     <div class="top" data-row="${esc(key)}" role="button" tabindex="0" aria-expanded="${exp}">
-      <div class="rank">${r.rank}</div>
+      <div class="rank"${r.rank >= 1 && r.rank <= 3 ? ` data-r="${r.rank}"` : ''}>${r.rank}</div>
       <div class="who">
         <div class="name-row"><span class="name">${nameOf(r, synchro)}</span>${r.showQ ? '<span class="q">Q</span>' : ''}</div>
         <div class="club">${clubOf(r, synchro)}</div>
@@ -1106,7 +1307,7 @@ function teamHtml(d) {
   const cell = (has, v, use) => `<span><i style="font-style:normal" class="${use ? 'use' : 'drop'}">${has ? f2(v) : '–'}</i></span>`;
   // 一覧は1行（順位・チーム名・得点）。タップで、選手ごとの得点を開く
   const keyOf = t => `team|${state.cat}|${t.name}`;
-  const cards = teams.map((t, idx) => { const key = keyOf(t), exp = state.exp.has(key); return `<div class="card${exp ? ' exp' : ''}" data-key="${esc(key)}"><div class="top" data-row="${esc(key)}" role="button" tabindex="0" aria-expanded="${exp}"><div class="rank">${t.rank}</div><div class="who"><div class="name">${esc(t.name)}</div></div>
+  const cards = teams.map((t, idx) => { const key = keyOf(t), exp = state.exp.has(key); return `<div class="card${exp ? ' exp' : ''}" data-key="${esc(key)}"><div class="top" data-row="${esc(key)}" role="button" tabindex="0" aria-expanded="${exp}"><div class="rank"${t.rank >= 1 && t.rank <= 3 ? ` data-r="${t.rank}"` : ''}>${t.rank}</div><div class="who"><div class="name">${esc(t.name)}</div></div>
       <div class="tot"><b>${f2(t.score)}</b><span>${idx > 0 ? '-' + (teams[0].score - t.score).toFixed(2) : ''}</span></div><i class="chev"></i></div>
       ${exp ? `<div class="mem h"><span>Athlete</span><span>${two ? 'R1' : 'Score'}</span><span>${two ? 'R2' : ''}</span></div>
       ${t.members.map(m => scoreMode === 'best'
