@@ -2336,3 +2336,11 @@ gzL9k8W Step through a video frame by frame, mark take-off and landing, and meas
 UGBnmm4 Check the connection to QIRA (<a href="#hdts">Connect HDTS</a>).
 3sKaHWz URLs and QR codes for the judge menu, venue display and athlete entry screen.
 cEuctz7 ✓ Copied
+Fmyselu Rule unknown (only 0 and 0.1)
+Av6vVeh Old rule
+8gsuzb0 New rule
+xWKezmr . This routine uses the {0}
+4glybyR This competition mixes the old and new horizontal displacement rules (old rule: {0} routines / new rule: {1} routines{2}). Please check the rule setting in Qira.
+MhrYW87 This competition should use the new horizontal displacement rule (from 1 Nov 2026), but this routine's HDTS data uses the old rule. Please check the rule setting in Qira.
+hX1ohQA There are horizontal displacement deductions not in the {0} ({1}). Please check the rule setting in Qira.
+Y0ErS0D HD Ded. ({0})

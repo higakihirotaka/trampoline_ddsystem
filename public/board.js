@@ -159,6 +159,7 @@ export function buildRoutine(res, ctx) {
 /**
  * 着地位置（cm の整数。x・y の両方がある技だけ）と、その HD の減点。landing_map.js がそのまま読める形にする。
  * 個人は landX / landY / hd、シンクロは台ごとに landX1 / landY1 / hd1 … 。位置が1つも無ければ null（公開データに項目を作らない）
+ * 移動減点のルール（CJP が取り込んだときに決めた hdRule: 'old' / 'new'）があれば rule に入れる（図の色の説明に使う。無ければ図の側が減点の値から決める）
  */
 function landingOf(hd, vl, synchro) {
   const out = {};
@@ -170,7 +171,9 @@ function landingOf(hd, vl, synchro) {
     }
     if (xs.some(v => v != null)) Object.assign(out, { ['landX' + t]: xs, ['landY' + t]: ys, ['hd' + t]: ds });
   }
-  return Object.keys(out).length ? out : null;
+  if (!Object.keys(out).length) return null;
+  if (hd.hdRule === 'old' || hd.hdRule === 'new') out.rule = hd.hdRule;
+  return out;
 }
 
 /** 反則の表示（会場ディスプレイと同じ: 英字の表示名＋減点。例 'START DELAY −0.2'） */

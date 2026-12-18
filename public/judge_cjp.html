@@ -114,7 +114,7 @@
                     <th>-</th><th>-</th><th class="toggle-col"></th>
                 </tr>
                 <tr class="section-head hdts-section-head">
-                    <th colspan="14">HDTS</th>
+                    <th colspan="14">HDTS<span id="hd-rule-tag" class="hd-rule-tag"></span></th>
                 </tr>
                 <!-- HDTS 技別 ToF 行 -->
                 <tr class="d-info-row hdts-row" id="hdts-tof-row">
@@ -203,7 +203,7 @@
     import { ensureAdmin } from "./auth.js";
     import { getTournament, getAthletes, getFinalOrders } from "./cache.js";
     import { round1, resolveEJudgeCount, parseDDRule, calcCardDD, isRevisingResult, isFinalWithoutOrder, listRevisingResults } from "./shared.js";
-    import { renderLandingMap } from "./landing_map.js";
+    import { renderLandingMap, hdRuleCheck, hdRuleFromSettings, hdRuleFromValues, HD_RULES } from "./landing_map.js";
     import { calcExecution as calcExecutionCore } from "./scoring.js";   // Eの計算（会場ディスプレイ・スコアビューアと共通）
     // 公開スコアボード（docs/realtime-score-spec.md）への書込。失敗しても、ここでの確定・削除は止めない
     import { boardPublish, boardDns, boardRemove } from "./board_client.js";
@@ -1889,8 +1889,10 @@
     // ---- HDTS 技別 ToF/HD を Firestore の保存値（パネル別）から復元表示 ----
     function renderHdtsRows(data) {
         const ps = data?.hdtsPerSkillByPanel?.[curPanel()];
+        const rulesSettings = data?.hdtsRawByPanel?.[curPanel()]?.data?.rulesSettings;
+        const hdChk = renderHdRule(ps, rulesSettings);
         renderLandingMap(document.getElementById('landing-map'), ps,
-            { validCount: data?.validCount ?? 10 });
+            { validCount: data?.validCount ?? 10, rulesSettings, fallbackRule: hdChk.fallbackRule, warn: hdChk.warnings });
         // シンクロ保存データ（Syn + 2人分HD）の復元
         if (ps && (ps.isSynchro || ps.syn || ps.hd1 || ps.hd2)) {
             for (let i = 1; i <= 10; i++) {
@@ -1923,6 +1925,23 @@
         const tofTotal = ps?.tofTotal ?? data?.tofByPanel?.[curPanel()] ?? data?.tof;
         if (tofSumEl) tofSumEl.textContent = (tofTotal != null && tofTotal !== '') ? Number(tofTotal).toFixed(3) : '-';
         if (hdSumEl)  hdSumEl.textContent  = hasHd ? hdSum : (ps?.hdTotal != null ? ps.hdTotal : '-');
+    }
+
+    // ---- 移動減点のルール（旧ルール / 新ルール）: HDTS の見出しに今の演技のルールを出し、混在などがあれば警告する ----
+    // ルールの決め方・警告の中身は landing_map.js の hdRuleCheck。大会の他の演技は、開いたときに読み込んだ results（と、その後の更新）で数える
+    function renderHdRule(ps, rulesSettings) {
+        const chk = hdRuleCheck({ results, curId: curResId() || '', ps, rulesSettings, date: currentTour?.start_date || currentTour?.startDate || '' });
+        const tag = document.getElementById('hd-rule-tag');
+        if (tag) {
+            // 文ごとに別の要素にする（英語に切り替えたとき、1文ずつ訳せるように）
+            const span = (text, cls) => { const s = document.createElement('span'); s.textContent = text; if (cls) s.className = cls; return s; };
+            const hasHd = ['hd', 'hd1', 'hd2'].some(k => (ps?.[k] || []).some(v => v != null));
+            if (chk.warnings.length) tag.replaceChildren(...chk.warnings.map(w => { const m = span('', 'hd-rule-msg'); m.append(span('⚠'), ' ', span(w)); return m; }));
+            else if (hasHd) tag.replaceChildren(span('HD:'), ' ', span(chk.rule ? HD_RULES[chk.rule].name : 'ルール不明（0 と 0.1 だけ）'));
+            else tag.replaceChildren();
+            tag.classList.toggle('warn', chk.warnings.length > 0);
+        }
+        return chk;
     }
 
     // ---- HDTS 技別行リセット ----
@@ -2139,6 +2158,8 @@
             }
 
             const isSyn    = data.type === 'synchronized';
+            // 移動減点のルール（旧 / 新）: Qira の rulesSettings（新ルールは 'max5'）→ 減点の値（0.2 があれば旧・0.5 があれば新）。決まらなければ null
+            const _hdRule  = vals => hdRuleFromSettings(data.rulesSettings) ?? hdRuleFromValues(vals) ?? null;
             const hdVal    = r.horizontalDisplacement;               // HD欄へ（個人=合計 / シンクロ=2人平均の合計）
             const vcVal    = r.elementCount;
             const synScore = isSyn ? r.synchronizedScore : null;     // シンクロ: Syn合計（内訳のSyn欄へ）
@@ -2202,7 +2223,7 @@
                     if (hdSumEl)  hdSumEl.textContent  = synHdScore(hd1Total, hd2Total, vcVal);
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements, true), metaCheck: _metaCheckSaved } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { isSynchro: true, syn: perSkillSyn, hd1: perSkillHd1, hd2: perSkillHd2, synTotal: synSum, hd1Total, hd2Total, ...landingArrays(r.elements, true), hdRule: _hdRule([...perSkillHd1, ...perSkillHd2]), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 } else {
@@ -2230,7 +2251,7 @@
                     if (hdSumEl) hdSumEl.textContent = hdDedTotal;
                     if (athleteId) {
                         setDoc(doc(db, "results", `${eventId}_${athleteId}_${round}`),
-                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal, ...landingArrays(r.elements), metaCheck: _metaCheckSaved } } },
+                            { hdtsPerSkillByPanel: { [curPanel()]: { tof: perSkillTof, hd: perSkillHd, tofTotal: (tofVal ?? null), hdTotal: hdDedTotal, ...landingArrays(r.elements), hdRule: _hdRule(perSkillHd), metaCheck: _metaCheckSaved } } },
                             { merge: true }).catch(e => console.error('HDTS技別データ保存失敗:', e));
                     }
                 }

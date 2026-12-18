@@ -173,6 +173,14 @@ const REGEX_RULES = [
   // CJP: 着地位置の図
   [/トランポリンを上から見た図。数字は何本目か/g, 'Top view of the trampoline. Numbers = skill order'], [/（デモ用に作った位置）/g, '(positions simulated for this demo)'],
   [/着地位置の図。/g, 'Landing map. '], [/着地位置/g, 'Landing positions'], [/左右反転/g, 'Flip left/right'], [/上下反転/g, 'Flip up/down'],
+  // CJP: 移動減点のルール（旧 / 新）と警告（landing_map.js の hdRuleCheck）
+  [/この大会に、移動減点の旧ルールと新ルールが混ざっています（旧ルール (\d+)演技／新ルール (\d+)演技(?:。この演技は(旧|新)ルール)?）。Qira のルール設定を確かめてください。/g,
+    (m, o, n, c) => `This competition mixes the old and new horizontal displacement rules (old rule: ${o} routines / new rule: ${n} routines${c ? `. This routine uses the ${c === '旧' ? 'old' : 'new'} rule` : ''}). Please check the rule setting in Qira.`],
+  [/この大会は移動減点の新ルール（2026年11月1日から）のはずですが、この演技の HDTS のデータは旧ルールです。Qira のルール設定を確かめてください。/g,
+    "This competition should use the new horizontal displacement rule (from 1 Nov 2026), but this routine's HDTS data uses the old rule. Please check the rule setting in Qira."],
+  [/(旧|新)ルールに無い移動減点（([\d.・]+)）があります。Qira のルール設定を確かめてください。/g,
+    (m, r, v) => `There are horizontal displacement deductions not in the ${r === '旧' ? 'old' : 'new'} rule (${v.replace(/・/g, ', ')}). Please check the rule setting in Qira.`],
+  [/ルール不明（0 と 0\.1 だけ）/g, 'rule unknown (only 0 and 0.1)'], [/旧ルール/g, 'old rule'], [/新ルール/g, 'new rule'],
   [/HDの減点/g, 'HD deduction'], [/^単位 cm$/g, 'in cm'],
   [/長い方向/g, 'Lengthwise'], [/短い方向/g, 'Crosswise'], [/中央から/g, 'From centre'], [/^(\d+)本目$/g, 'Skill $1'], [/^本目$/g, 'Skill'], [/^トランポリン(\d)$/g, 'Trampoline $1'],
   [/HDTS で取り込むと、ここに図が出ます。/g, 'Import from HDTS to see the map here.'],

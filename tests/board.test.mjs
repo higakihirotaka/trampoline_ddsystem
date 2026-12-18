@@ -484,3 +484,12 @@ test('buildRoutine: 着地位置（lp）は、HDTS の位置があるときだ�
   const syn = buildRoutine(baseRes({ validCount: 10, hdtsPerSkillByPanel: { A: { isSynchro: true, hd1: [1], hd2: [2], landX1: pad([10]), landY1: pad([20]), landX2: pad([]), landY2: pad([]) } } }), ctx({ synchro: true }));
   assert.deepEqual(syn.lp, { landX1: pad([10]), landY1: pad([20]), hd1: pad([1]) });
 });
+
+test('buildRoutine: 移動減点のルール（hdRule）があれば、着地位置（lp）に rule として入れる', () => {
+  const pad = a => [...a, ...Array(10 - a.length).fill(null)];
+  const res = rule => baseRes({ validCount: 10, hdtsPerSkillByPanel: { A: { hd: pad([3]), landX: pad([120]), landY: pad([0]), hdRule: rule } } });
+  assert.equal(buildRoutine(res('new'), ctx()).lp.rule, 'new');
+  assert.equal(buildRoutine(res('old'), ctx()).lp.rule, 'old');
+  assert.ok(!('rule' in buildRoutine(res(null), ctx()).lp), 'ルールが決まっていなければ入れない');
+  assert.ok(!('rule' in buildRoutine(res('x'), ctx()).lp));
+});

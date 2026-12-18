@@ -352,6 +352,10 @@
             border-bottom: 2px solid #5eead4 !important;
             box-shadow: inset 5px 0 0 0 #0d9488 !important;
         }
+        /* HDTS の見出しの右: 移動減点のルール（旧 / 新）。混在などの警告はオレンジ（judge_cjp.html の renderHdRule） */
+        .hd-rule-tag { margin-left: 14px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: #0f766e; }
+        .hd-rule-tag.warn { display: inline-block; margin: 2px 0 2px 14px; padding: 2px 8px; border-radius: 6px; background: #fff3e0; border: 1px solid #f57c00; color: #8a3d00; white-space: normal; line-height: 1.45; letter-spacing: 0; }
+        .hd-rule-msg { display: block; }
         /* 実施技行 */
         #skill-symbols-row th { background: #eff6ff !important; color: #2563eb; transition: opacity 0.3s, filter 0.3s; }
         #skill-symbols-row th.skill-header { background: #eff6ff !important; color: #2563eb; }
