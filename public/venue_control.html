@@ -73,6 +73,7 @@
         .current-screen-badge { display:inline-block; padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700; margin-bottom:14px; background:#e3f2fd; color:var(--accent); }
         .screen-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
         .screen-btn { padding:16px 10px; border:2px solid #e0e0e0; background:white; border-radius:14px; cursor:pointer; text-align:center; font-size:0.88rem; font-weight:700; color:var(--text-sub); transition:0.2s; }
+        .screen-btn[hidden] { display:none; }
         .screen-btn .btn-icon { font-size:1.8rem; display:block; margin-bottom:5px; }
         .screen-btn:hover { border-color:var(--accent); color:var(--accent); background:#f0f5ff; }
         /* active = 現在会場に表示中、selected = 選択中（未確定） */
@@ -443,6 +444,10 @@
             </div>
             <div class="vc-group-title">休憩・つなぎ</div>
             <div class="screen-btns">
+                <button class="screen-btn" data-screen="cuplogo" id="screen-btn-cuplogo" hidden>
+                    <span class="btn-icon">🏵️</span>大会ロゴ
+                    <span class="btn-sub" id="screen-btn-cuplogo-sub">大会ロゴだけを表示</span>
+                </button>
                 <button class="screen-btn" data-screen="logo">
                     <span class="btn-icon">💠</span>システムロゴ
                     <span class="btn-sub">D&amp;D System ロゴ</span>
@@ -831,6 +836,14 @@
     });
     updateTimeline();
 
+    // 大会ロゴ画面のボタン: 保存した色テーマが上山杯・ドリーマーズカップのときだけ出す（会場ディスプレイは保存した色テーマで描くため）
+    const CUP_LOGO_NAMES = { ueyama: '上山杯', dreamers: 'ドリーマーズカップ' };
+    function setCupLogoButton(theme) {
+        const btn = document.getElementById('screen-btn-cuplogo'), name = CUP_LOGO_NAMES[themeIdOf(theme)];
+        if (!btn) return;
+        btn.hidden = !name;
+        if (name) document.getElementById('screen-btn-cuplogo-sub').textContent = `${name}のロゴだけを表示`;
+    }
     function applyDispToUI(s) {
         DISP_KEYS.forEach(k => {
             const v = s[k] ?? DISP_DEF[k];
@@ -842,6 +855,7 @@
         selectedColorTheme = themeIdOf(s.colorTheme);
         setFinalModeUI(s.finalMode === true);
         markTheme(themeBox, selectedColorTheme);
+        setCupLogoButton(s.colorTheme);
     }
     function readDispSettings() {
         const o = { colorTheme: selectedColorTheme, finalMode: document.getElementById('fm-toggle').checked };
@@ -905,7 +919,7 @@
 
     const SCREEN_LABELS = {
         score:'📊 スコア表示中', logo:'💠 システムロゴ画面',
-        title:'🏟️ 大会タイトル画面',
+        title:'🏟️ 大会タイトル画面', cuplogo:'🏵️ 大会ロゴ画面',
         ceremony:'🏅 表彰式画面', warmup:'🏃 会場練習画面',
         carousel:'🔄 巡回表示中',
         announce:'📢 お知らせ文',
@@ -1033,7 +1047,7 @@
     // 画面切り替え: 選択→「表示する」で確定の2ステップ
     let pendingScreen = null;
 
-    const ONE_TAP_OK = new Set(['score', 'logo', 'title', 'ceremony', 'announce', 'warmup']);
+    const ONE_TAP_OK = new Set(['score', 'logo', 'cuplogo', 'title', 'ceremony', 'announce', 'warmup']);
     document.querySelectorAll('.screen-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             pendingScreen = btn.dataset.screen;
@@ -1363,7 +1377,7 @@
     // 開始すると、中身を実行中の記録としてコピーして書く（あとで保存済みを編集しても、実行中のものは変わらない）。
     // 進行（いま何番目か）は、各会場ディスプレイが開始時刻から計算する。
     const PROG_SCENES = [
-        ['logo', 'システムロゴ'], ['title', '大会タイトル'], ['announce', 'お知らせ文'], ['ceremony', '表彰式'],
+        ['logo', 'システムロゴ'], ['cuplogo', '大会ロゴ（上山杯・ドリーマーズカップ）'], ['title', '大会タイトル'], ['announce', 'お知らせ文'], ['ceremony', '表彰式'],
         ['carousel', '順位表 巡回'], ['intro', '選手紹介'], ['final_startlist', '決勝スタートリスト'],
         ['warmup', '会場練習（タイマー全画面）'], ['score', 'スコア画面'],
     ];

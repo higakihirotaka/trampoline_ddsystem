@@ -2344,3 +2344,7 @@ xWKezmr . This routine uses the {0}
 MhrYW87 This competition should use the new horizontal displacement rule (from 1 Nov 2026), but this routine's HDTS data uses the old rule. Please check the rule setting in Qira.
 hX1ohQA There are horizontal displacement deductions not in the {0} ({1}). Please check the rule setting in Qira.
 Y0ErS0D HD Ded. ({0})
+_GSBeSc Show the competition logo only
+WQlQIR_ Show the {0} logo only
+d6aURBl 🏵️ Competition logo
+_WyfcPT Competition logo (Ueyama Cup / Dreamers Cup)

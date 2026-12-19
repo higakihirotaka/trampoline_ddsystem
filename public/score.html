@@ -1030,7 +1030,7 @@
     pointer-events: none;
   }
 
-  /* --- ドリーマーズカップ: 太陽とトランポリンのメインロゴを真ん中に。うしろに太陽の光（放射の線と、オレンジの光） --- */
+  /* --- ドリーマーズカップ: 2段の文字ロゴ（トランポリンの絵なし）を金色で真ん中に。うしろに太陽の光（放射の線と、オレンジの光） --- */
   :root[data-theme="dreamers"] .hero {
     background:
       radial-gradient(60% 55% at 50% 34%, rgba(242, 163, 58, 0.34), transparent 70%),
@@ -1047,11 +1047,13 @@
   }
   :root[data-theme="dreamers"] .t-logo {
     display: block;
-    height: clamp(170px, 46vw, 230px);
-    aspect-ratio: 1000 / 1106;
-    margin: 8px auto 0;
-    background: url("logo_dreamers_main.png") center / contain no-repeat;
-    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45));
+    width: min(84%, 360px);
+    aspect-ratio: 1400 / 802;
+    margin: 14px auto 2px;
+    background: linear-gradient(180deg, var(--gold-hi) 0%, #f0b85a 45%, var(--gold-lo) 100%);
+    -webkit-mask: url("logo_dreamers_text.png") center / contain no-repeat;
+    mask: url("logo_dreamers_text.png") center / contain no-repeat;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
   }
 
   /* --- 下の固定ナビ・本文 --- */
