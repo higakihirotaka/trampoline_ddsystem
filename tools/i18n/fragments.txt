@@ -1,0 +1,13 @@
+# 部分の置き換え（「日本語 = 英語」）。文全体が翻訳表に無いとき、文の中のこの言葉だけを置き換える。
+# データ（クラス名・ラウンド名など）に混ざって出る、決まった言葉だけを書く（氏名・所属・大会名に含まれそうな言葉は書かない）
+男子 = Men
+女子 = Women
+混合 = Mixed
+予選1 = Qualifying 1
+予選2 = Qualifying 2
+予選１ = Qualifying 1
+予選２ = Qualifying 2
+決勝 = Final
+予選 = Qualifying
+シンクロ = Synchro
+個人 = Individual

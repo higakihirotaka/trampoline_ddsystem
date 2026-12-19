@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon-32.png">
+<title>決勝モード 検討</title>
+<!--
+  検討用のページ（デモ一覧からはリンクしない）。
+  会場ディスプレイの得点表示に「決勝モード」を入れる前に、見た目と動きを確かめる。
+  下の枠の中は study_final_display.html（本物の display.html を、ダミーデータで動くように加工したもの。tools/build_demo.mjs で作る）。
+  どこにも接続せず、何も保存しない。本番の画面・データには影響しない。
+-->
+<style>
+  :root { --accent:#1a73e8; --bg:#f0f2f5; --card:#fff; --ink:#263238; --sub:#546e7a; --line:#e0e0e0; --green:#2e7d32; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', sans-serif; line-height:1.55; }
+  .wrap { max-width:1280px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .lead { margin:0 0 14px; font-size:13px; color:var(--sub); }
+  .tag { display:inline-block; font-size:11px; font-weight:800; background:#f59e0b; color:#111; border-radius:999px; padding:2px 9px; margin-right:6px; vertical-align:2px; }
+  .panels { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  @media (max-width: 860px) { .panels { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:14px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .card-title { font-size:13px; font-weight:900; margin:0 0 10px; border-left:5px solid var(--accent); padding-left:10px; }
+  .card-title small { font-weight:600; color:var(--sub); margin-left:6px; }
+  /* 画面コントロールに足す設定のイメージ */
+  .setting-row { display:flex; align-items:center; gap:14px; }
+  .setting-label { flex:1; }
+  .setting-label strong { display:block; font-size:15px; }
+  .setting-label span { font-size:12px; color:var(--sub); }
+  .switch { position:relative; width:56px; height:30px; flex-shrink:0; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch .slider { position:absolute; inset:0; background:#b0bec5; border-radius:999px; cursor:pointer; transition:.2s; }
+  .switch .slider::before { content:''; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider { background:var(--green); }
+  .switch input:checked + .slider::before { transform:translateX(26px); }
+  .switch input:disabled + .slider { opacity:.45; cursor:default; }
+  .state { font-size:12px; font-weight:800; min-width:28px; color:var(--sub); }
+  .state.on { color:var(--green); }
+  .hint { margin:10px 0 0; font-size:12px; color:var(--sub); background:#f8fbff; border:1px solid #e3eaf5; border-radius:8px; padding:8px 10px; }
+  /* 検討用の切り替え */
+  .opt { display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .opt:last-child { margin-bottom:0; }
+  .opt-label { font-size:12px; font-weight:700; min-width:118px; }
+  .seg { display:inline-flex; flex-wrap:wrap; }
+  .seg button { font:inherit; font-size:12px; font-weight:700; padding:5px 12px; background:#fff; color:var(--sub); border:1.5px solid #cfd8dc; cursor:pointer; margin-left:-1.5px; }
+  .seg button:first-child { border-radius:8px 0 0 8px; margin-left:0; }
+  .seg button:last-child { border-radius:0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; position:relative; }
+  .seg button:disabled { opacity:.45; cursor:default; }
+  .play-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .btn-play { font:inherit; font-size:15px; font-weight:800; padding:11px 22px; background:var(--accent); color:#fff; border:0; border-radius:10px; cursor:pointer; }
+  .btn-play:hover { background:#1558b0; }
+  .status { font-size:13px; color:var(--sub); }
+  .status b { color:var(--ink); }
+  .steps { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .step { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:#e8edf3; color:var(--sub); }
+  .step.now { background:var(--green); color:#fff; }
+  /* 会場ディスプレイ（16:9） */
+  .screens { display:grid; gap:12px; grid-template-columns:1fr; }
+  .screens.compare { grid-template-columns:1fr 1fr; }
+  @media (max-width: 860px) { .screens.compare { grid-template-columns:1fr; } }
+  .screen-box { min-width:0; }
+  .screen-cap { font-size:12px; font-weight:800; margin:0 0 4px; color:var(--sub); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .screen-cap .cap-text { flex:1; min-width:0; }
+  .btn-fs { font:inherit; font-size:12px; font-weight:800; padding:4px 12px; background:#263238; color:#fff; border:0; border-radius:8px; cursor:pointer; }
+  .btn-fs:hover { background:#000; }
+  /* 全画面: その画面をページいっぱいに広げ（黒地、16:9 のまま中央）、ブラウザの全画面にもできればする */
+  .screen-box.fs-on { position:fixed; inset:0; z-index:1000; background:#000; display:flex; align-items:center; justify-content:center; }
+  .screen-box.fs-on .screen-cap { display:none; }
+  .screen-box.fs-on .frame { width:min(100vw, calc(100vh * 16 / 9)); height:auto; border-radius:0; box-shadow:none; }
+  .fs-close { position:fixed; top:12px; right:12px; z-index:1001; font:inherit; font-size:13px; font-weight:800; padding:6px 14px; border:0; border-radius:8px; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; opacity:.35; transition:opacity .2s; }
+  .fs-close:hover { opacity:1; }
+  body.fs-mode { overflow:hidden; }
+  .btn-tab { font-size:12px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .btn-tab:hover { text-decoration:underline; }
+  .screen-cap .on { color:var(--green); }
+  .frame { width:100%; aspect-ratio:16/9; border:0; border-radius:8px; background:#0b1d3a; display:block; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .note { margin-top:14px; font-size:12px; color:var(--sub); }
+  .note ul { margin:4px 0 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="tag">検討用</span>会場ディスプレイ「決勝モード」・上山杯パターン</h1>
+  <p class="lead">第61回全日本学生選手権 個人Aクラス男子 決勝（ダミーデータ）。最後の選手（8番 中山選手）が確定するときの動きを再現します。枠の中は本物の会場ディスプレイと同じ作りで、画面コントロールの設定（決勝モード・配色）だけを、ここで切り替えます。本番の画面・データには影響しません。</p>
+
+  <div class="panels">
+    <div class="card">
+      <p class="card-title">画面コントロールの設定<small>（本番と同じ項目）</small></p>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>🏁 決勝モード</strong>
+          <span>ONにすると、決勝の個人スコア画面に順位（RANK）を出さず、得点を中央に大きく出します。順位は、そのあとの順位表で、確定した選手が割り込む演出で初めて分かります。</span>
+        </div>
+        <span class="state" id="fm-state">OFF</span>
+        <label class="switch"><input type="checkbox" id="fm"><span class="slider"></span></label>
+      </div>
+      <p class="hint" id="fm-hint">予選の得点表示は、ON・OFFにかかわらず、今と同じです（順位を出します）。</p>
+    </div>
+
+    <div class="card">
+      <p class="card-title">切り替え</p>
+      <div class="opt"><span class="opt-label">配色</span>
+        <span class="seg" data-key="logo"><button type="button" data-v="none">青パターン</button><button type="button" data-v="ueyama">上山杯パターン（墨と金）</button><button type="button" data-v="dreamers">ドリーマーズカップ</button></span></div>
+      <div class="opt"><span class="opt-label">速さ</span>
+        <span class="seg" data-key="speed"><button type="button" data-v="normal">本番と同じ</button><button type="button" data-v="fast">早送り</button><button type="button" data-v="hold">得点画面で止める</button></span></div>
+      <div class="opt"><span class="opt-label">画面</span>
+        <span class="seg" data-key="view"><button type="button" data-v="single">1画面</button><button type="button" data-v="compare">OFF と ON を並べる</button></span></div>
+    </div>
+  </div>
+
+  <div class="play-row">
+    <button type="button" class="btn-play" id="play">▶ 中山選手の確定を再生</button>
+    <div class="status">
+      <div>再生から <b id="sec">0</b> 秒</div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+
+  <div class="screens" id="screens"></div>
+
+  <div class="note">
+    <b>メモ</b>
+    <ul>
+      <li>決勝モードの順位表は「割り込み」です。まず直前の順位表（中山選手の行はまだない）を出し、中山選手が入る順位から下の選手が1つずつ下がってすき間ができ、中山選手の行が画面の外から滑り込みます。決勝の途中の選手でも、同じように動きます。</li>
+      <li>上山杯パターン（墨と金）: 背景を墨色、強調色を金にして、画面いっぱいに大きく金の筆文字の透かし。大会名の帯と大会タイトル画面は、文字の代わりに金のロゴ。順位表の背景にも透かしが出ます。</li>
+      <li>「本番と同じ」は、この大会の設定（アニメーション10秒、そのあと5秒表示してから順位表）です。「早送り」は、4秒＋1秒です。</li>
+      <li>「得点画面で止める」は、中山選手の得点画面のまま止めます（見た目を、ゆっくり見るため。順位表には進みません）。</li>
+      <li>画面の右上の「⛶ 全画面」で、その画面だけを全画面にできます（Esc で戻る）。再生は続きます。「新しいタブで開く」は、その画面だけを最初から再生します。</li>
+      <li>設定を変えると、最初から再生し直します。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  // 設定は、このページの URL に残す（URL を送れば、同じ設定で見られる）
+  // fm: 決勝モード（本番の既定は OFF。このページは見比べ用に ON から始める）/ logo: 配色（none=青 / ueyama=上山杯パターン / dreamers=ドリーマーズカップパターン）
+  const DEF = { fm: '1', logo: 'none', speed: 'normal', view: 'single' };
+  const url = new URL(location.href);
+  const S = {};
+  for (const k of Object.keys(DEF)) S[k] = url.searchParams.get(k) || DEF[k];
+  // 以前の検討の URL（logo=sumi など）は、上山杯パターンとして開く
+  if (!['none', 'ueyama', 'dreamers'].includes(S.logo)) S.logo = 'ueyama';
+  ['slot', 'reveal'].forEach(k => url.searchParams.delete(k));
+  const CONFIRM_AT = 3;   // 再生から何秒で、中山選手を確定するか
+
+  const $ = id => document.getElementById(id);
+  let t0 = 0;
+
+  function saveUrl() {
+    const u = new URL(location.href);
+    ['slot', 'reveal'].forEach(k => u.searchParams.delete(k));
+    for (const k of Object.keys(DEF)) u.searchParams.set(k, S[k]);
+    history.replaceState(null, '', u);
+  }
+
+  function frameSrc(fm) {
+    const q = new URLSearchParams({ fm: fm ? '1' : '0', logo: S.logo, speed: S.speed, at: String(CONFIRM_AT), _: String(Date.now()) });
+    return 'study_final_display.html?' + q;
+  }
+
+  function render() {
+    const compare = S.view === 'compare';
+    $('fm').checked = S.fm === '1';
+    $('fm').disabled = compare;
+    $('fm-state').textContent = compare ? '—' : (S.fm === '1' ? 'ON' : 'OFF');
+    $('fm-state').classList.toggle('on', !compare && S.fm === '1');
+    $('fm-hint').textContent = compare
+      ? '「OFF と ON を並べる」では、左が OFF（今の画面）、右が ON です。'
+      : '予選の得点表示は、ON・OFFにかかわらず、今と同じです（順位を出します）。';
+    document.querySelectorAll('.seg').forEach(seg => {
+      const k = seg.dataset.key;
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[k])));
+    });
+    const box = $('screens');
+    closeFs();
+    box.className = 'screens' + (compare ? ' compare' : '');
+    const list = compare ? [false, true] : [S.fm === '1'];
+    box.innerHTML = list.map((fm, i) => {
+      const src = frameSrc(fm);
+      return `<div class="screen-box"><p class="screen-cap"><span class="cap-text">決勝モード <span class="${fm ? 'on' : ''}">${fm ? 'ON' : 'OFF（今の画面）'}</span></span>
+        <a class="btn-tab" href="${src}" target="_blank" rel="noopener" title="この画面だけを新しいタブで開きます（最初から再生）">新しいタブで開く ↗</a>
+        <button type="button" class="btn-fs" data-fs="${i}" title="この画面を全画面で表示します（Esc で戻る）">⛶ 全画面</button></p>
+      <iframe class="frame" id="frame-${i}" allow="fullscreen" allowfullscreen title="会場ディスプレイ（決勝モード ${fm ? 'ON' : 'OFF'}）" src="${src}"></iframe></div>`;
+    }).join('');
+    t0 = Date.now();
+    tick();
+  }
+
+  // 再生の経過（目安。枠の中の画面と、だいたい合う）
+  function tick() {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('sec').textContent = s;
+    const hold = S.speed === 'fast' ? 5 : 15;   // 得点表示（アニメーション＋保持）の秒数
+    const steps = [
+      ['順位表（7番 美田選手のあと）', 0],
+      ['中山選手を確定 → 得点表示', CONFIRM_AT],
+      ...(S.speed === 'hold' ? [] : [['順位表（全員終了）', CONFIRM_AT + hold]]),
+    ];
+    let cur = 0;
+    steps.forEach(([, at], i) => { if (s >= at) cur = i; });
+    $('steps').innerHTML = steps.map(([label, at], i) => `<span class="step${i === cur ? ' now' : ''}">${at}秒〜 ${label}</span>`).join('');
+  }
+  setInterval(tick, 500);
+
+  $('fm').addEventListener('change', e => { S.fm = e.target.checked ? '1' : '0'; saveUrl(); render(); });
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    S[seg.dataset.key] = b.dataset.v; saveUrl(); render();
+  }));
+  $('play').addEventListener('click', render);
+  // 全画面: その画面をページいっぱいに広げる（再生はそのまま続く）。ブラウザの全画面にもできれば、あわせてする
+  // （ブラウザの全画面が許されない環境でも、ページいっぱいの表示にはなる）。Esc か「✕ 戻る」で戻る
+  let fsBox = null;
+  function closeFs() {
+    if (!fsBox) return;
+    fsBox.classList.remove('fs-on'); fsBox = null;
+    document.body.classList.remove('fs-mode');
+    document.querySelector('.fs-close')?.remove();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  function openFs(i) {
+    closeFs();
+    const f = $('frame-' + i);
+    fsBox = f.closest('.screen-box');
+    fsBox.classList.add('fs-on');
+    document.body.classList.add('fs-mode');
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'fs-close'; x.textContent = '✕ 戻る（Esc）'; x.onclick = closeFs;
+    document.body.appendChild(x);
+    const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(document.documentElement)).catch(() => {});   // 許されなければ、ページいっぱいのまま
+    // 枠の中（会場ディスプレイ）にフォーカスがあっても Esc で戻れるように
+    try { f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); }); } catch { /* 無視 */ }
+  }
+  $('screens').addEventListener('click', e => {
+    const b = e.target.closest('[data-fs]');
+    if (b) openFs(b.dataset.fs);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
+  // ブラウザの全画面を Esc で抜けたら、ページいっぱいの表示も戻す
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeFs(); });
+  saveUrl();
+  render();
+</script>
+</body>
+</html>

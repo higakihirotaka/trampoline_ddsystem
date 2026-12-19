@@ -31,7 +31,7 @@ const RAW = process.argv.includes('--raw');
 const skillMaster = RAW ? await list('skillMaster') : [];
 const out = B.buildAll({ tour, athletes, teams, results, skills, calcCardDD: S.calcCardDD, parseDDRule: S.parseDDRule });
 
-const env = await initializeTestEnvironment({ projectId: 'trampoline-dd-test', firestore: { host: '127.0.0.1', port: 8080 } });
+const env = await initializeTestEnvironment({ projectId: 'trampoline-dd-test', firestore: { host: '127.0.0.1', port: 8081 } });
 await env.withSecurityRulesDisabled(async ctx => {
   const db = ctx.firestore();
   if (RAW) {

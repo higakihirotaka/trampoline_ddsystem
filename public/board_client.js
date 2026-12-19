@@ -8,7 +8,7 @@
  * 渡さなければ、必要になったときだけ、Firestore から読む。
  */
 import { db } from "./firebase-config.js";
-import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { calcCardDD, parseDDRule } from "./shared.js";
 import * as Board from "./board.js";
 
@@ -43,7 +43,7 @@ export function enqueue(label, fn, timeoutMs = 15000) {
       try { return await withTimeout(fn(), timeoutMs); } catch (e) { last = e; }
     }
     console.warn('[board]', label, last);
-    notice(`公開スコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`);
+    notice(`リアルタイムスコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`);
   };
   chain = chain.then(run, run);
   return chain;
@@ -167,6 +167,15 @@ function _boardSyncMeta(p) {
 }
 
 /**
+ * 色テーマ（画面コントロールの「会場ディスプレイの配色」）を、公開データの目次に書く。
+ * リアルタイムスコアは目次の大会情報から色テーマを読むため（上山杯パターンのロゴなど）。
+ * 目次が無い大会（まだ公開データを作っていない）では、何もしない。読み込みはせず、1件だけ書く。
+ */
+function _boardSyncTheme(p) {
+  return enqueue('色テーマの公開', () => writer.updateIndexTheme(p.eventId, p.colorTheme));
+}
+
+/**
  * 公開データを、結果から作り直す（管理画面の「公開データを再生成」）。大会・選手・チーム・クラス設定・技マスタ・確定済みの得点を
  * すべて読み、目次と全グループを書き、もう無いグループの公開データを消す。
  * @param {string} eventId
@@ -192,8 +201,9 @@ export async function regenerateBoard(eventId, onProgress = () => {}) {
 }
 
 // 公開スコアボードへの書込は、本来の処理（確定・削除など）の邪魔をしない。同期的な例外も、ここで止める
-const safe = (fn, label) => p => { try { return fn(p); } catch (e) { console.warn('[board]', label, e); notice(`公開スコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`); return Promise.resolve(); } };
+const safe = (fn, label) => p => { try { return fn(p); } catch (e) { console.warn('[board]', label, e); notice(`リアルタイムスコアの更新に失敗しました（${label}）。管理画面の「公開データを再生成」で直せます。`); return Promise.resolve(); } };
 export const boardPublish = safe(_boardPublish, '得点の公開');
 export const boardDns = safe(_boardDns, '棄権の公開');
 export const boardRemove = safe(_boardRemove, '公開データの削除');
 export const boardSyncMeta = safe(_boardSyncMeta, '名簿・設定の公開');
+export const boardSyncTheme = safe(_boardSyncTheme, '色テーマの公開');

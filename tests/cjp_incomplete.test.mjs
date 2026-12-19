@@ -36,6 +36,14 @@ test('ToF / HD が 0 または未入力なら未完了', () => {
   }
 });
 
+test('個人の ToF が 有効本数×2 を超えていれば未完了（シンクロは対象外）', () => {
+  assert.equal(isResultStillIncomplete({ ...complete(), tof: 20 }), false, '10本で 20 ちょうどは可');
+  assert.equal(isResultStillIncomplete({ ...complete(), tof: 20.01 }), true);
+  assert.equal(isResultStillIncomplete({ ...complete(), tof: 12.5, validCount: 6 }), true, '6本なら 12 まで');
+  assert.equal(isResultStillIncomplete({ ...complete(), tof: 12, validCount: 6 }), false);
+  assert.equal(isResultStillIncomplete({ ...complete(), tof: 30 }, true), false, 'シンクロは対象外');
+});
+
 test('確定していないE審判がいれば未完了', () => {
   const r = complete(); r.execution.judges.A_E2.confirmedAt = null;
   assert.equal(isResultStillIncomplete(r), true);

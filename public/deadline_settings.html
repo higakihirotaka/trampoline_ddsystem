@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>締め切り時間設定 - Trampoline System</title>
     <style>
@@ -79,9 +80,10 @@
 <div id="toast" class="toast"></div>
 
 <script type="module">
-    import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { ensureAdmin, logout } from './auth.js';
     import { db } from "./firebase-config.js";
+    import { invalidateCache } from "./cache.js";
     const params = new URLSearchParams(location.search);
     const eventId = params.get('event');
 
@@ -176,6 +178,7 @@
                 finalSubmissionDeadline,     finalSubmissionDeadlineMode: finMode,
                 updatedAt: serverTimestamp()
             }, { merge: true });
+            invalidateCache(eventId); // 管理メニューなどに古い締め切りが残らないように
             location.href = `admin_menu.html?event=${eventId}`;
         } catch (e) {
             showToast('保存に失敗しました: ' + e.message, true);

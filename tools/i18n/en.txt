@@ -1,0 +1,2350 @@
+# 英訳（tools/i18n.mjs が読む）。「id 英語」。id は日本語から作る印（node tools/i18n.mjs todo で、まだ訳のない文言と id が出る）
+# ---- 選手向け（大会一覧・選手一覧・競技カード・大会情報）など ----
+4d7_8EL Admin login
+_k52V0i Athletes - Trampoline Competition System
+Y8pLbKK <a href="#">← Back to admin menu</a>
+kkGSNxl ⚠ You are not logged in as an administrator, so the Gr column setting cannot be changed.
+gTpNkId Log in →
+sQeLgpw Show the group (Gr) column
+261T8hx Saved
+6vK5M7Y Loading...
+oV5eISc The history of submissions and revisions is stored on the server.
+nw6c9kN After the deadline:
+8VvUIOb If you notice any suspicious change (tampering etc.), please come to the judges' table before the competition starts.
+wKF_A_K Class
+EawK9kr All
+CKOBal4 Gender
+EVXQ032 Team
+Ge56Gq6 Clear filters
+Um25A2Y Synchro
+ZKlsl-X Individual
+QK3XM_f Women
+oSe9J9P Men
+hZGPUpf Date: {0}
+WXP5NNG Venue: {0}
+pSrRwQY Submitted
+gYfE973 Enter
+KlyzxwV Individual
+yEIKTQH Synchronized
+Pyyjf2K Qualifying {0}
+dbYK0tI Final
+KXkyIFL Order
+Qiftouf Athlete
+3s0C5XQ Paper
+gOMcslY DNS
+uJB87EM Submission deadline
+FJclFtf Revision deadline
+4dZvEI2 Final deadline
+FZ0ZdxY Closed
+MqVAAka Could not save (please check that you are logged in as an administrator): {0}
+C-ti7j- Could not load. Please check your connection.
+xpZCnA2 Reload
+VF0_qa5 Double
+T0qEvZp Login failed.
+wl-w0ZG You do not have access to this competition
+NToBgMj You do not have permission to edit this competition
+gqqK0Ob Logged in as {0}.
+n-Mc_Vu To help with this competition, ask the system administrator to give you access. Time-limited access stops working after it expires.
+JWXvWaY Back to competitions
+ffAtKgf Log in with another account
+KRA7UkO Could not reach the server (working offline)
+1zNBlZ9 Some data is missing.
+b09T2QE Registered {0} routines.
+5VSKw-- Error during bulk registration: {0}
+JJd7MTm Nothing to delete.
+EdoHW4d Deleted {0} routines.
+phtDGfl Error while deleting: {0}
+LGWCVWT Competition Card - Trampoline Scoring System
+jZXTTWp ⚠ Could not load the skill list (please check your connection). What you have already entered or submitted is not lost. Please reload until it appears.
+6Yp-6pz Reading (kana)
+7kNG1Sd family given (kana)
+z9OeSG8 Club
+7AWt-j7 Club (kana)
+RL0zGXe club name (kana)
+VwP1rcK 📢 Please fill this in. It is used to call athletes.
+PEgmzTY 👥 The kana for the team name is shared once anyone on the same team enters it
+ldiMGk_ Athlete 1
+6vJomuZ Athlete 2
+z9883wX Club reading
+Fez3xyq Club reading (athlete 1)
+UH4L20g Club reading (athlete 2)
+yBCaIeM 📅 Load one of my past routines
+IL6TkMK Select competition / round...
+_q8-NtW Load
+pS3DhDA 👥 Load a teammate's routine
+Tnh8mqH Select athlete / round...
+cVS4AyL Direction
+ElGsf8h Somersaults
+tnirKFN Skill
+UCk_bVb Skill (type to search)
+zFokdc1 Designated
+8wY6tXw 💡 Type a skill name in "Skill (type to search)" to see suggestions. Choosing one fills in direction, somersaults and skill automatically.
+KWjoere Base:
+2-l4XlS Bonus:
+786r9q4 ⚠️ If a skill is missing from the list or a calculation looks wrong, please come to the judges' table before the competition starts.
+ozhCMMw Back to list
+FkuO0me Submit this card
+z43Ix5V Edit card
+lHgnwu2 Reset entry (admins only)
+pB3tCKa Qualifying 1
+qFllrQY Qualifying 2
+2820rZ9 ⚠️ The deadline has passed, but you can edit and submit because you are an administrator.
+CdAH6SV View only: the deadline has passed. For questions, please come to the judges' table.
+_Ik5qTm Search skills
+9f6Xs6u Front
+W3OgBpE Back
+zA2bNGZ Basic
+_9KfKmy 📋 Copy my qualifying routine
+idhO6Hj 📋 Copy my Qualifying 1 routine
+BW5eBZ0 Loading...
+tN_uKm0 -- (All)
+cCEszCC From feet
+8AAmk2x From seat
+1dQieB2 From front
+3y0SRc3 From back
+i_A5auK Single
+mo3z2w_ Single
+CCCTMdL Double ≤1.5
+uM_RK60 Double ≤1.5
+wXFSgzh Double ≥1.6
+VS_Rza7 Double ≥1.6
+wJzvV32 Triple
+m-lYrh_ Triple
+aXAQ7ma Quad
+8Wz00vZ Quad
+niFRb1j Please select
+X5z_Nqg Counted difficulty skills: {0}
+fO6LlhU Designated difficulty: {0} / {1} selected
+Hpu00Pz No match
+q6-Tmqs Untitled
+GPt2IRJ {0}{1} – {2}
+bw3U5QU Select an athlete and round to load.
+BA7aZRP Load the selected routine into this screen? Your current input will be overwritten.
+0teshy3 The selected routine was not found.
+XxMoscl Could not load: {0}
+UAEZAM4 Test
+P3xaThE Untitled competition
+npiMCcY Select a competition and round to load.
+X-ji0JK Load the routine from the selected past competition? Your current input will be overwritten.
+HWq9_5x Qualifying 1 routine
+bkLe9kj qualifying routine
+IwjLs2W Copy your {0} into this screen? Your current input will be overwritten.
+5kgB00F No qualifying submission was found. Please submit your qualifying card first.
+EC34dyl Could not copy: {0}
+liBf62Q 📋 Copy {0}
+lLPt56Q Really clear the entry for this round?
+-L7c5pB The entry has been cleared.
+5VfVRlQ An error occurred while clearing.
+Ys3WvCA Select exactly {0} designated difficulty skills (currently {1})
+dwwbp1B Deadline
+31yxDk3 Cannot submit: the {0} has passed.
+ygs2lCf Skill {0} is not selected.
+-oHxYji Please enter the kana for the athlete and the club.
+WIRQVI_ Please enter the kana and club reading for both athletes.
+EEoNq_4 Submitting...
+vdRWVot Your competition card has been submitted.
+wlyGqb8 An error occurred: {0}
+q7ldeal Total of 2 routines
+5WLs0l2 H (horizontal displacement)
+i8uRDLm D (difficulty)
+jaemGfQ Mixed
+otbLBrk Qualifying
+8I1xXzG Athletes
+WPceOV4 Competition info - Trampoline System
+QMEMaDK ← Back
+AO15iQk Competition info
+4bGzQpR Basic information
+eu04kTL Competition
+EKTnH_t Start date
+pfQotEL End date
+IxHVg3x Venue
+dwNZU-G No classes set
+MSaFLDI Competition
+jZEoTBP {0} — Competition info
+k_M4IDm Could not load
+6lJfo5f Please check your connection.
+dRLSNoq Request admin access - Trampoline Scoring System
+iBgYJ4U To request access to the admin screens, use the <a href="admin_login.html">admin login</a> page (logging in with Google sends the request automatically).
+SkSxZmg ← Judge menu
+E29hynK <a href="#" class="btn btn-cjp" onclick="go('A','CJP')">CJP<span class="badge-auth">Auth</span></a> <a href="#" class="btn btn-tech" onclick="go('A','D')">D</a> <a href="#" class="btn btn-tech" onclick="go('A','HD')">HD</a> <a href="#" class="btn btn-tech" onclick="go('A','T')">T</a>
+BPQ6_Pg Error: competition ID not found.
+zlBGhxH Back to competition select
+yemyxOd Display order - Trampoline System
+_HyJ8fx The display order setting has moved to the "Judge configuration" screen (schedule). <a href="judge_config.html">Open judge configuration</a>
+2-ARtO4 Tiebreak settings - Trampoline System
+qeBJwJ2 Tiebreak settings have moved to the "Class settings" screen. <a href="class_rules.html">Open class settings</a>
+# ---- リアルタイムスコア・スコア確認・順位表・審判メニュー・E/T/HD 審判・審判構成 ----
+r-kpDnn Live Scores
+sOjvq2d Could not connect. Showing the last data received (press "Refresh" to try again)
+NcFDyB2 Competition logo
+e2D1gso Loading…
+e-z6bas * These are provisional results. The final official results take precedence.
+1lonqZC ↻ Refresh
+xVKTWxY Auto refresh OFF
+PnnNJwO Choose a category
+X0LeEW_ Team
+dyuyY0_ {0} Live Scores
+Dilhv_3 Highlighted = counted for the team score (top 3)
+gy7Rafk Choose an event
+nY9_D3M All {0} events
+Kj96DBe Event
+nN-OfJk Not published yet
+UO63wBi Results will appear here once the first score of the competition is confirmed
+7ssHgWn Could not load
+zMQY_G- Check your connection and press "Refresh"
+t7A7n8l No results
+xlge3LH No scores confirmed yet
+IThAGD0 Qualifying total
+OHonDi2 {0} teams
+4sS-S_c <b>No results</b>
+fQL7mcC Finalists have not been decided yet
+_nmYsql {0}/{1} confirmed
+GEPMzHY Auto refresh {0}
+GohVoH- No competition specified
+K2e-4nN The URL must end with ?event=<competition ID>
+xU_h6h8 Live Scores
+4oTHN7u ·
+-cnjbBe The athlete ID cannot be used in the public data path: {0}
+9p50F2R Invalid round: {0}
+eUNBJ43 Invalid meta field: {0}
+PYJbaDL Trampoline 1
+Patc93D Trampoline 2
+SuBEYSb S{0} from centre {1}, deduction {2}
+iYfCFUd {0}Landing map. {1}
+gGYF3YF Skill {0}
+8zTWfeu From centre {0}
+h76WEdY Lengthwise {0} cm · crosswise {1} cm
+qkpRdXI HD deduction {0}{1}
+nkC-ovN Skill
+_ZJIyud Lengthwise
+dKybh5y Crosswise
+ZvuzBOk From centre
+GYUNwZv HD deduction
+IkjAe_s Trampoline
+O6PehZv The imported HDTS data has no landing positions.
+jA3E89H Import from HDTS to see the map here.
+gWfnZUl Landing positions
+Q5dcwwC in cm
+s4TrYGQ Top view of the trampoline. Numbers = skill order
+dr8Y863 Flip left/right
+X12pUat Flip up/down
+qUsmt3C Score check - Trampoline System
+-2OscIq ← Back to judge menu
+c-9sWDu <span class="readonly-badge">Read only</span>
+eV88Vwf Select an athlete
+IvXeRlN Loading…
+FKlZuzE Declared
+qNfjRKX Performed
+GiJQez9 HDTS<br>HD (ded.)
+lTm3LuJ Competition ID not found
+W3lHYS7 Competition data not found
+pbyySUF All
+h0nvpCx Round
+gNK0P8C 🏆 Final
+ih-qDcl No athletes
+m-a9eMM Confirmed
+y50TqsJ Unconfirmed
+at2WP4d Select an athlete to see the E judges' scores here
+a4RvpGc Could not load.
+7P_3SIT Standings
+Gae0Rye Print text size
+dJhC9db Name column width
+g2h5Zam 🖨 Print
+L_Nxgxe 🖨 Print all classes
+01WYXMk The URL has no event parameter
+g6t8bYn Competition not found
+YuvNYUQ Saving…
+KEBwep- ✓ Saved
+VP-gNtu Could not save: {0}
+RqZQsGY No athletes registered
+WmKlgJE {0} Standings
+ZJvBveg Finalists
+a_VLjcB Reserves
+oW1rLq1 Save
+mVdrkUI Not set
+d2lU7op (Reserve {0})
+Z1FdvIS Qualified for final: {0}{1}
+5BPHZdm Standings with the kana reading after each name
+iguhq0J Final (kana)
+B83WiBW title="Standings with the kana reading after each name"
+Ezfmf5F Qualifying (kana)
+HhSjXlY Team standings
+vAqHXbi Team standings (kana)
+sXDUhqr ⚠Under revision {0}
+33GV3LT {0}: {2} of {1} athletes have a confirmed score (DNS counts as confirmed){3}
+39D4Y76 Under revision: {0} (Revise was pressed in CJP and not confirmed again. Counted as no score in the standings until confirmed)
+skqCJ9o {0} {1} {2} ({3}) previously confirmed score {4}
+4FYIy14 ⚠ {0} score(s) are still under revision (Revise was pressed in CJP and not confirmed again). Until they are confirmed again, this table counts them as "no score" (this warning is not printed).
+XpmP3xc · {0}
+rs9f9vk and {0} more
+4iPBxLK {0} score(s) are still under revision in CJP (Revise was pressed and not confirmed again). Until confirmed again, they count as "no score" in the standings. {1} Print anyway?
+ORQbCmA Qualifying R1
+aDoHPsJ Qualifying R2
+xRaAEmr Team / {0}{1} / Qualifying
+l9OuTab No matching teams
+HjE3fsu No matching athletes
+iRt27xL Loading all classes...
+8MbP9K_ Nothing to print
+wSPen2u All classes
+6TX2Clm Judge menu - Trampoline System
+pUbbQ6O Warm-up time left
+am0dzRu Judge menu
+i13ZZx9 Judge panel
+n-84niG Card check
+tL5X9Mt Judge input
+N1E8RH1 Score check
+RFG_uwV Venue display
+JOA7bxI Athlete entry
+mdLy0k9 Admin menu (login required)
+YxtpRIB Competition ID not found.
+QXCZufc {0} Judge menu
+PUs5hoH Could not load. Please reload.
+iprVw_g Waiting...
+fzf6kkM Warm-up hidden
+gpZ0qlh ✕ Exit
+UjPhiJw Waiting for the CJP
+3-9EJYF Warm-up time left
+jR72s89 Warm-up shown
+Q4zyFZh Error: no competition ID
+xYOrkCH <span style="font-size:2rem;">🔒</span> <span style="font-weight:bold; color:#555; font-size:0.9rem;">Confirmed by CJP</span> <span style="font-size:0.72rem; color:#333;">You can enter again once the CJP presses "Revise"</span>
+nhGLPxg Confirmed by CJP
+8z5lCp- You can enter again once the CJP presses "Revise"
+MhlrB0k Confirmed (sending…)
+22tEQRf Confirmed ✓ (tap to revise)
+RucTQOf <span class="no-athlete">Waiting for athlete…</span>
+EVhOj5Q Valid skills
+yGIEOr7 Saved value
+8fZbziw 🔒 Confirmed by CJP<small>You can enter again once the CJP presses "Revise"</small>
+bER_c0t Input (integer)
+MRnUhHy Actual value
+VTwEIgQ Send
+dwdo62L Input (actual value × {0}, integer)
+j7R7zKQ Actual value (input ÷ {0})
+Q7A8uEy {0} skills
+VlGIC1f Waiting for athlete…
+RBS_yh3 Cannot send: already confirmed by CJP
+2ctVYdE No athlete selected
+TdT3vST Enter a value
+JrtiZyS ✓ Sent
+O6AmAHY Error: {0}
+JMirti6 Judge panel - Trampoline System
+t-dEseA Competition staff
+xh95FPU Chair of Judges
+Zlv0jX_ Chief Recorder
+tK14tZv Superior Jury
+Yf7KOBg {0} — Judge panel
+vzwESPD No classes are set.
+# ---- D 審判（2画面比較）・CJP ----
+7peHu1- Judge input (2-screen comparison) - Trampoline Scoring System
+PVJgZ3Q ☰ Athletes
+815BVLL ← Back to role select
+klNPpu- Select a round from the list on the left
+-ecYfC4 🔄 Reload
+us1wdLn Load error
+xKXhkKh Loading data...
+rS4rx_g The network is slow
+fpQkUM5 Failed to load data
+IVXGCtU 🏆 Final only
+2mKV-7q Group {0}
+15_2dAU ← To input screen
+I5E3hh- Select an athlete
+i2ira8U 🔒 Locked: already confirmed by CJP
+iY9PklA Revise
+l8MysZs Confirm & Save
+jaLEG1I Athlete data not found
+fVz-XXB data-orig-label="Confirm & Save"
+4gKVq7U (disqualified)
+EqnInsB Max {0} per skill
+0L5eBHT Max {0} per routine
+ERFuMSm Min. difficulty
+Hwe-Y7u Difficulty limits (reference)
+7PHSO0Q 🔒 Confirmed by CJP
+jC9tv1D ✓ D confirmed
+DUytclw Total difficulty × 10 (integer)
+VzHQxNd e.g. 65
+9DO-uRY Total DD (actual value)
+ep7m8sd Valid skills (set by CJP)
+pI_IJFh ⚠ Not declared by athlete
+E94epPk Loads the athlete's declared skills into the D input. For recovery when it was left empty, e.g. the CJP confirmed without a D score.
+zFv3lzr 📥 Load declared skills
+EnFWsJj Declared
+sObUrU5 Symbol
+cFe1AuL Total DD
+1maXzsR Fwd
+qfPJD-J Bwd
+N4L210Z Basic
+ADvwhHl Select
+GbOe7xP ⚠ Difficulty cap exceeded (disqualified)
+KJhMoV9 ⚠ Below minimum difficulty
+QZYLfk4 Max {0}
+WiJ_x8i Over max {0}
+LWDrT-Z Cannot load: already confirmed by CJP. Unlock it on the CJP side first.
+dvSzDM5 No declared skills for this athlete.
+2StXHmv Overwrite the current D input with the athlete's declared skills?
+z268wpJ Save revision
+yUVfNlI Enter the total difficulty before saving.
+9DeG5b2 Skill {0} is not selected. Select all skills before saving.
+racAy1c ← Back to portal
+K3MvkkD 🏆 Standings
+Z7nQBAy 🎲 Dummy input
+uyjAllJ When no input is focused: H = fetch HDTS / N = next athlete / S = Confirm & Show (only when the breakdown is green and unconfirmed). S also works while the cursor is in the ToF, HD or manual penalty field. This setting is per browser.
+bjXWMr9 ⌨️ H/N/S shortcuts: OFF
+t166IeD 🚫 DNS
+e9O4Gxb 🗑 Delete score
+Fqzfo3E DNS — did not start
+hEE7Ex0 Cancel DNS
+nt36etT Manual<br>input
+3VyBp_Q 10 skills
+9tdVHdD 9 skills
+yk3HUgw 8 skills
+BKn2-Mz 7 skills
+wk2_8YT 6 skills
+UvpmskM 5 skills
+ZmSwHf- 4 skills
+7c_Ii3q 3 skills
+qa2SqA_ 2 skills
+vQ_O-2x 1 skill
+1TFF2nu 0 skills
+njnbuU9 Manual penalty for items not in the list
+HQvv1Qx Manual penalty
+W8mVSFq Confirm & Show
+curLJoo Revise
+NCUbgcK Show again
+ZeG3U4x Calculating
+S2pBS9H Confirm only
+eRZ68cy 🔍 Inquiry
+Bk7xATG Violation of dress / jewellery
+4UM1_M4 Exceeded warm-up time limit
+qfBlS5k Exceeded time limit after CJP signal (61–90 s)
+kFXRATG Exceeded time limit after CJP signal (91–120 s)
+gWo9YLI Exceeded time limit after CJP signal (121–180 s)
+u6eVmpt Talking / signalling by spotter during routine
+QtWj5rb Talking / signalling by coach during routine
+RStaYiJ Missing special requirement
+cGr6XHH Out-bounce mismatch
+Q1hQH4d 📋 Chief Recorder
+mJLsQfH Network error
+0Vf-zlb ⚠ {0} score(s) are still under revision (Revise was pressed and not confirmed again). Until confirmed, they count as no score in the standings, the venue display ranking and the final start order:
+l5QDLR7 ← showing
+eoOmeOO Previously confirmed score: {0}
+rLpP_KF Delete all score data for this athlete's round? D and E judge inputs will also be deleted completely.
+c_9vTUp Could not delete: {0}
+0FguAC5 Set No.{0} as DNS (did not start)?
+KPqXlPG Cancel the DNS? The score data will also be deleted.
+32EjICW Could not cancel: {0}
+BXo7H_i Show the inquiry for No.{0} {1} on the venue display?
+D5qgc8g Sending athlete info to Qira… {0}
+kTS5S2q ✓ Sent to Qira: {0}
+cFUjcvo Could not send athlete info to Qira{0} (check that Qira is running)
+lAD2zCb Resend
+yocrQGn Loading...
+ZYxH2ia No confirmed data in QIRA
+R5pQNPq Unknown data format
+4n2N9FW ⚠ The Qira data belongs to {0}. It was not imported because it is a different athlete.
+QpMbiTO Import anyway
+cTqhqu4 Provisional
+URWxZHk Until start: {0}s
+OaImAal → No delay penalty
+vL_YBbo [{0}] Valid: {1} skills {2} HD: {3}{4}{5}
+33LWGp6 ✓ Athlete matched
+PS1F0Eu ⚠ No athlete info (cannot match)
+-Za05Gh ⚠ Imported data for a different athlete ({0})
+miVRmeY Cannot connect to QIRA (check that it is running)
+F-QINPl Manual
+MwiKBvk + Add penalty…
+e2rzTzS Could not send: {0}
+99uRH4w ⌨️ H/N/S shortcuts: ON
+6MIARim Could not update the live scores ({0}). You can fix it with "Regenerate public data" in the admin screens.
+QcpvLkM Some skills are not in the skill master ({0}). They will show as "?" on the public pages. Fix the skill master, then confirm this routine again.
+6wmrtqP Publishing the score
+MevKPqK Publishing the DNS
+KxwtgXI Deleting public data
+EiGnNEU Publishing the roster and settings
+NhIkLnc Publishing the colour theme
+h3sI43o Loading competition, athletes and teams…
+4dtsNpk Loading confirmed scores and the skill master…
+ydogk9I Creating public data…
+H4u_Jt1 Writing…
+# ---- 管理者ログイン・大会一覧・管理メニュー ----
+FuKVkI2 Log in with your Google account.<br>If this is your first time, logging in sends an access request.
+Je30s5z Log in with Google
+NZm2JQC Your access request has been sent.
+bk5OmWR You can use the system once the system administrator approves it. After approval, please log in again.
+_QJElzk Your access request has not been approved yet.
+-ygvYXj Please wait for the system administrator to approve it.
+uuB00fG Your access request was not approved.
+GAn-Ali If you need access, please contact the system administrator directly.
+hWWPNWw Could not send the access request. Check your connection and log in again.
+WRs0ElV You need to log in to use the admin screens.
+8hB264T Admin console - Trampoline Scoring System
+fvngh_i Welcome
+x2khCKO <span class="spin"></span><span class="msg">Loading…</span>
+MwkSgEw Show test competitions
+Y8fQca6 There are no competitions you can edit yet.<br>If you are helping with a competition, ask the system administrator to give you access. You can create a new competition with "Create new competition" below.
+eSufISD Open admin menu (portal)
+DJjAbnZ + Create new competition
+XpXbjii ⧉ Duplicate selected competition
+w-QLQ43 🎬 Trampoline video review system
+gbW34fw 🔐 Access management (system admin)
+GURqDaw Duplicate competition
+V6LN6Y- Source:
+3x-T_Ny New competition name
+NdsVo3j Items to copy
+EGN4pu- Competition settings<small>Class settings, judge panel, venue display settings, etc. (always copied)</small>
+EyyvkYo Teams (team event)
+7-bwYsz Final start order
+08-_H5t Competition cards<small>Routines submitted by athletes</small>
+MpONAVs Scores<small>Confirmed scores and scores in progress</small>
+N57UYBS Copied data belongs to the new competition. The source competition's data does not change.<br>If you copy scores, press "Regenerate public data" in the new competition's "Live Scores" to show them in the live scores too.
+fPvYLb9 Cancel
+HHNwa_v Duplicate
+JZJ0tuD No date
+XDG3Fov Checking administrator
+p4F_ltB Loading competition list
+qz5ojWB Try again
+IiSKogH ⏱ Timed out: {0} did not finish within {1} seconds. Check your connection and try again.
+l8CyEJ0 Could not load (timeout)
+YllHTb9 Loading… ({0}) {1}s
+je2gX-p Loading
+4VY7lGv ⚠ Could not load ({0}): {1}
+IiCEvFH Could not load (error)
+qVya2qE No competitions to show
+QIJlIfQ No competitions registered
+n60eV6z No competitions you can edit
+ZrY_GyM Upcoming / in progress
+unYIT-t Past competitions
+9tX8jxc Select a competition
+njEt54C Enter the new competition name:
+C_xnO3E Could not create the competition: {0}
+OI8BtPJ Select the competition to duplicate
+0DOaDZO Selected competition
+rQjpy2O Copy of {0}
+WbHsuJ7 Enter the new competition name
+7d3o378 {0} athletes
+pcGoTP- {0} teams
+xRcty8M Final start order: {0} athletes
+WfViSy2 {0} competition cards
+wEjF6au {0} scores
+iI7wDjr Created "{0}". Copied: competition settings{1}{2} Adjust the dates etc. in the settings screen.
+-KAZtoY To show the scores in the live scores, press "Regenerate public data" in the new competition's "Live Scores".
+oqKJewY Duplication failed: {0}{1}
+_-1d4kw (A partly created competition "{0}" remains. Please check it in the list)
+1VZKwHN Loading competition settings…
+PVyQZVe Source competition not found
+t4WnAvO Creating the new competition…
+v4MLXcz Loading athletes…
+0JA0LYe Loading teams…
+P9ha28A Loading competition cards…
+PBZIRUB Loading scores…
+V8wnzfr Writing… {0} / {1}
+rf-_Y5x Done
+OE0-IXL Welcome, {0}
+0MOsPVB · {0} request(s)
+ypbA7UO Admin menu - Trampoline System
+EDKq37K ← Competitions
+XQf2Hri Access
+DIT5MTj Guide (Readme)
+59ulsB6 Log out
+TGTcfkI Admin menu
+tDeqyzd Before the competition
+BFJ9MfF From a few weeks before
+ktcDA3O Competition settings
+t6WH8jT Name, dates, venue, classes
+wbikUX- schedule date venue
+fSkdsvh Class settings
+Yv-VCRW Routines, final, number of judges, tiebreak
+0S7Nznj rules tie ranking
+nHZMPSr Athletes
+dfEwzSP Register athletes, import CSV, groups
+mxOGaoN roster entry
+LAwvUyT Team event
+bzRWo63 Teams and members
+c9Ww1Eu team
+u3BWvnd Judge configuration
+7WT2ImG Judge roster, schedule, assignment per class
+QZ-ZJeK judges assignment order panel
+hDnxaun URL generator
+hROGhP6 URLs and QR codes for judges, venue display and athlete entry
+f2rB64Y QR share link
+cIskG03 Competition cards
+u1-RVkM Submission to deadline
+WuieoK7 Deadlines
+_2u0OBF Deadlines for submission, revision and final cards
+-Vxab2B deadline due
+1Zk3iif Entry links per club
+IbLGwV9 Issue an entry page for each school / club
+If02o1K URL link school club
+b6P12dy Athlete entry screen
+BrbMTL6 List page where athletes enter their competition cards
+fHJMQj1 entry DD card
+_5rVKxE Check submissions and content
+tZakOJv submitted check missing
+bfykGV0 Card submission history
+3gPW1vN Who submitted or changed what, and when
+w5hd7C4 log history
+jTvuMV_ Bulk card registration
+RvAGy-t Register routines in bulk from CSV
+jF8b9oe CSV import
+uq4G4EB Edit DD card directly
+h7c2Vgc An administrator fixes an athlete's card
+6PMo-dy revise edit
+FaoCys0 Emergency
+nkR0YUj On the day / during competition
+VeB88GR Competition day
+SsCjfI9 Judge screens (role select)
+M9OJzWF Open judge screens: CJP, E, D, T, etc.
+suNs-mF CJP scoring judge E D T HD
+8y9d8af Shared judge menu
+pp6CkrJ Information and input screens to hand out to judges
+qDbBR-E judges share
+ZMKy5rT Correct confirmed records across PANEL A/B
+cHw9BUe revise record correction
+IPZHRSX DNS registration
+HWbSOCf DNS (did not start) per round
+OsY8_2O DNS absent withdrawn
+PdqZ3uT HDTS connection test
+7BDhDCv Check communication with QIRA
+RpFUUGY QIRA HD connection
+HrvT9y- Venue screens
+zSHlBw3 Show athletes, scores and rankings at the venue
+2qRyM6A projector monitor display
+5kXrIxd Venue screen control
+gqR2lHi Switch the venue display, timers, rankings
+Y74-EIj timer awards introduction display
+ylICIC4 URL and QR of the live score page for spectators and coaches
+hsm0cvY live public QR
+aqPvMrH Final & results
+SIbO022 After qualifying
+Af0QzJY Final start order
+JIZL6CI Decide the final start order from the qualifying results
+CDmw-X_ final order start list
+w4eikCV Show and print standings per class and round
+xbWXEms results print PDF
+KHnhNi8 Tools & documents
+HXWtkvm Any time
+fvQnuhH Skill master
+UDZbBo3 List of skills and DD values
+bZQu9Rn skill DD difficulty
+Nwe1BT3 D calculator
+AqqYUOi Enter skills, calculate DD and save as CSV
+YJqsm9t difficulty calculation
+rU_8s1h Video review (ToF measurement)
+PSTaZiI Measure time of flight from video and save as CSV
+bTv0o8P ToF video time of flight trampoline video review
+1aZx3sJ Operation manual for each situation
+uS6S9uE manual help readme
+42U6DZ2 Judge screens
+jSBgcn8 CJP · E · D · T
+TWzxyBr Switch venue display
+ZP-OPT7 Open in a new tab
+7Q5G1Ft Correct confirmed records
+V0jyGEO Display & print
+pLQJNUI Sun
+zsTVUqY Mon
+mDdlobe Tue
+_aAVjdw Wed
+HtKUp4_ Thu
+Hu7zJD9 Fri
+CRfH3Uf Sat
+JAItwnq {0}/{1} ({2})
+v8LS0Vq {1} {0}
+4jf8ceF {0}
+DgW71-q Until the competition
+56yA76x {0} left
+HrWuHnS Day
+YIZP6oh None
+V0u-IBR Closed
+YgMevB9 {0} min left
+eSb0tc2 {0} h left
+uyTqy_k {0} days left
+sgrPi6d Open · {0}
+uK1q36E Open deadline settings
+G5daphz {0} - Admin menu
+j8SMx7v Individual: {0} classes · Synchro: {1} classes
+nvsBAe- Card submission deadline
+hLDGfYV Card revision deadline
+sDL5I1v No revision period
+Yn8KxQn Final card deadline
+QV0qGxl Today
+dJW7b83 New tab ↗
+Lbt57xQ Frequently used on the day
+Ff43u-F All screens
+dhPOSg6 Find a screen (e.g. deadline, DNS, print)
+dw40KhB No matching screens.
+xN5W2_J Could not load the competition data. Check your connection and reload.
+JumuDn4 Reload
+mHpjHmT <a href="admin_index.html" style="color:var(--accent)">Back to competitions</a>
+# ---- 権限管理・競技カードチェック・カード管理・棄権登録 ----
+-0aW-n3 Access management - Trampoline System
+ErtJ2FA Skill master edit history
+dFTJKKo System administrator
+4OLYk2C Decide who can use the admin screens (users) and who can edit each competition. Users can edit only the competitions they have access to (any user can create a new competition and edit the skill master). Only the system administrator can delete a competition.
+MKMNJTQ Users
+DhMn2ft By competition
+C0zNyAm Legacy admins
+blKQo54 Google account email address
+-TT-OWS Name (so you can recognise them here)
+67oznY8 e.g. Taro Yamada (XX Club)
+3GmxBEe Competitions they can edit
+D_KL7iH Filter by competition name
+LdRFS41 Include past
+kEKQYWq Include tests
+NYbqDtL Expiry
+lxPoTVC No expiry
+DT_hIP6 Until this date
+mA6IK0Y (deleted competition)
+1vVpkg9 (no name)
+dPfd8xz No competitions they can edit
+f2Q1Z-1 Creator
+IV0Sn-l Expired
+P0OP8_J Change expiry
+nn017T4 Remove access to this competition
+TnzeBAH Reject
+Y-f3M0j Awaiting approval
+Qv-cgK1 If you delete it, a new request arrives the next time they log in
+XBwimdB Delete request
+87ekVRG Approve
+H7T38j_ Approve (choose competitions)
+cIumSZ6 Requested on {0}
+zAeY_dQ No requests awaiting approval
+kZ2ExGW Rejected requests
+X9lMIHN Rejected people see "not approved" when they log in. If you "Delete request", a new request arrives the next time they log in.
+hFzq0hb Requests awaiting approval
+NvV6-An When someone without access logs in to the admin screens, a request arrives here (no email is sent, so please check from time to time).
+aP8uj0D Registered on {0}
+m5c46pv + Competition
+W5VTq7d Name
+RQIByy6 Remove user
+28fML4H No users yet
+rnRm3aQ + Add user
+lMOTMfy You can register people by email address in advance (even if they have never logged in). "Creator" marks competitions that person created.
+fxk5pQM · ended
+7QH5xaG Remove this person's access
+aQLgOFY No user access
+W8tyFY6 + Person
+B4HlPES No matching competitions
+uvoSkrn Access per competition
+mHQ636c The system administrator and legacy admins can edit all competitions even if they are not listed here.
+zJFgw85 Email unknown
+4DxafJl Last login {0}
+rdEtXx_ No record yet
+PH3jgM_ Registered with an email address as the ID, so it does not actually work at the moment
+hzqSe7A Remove legacy access
+Ac6I5xW Move to users
+xEQmnbh All competitions
+_CfOVGV No legacy admins. Clean-up is complete
+GnCHD8V People registered under the old system (admins). They can currently <b>edit all competitions</b> (but not manage access or delete competitions). Sort them out one by one with "Move to users" (choose competitions) or "Remove legacy access". Their email address becomes known once they log in under the new system.
+nFmcOnD People registered under the old system (admins). They can currently
+HSDpDBM edit all competitions
+H36Fs9P (but not manage access or delete competitions). Sort them out one by one with "Move to users" (choose competitions) or "Remove legacy access". Their email address becomes known once they log in under the new system.
+--Cx7jy Granted
+FBqSKUb Enter a valid email address
+_0xczp6 Choose at least one competition
+jeKzPpk Choose the expiry date
+CmuKwFA The expiry date is in the past
+UnJH2aU Could not save: {0}
+-SQVXaz Approve {0}
+rpbQlAL {0} is now a user
+dcMI16s Reject the request from {0}?
+9MPkL54 Rejected
+Vh6jGjh Request deleted
+UyA35lg Add user
+wyWnOma Register with the person's Google account email address.
+IACwvQT Add
+4VjPYCp That person is already a user. Add competitions with "+ Competition".
+utn4LS6 Added {0}
+V1MXDCU Name changed
+TZ9ReC7 Remove {0} from users? All competition access ({1}) will also be removed and they will no longer be able to use the admin screens. (Competitions they created and scores they entered are not deleted)
+yXgMbW7 Removed from users
+SJTsj7V Add competitions for {0}
+xfiuavY Add
+Zs5Ml0- Gave access to {0} competition(s)
+k8iwdGK There are no users to give access to. Add them in the "Users" tab first.
+rWR-9Ln Gave access to {0} people
+QNw5veH {0} · {1}
+gSY0DDu Expiry changed
+PmL-zkf Remove {0}'s access to "{1}"?
+kVknwGw Access removed
+3qmvsMg Move {0} to users
+g6Rh50M They will be able to edit only the chosen competitions, and the all-competition access (legacy) will be removed.
+GIKEMSO Move
+eA4yl1s Moved {0} to users
+rcLGrdZ Remove {0}'s legacy access (edit all competitions)? Unless you also make them a user, they will no longer be able to use the admin screens.
+SUQATng Legacy access removed
+-9JeZ1i Add people to "{0}"
+IhvgGJ3 Choose the users to give access to.
+rvdu2Qw Choose users
+-12Savd Only the system administrator can use this page.<br><a href="admin_index.html" style="color:var(--accent)">Back to competitions</a>
+Zk1JWN9 Only the system administrator can use this page.
+5Su5YeT Could not load: {0}
+ouYOMAn Card check - Trampoline Scoring System
+F4X4Frp Refresh
+HXQvnxX ← To admin menu
+HOsZJG7 Not submitted
+uBEE809 Unchecked
+a0EBbEj Needs check
+23ADqP9 Checked
+QjCFcbN DNS
+dnzcrwY Select a routine to check<br>from the sidebar
+N3Ow2eD Not loaded (click to load)
+7GcOPFw No finalists have been set.<br>Set them in "Final start order".
+2dZnPOP No finalists have been set.
+Kkpg6cr Set them in "Final start order".
+pQ7ZhKW No matching athletes.
+OJFtQDY No competition card has been submitted yet.
+UWMGMh5 Next athlete →
+_j2hYmF Designated difficulty: {0} / {1} selected{2}
+3fwokwf ⚠ Count mismatch
+cRo7t5j 🚫 Confirmed as DNS — scores for this round are void
+BGUKEeZ Retry
+QsrgrhB Could not update.
+-wMwa0j All cards have been checked!
+WVO7WdW ← To judge menu
+a2NQ5rT Card management - Trampoline Scoring System
+GG5ozHa Card management (admin)
+Mcn_-No ← Back to admin menu
+nJuD9Wf DNS registration - Trampoline System
+GlSX78f ← Back to menu
+j_SuM2Z logged in
+EN5tyxR <b>Click a round's button to set or clear DNS for that athlete in that round.</b><br> A DNS counts as 0 points and last place in the standings.<br> If you set DNS on a routine that already has a confirmed score, clearing it restores that score (if there was no score yet, clearing it returns it to "not performed").
+dtvDMHH DNS
+7VGTmWU No athlete data
+gC4FFC4 Set as DNS (score data exists; clearing will restore it)
+h7Y75wC Set as DNS
+bolZQwc Could not set: {0}
+-YovNVX Cancel the DNS? Entered score data (confirmed and in progress) will be restored.
+IRNTxn- Cancel the DNS? This routine has no score yet, so it returns to "not performed".
+y6Y0fgi DNS cancelled
+0zHg_QO {0} - DNS registration
+# ---- 決勝試技順・リアルタイムスコア管理・URL生成・選手管理・一括登録 ----
+# （CSV の見出しやひな形の文字は、読み込みの決まりと同じでないといけないので訳さない）
+FCCm8mt 🏆 Final start order
+krgkcvz Choose a class, set the number of finalists and the start order, then press "Check & Confirm".<br> After confirming, nothing is applied until you press "Save".
+TO49xo4 <span class="filter-label">Event</span>
+4pNDMPv <span class="filter-label">Gender</span>
+UA-2Ra_ <span class="filter-label">Class</span>
+4Dv_F0x Finalists:
+gtr_D50 (taken from the class settings)
+gppaJ_w Check & Confirm
+irX6tOP Order
+oupM9Kd No shuffle (reverse qualifying order)
+Rwc_l2V Full shuffle
+ud_8CMh Shuffle top 4 and the rest separately
+EUlHrLV Keep qualifying start order
+HhdEIG_ Qualifying rank
+lp0KZLO Athlete / Club
+yBVrU4v Qualifying score
+lio29fP ⚠️ This class already has a final start order. Saving will overwrite it.
+FCSLO24 Save
+eNseLej Final start list
+wJEBM4_ 📋 Start list
+56n6eCX 🖨️ Print
+dcUNOiU 📢 Announcement script
+ST6H4Mk Synchro announcement script
+u3qNKgd Enter the number of finalists
+gm1uiJS {0} ({1}) previously confirmed score {2}
+dBe8nAn {0} qualifying score(s) are still under revision in CJP (Revise was pressed and not confirmed again). Until confirmed again, the qualifying ranking counts them as "no score", so athletes who should reach the final may be left out. {1} Create the final start order anyway? (We recommend confirming again in CJP first)
+EmUgf78 ⚠️ {0} qualifying score(s) are under revision (Revise was pressed in CJP and not confirmed again) and are counted as "no score":
+E6C9IE_ Reverse order
+UbNFaRj Top-4 split shuffle
+h4zIcXi Keep qualifying order
+wwWVG_0 Registration order
+GXYSIU6 {0} Final start order (registration order)
+adjROAb {0} Qualifying ranking
+r9t_CeW Final only · all {0} athletes / start order assigned by registration order
+5M0gjus Finalists: {0} / {1}
+k2Mjg4c {0}
+sLBq7uC Kana / Name
+8RytxDw {0}{1}{2}_final_start_list
+PGzVzXv No synchro finalists (with a final start order) were found.
+tjmVrkc synchro_announcement_script
+F5wmUjt Saving...
+ZWGmt0b ✅ Saved. It is now reflected in the "Final only" filter of CJP and D judges.
+Y6tkQ8z ❌ Could not save: {0}
+gm_rpF6 Live Scores - Trampoline System
+D1X7Bm_ Live scores for spectators and coaches (no login needed)
+3l5Gpvv Public page URL
+UmOZ6GD Copy
+HQsLYfK Open
+nnOOH6W You can use the QR code on venue notices and handouts.
+oVhfAfC Scores are published automatically when the CJP confirms them (there is no on/off switch).
+W1Sdj05 The public page is not listed by search engines. Only people who know the URL can see it.
+qI6jDZD Save QR code as image
+gXxDbls Current public data
+chR-_3s The data read by the public page. "Confirmed" is the number of confirmed routines per group (excluding DNS).
+uwOHSMX Refresh
+MDcZ-98 Regenerate public data
+RAdBfS9 Re-reads the competition, athletes, teams, class settings, skill master and all confirmed scores, and rebuilds the public data. Use it when:<br> · publishing for the first time in this competition (including when scores are already confirmed)<br> · some scores did not reach the public page, e.g. because the CJP device stopped<br> · athlete names or clubs were changed on a screen other than Athletes
+t6ia6ZD If a score is confirmed while regenerating, that routine may be overwritten with old content. <b>Press this while the CJP is not confirming.</b><br> It reads a few hundred to a thousand items (results and athletes).
+buKNmBC URL copied
+duYIM5H Selected. Please copy it
+P_h0toY Could not load the QR code component (please copy the URL instead)
+L3yrF9z No QR code
+cd9nv2j There is no index. Press "Regenerate public data".
+1ERKPEO No public data yet. It is created when the first score is confirmed or when you regenerate.
+qGdsIJV (not created)
+lE3he3Y Group
+ObysXBg Size
+qKZL1KT Last updated
+pEBNMJZ Public data exists for {1} of {0} groups (index updated: {2}).
+pTPBuV2 Could not load: {0}
+95-vHRz Regenerate the public data? Do this while the CJP is not confirming (a score confirmed during regeneration may be overwritten with old content). Continue?
+Pwa8_IR Skills not in the skill master
+g0GbA7p , deleted {0} old group(s)
+_ImGcoX Regenerated: {0} groups, {1} confirmed, {2} DNS{3}. {4}
+dRjYqLp {0} skill(s) are not in the skill master and will show as "?" on the public page (fix the skill master and regenerate again).
+vI7Psea Regeneration failed: {0}
+7Q64xms {0} - Live Scores
+ELl0wi4 URLs & sharing - Trampoline Scoring System
+LWSAPl0 📋 Shared judge menu
+5zb7Zh8 Generating...
+lASOjX5 Copy URL
+H3uPKWW 🖼 Copy QR image
+ytZaiEU 📺 Venue display
+lxhv44s 📝 Skill entry (for athletes)
+YOuVy3L ← Back to admin menu
+zk1PrY_ Copied to clipboard!
+EzveHZN URL copied!
+n_wLIZl QR image copied!
+0ixA8Cf Could not copy (the browser may not support it)
+LmWRxn8 Athletes - Trampoline System
+S4nP1fV + Add athlete
+jiL4hR8 ↑ Import CSV
+YkEO-8s ↓ CSV template
+-CLFRyf Converts the kana of names and clubs (katakana / half-width kana) to full-width hiragana (you still need to save)
+HA4PdXz Convert kana to hiragana
+bw4hbWz Drop a CSV file here
+vDLCIED or click to choose a file
+zUs26Po Save all changes
+fPpIQrS Confirm CSV import
+JI-Fbj8 Import
+KpymzVH Could not load data: {0}
+CzUuDs4 Start order
+309XYCq Manual input only. Not included in CSV import / export
+ub2aeNl Name
+Yx9M_A- Name (kana)
+qQL2ZMx Athlete 1
+_ZhF2aY Athlete 1 (kana)
+p-htyA3 Club 1
+3Y42pkS Club 1 reading
+m-DCb35 Athlete 2
+kN9RgqM Athlete 2 (kana)
+ITzvgOg Club 2
+Riyp0Rp Club 2 reading
+vjAwp3S No athletes registered. Add them with "+ Add athlete" or a CSV import.
+BkmFgur No athletes match the filter.
+bC1yFvT {0} / {1} athletes
+NgrTaGO {0} athletes
+B8YSPij -- Class --
+oIdDbXE Delete
+QDG-51t Delete "{0}"?
+zlcjvp8 Converted the kana of {0} names / clubs to hiragana (please save)
+AeEOoNc There was no katakana to convert
+i4ZRTry Choose a CSV file
+dJtuMvF The CSV has no data rows
+Tg3ouep No valid data rows
+9hzBCup {0} │ {1}・{2} / {3}
+TzgXwFR … and {0} more
+MS9RnEZ Adding {1} {0} athlete(s)
+KIef4NU Column order: {0}
+7RTHLoh Added {0}
+Dk149L3 Duplicates: {0}
+wPQFOqL Does not start at 1 (minimum: {0})
+ARc6AnK Missing numbers: {0}
+udgP3sC Unassigned
+Tc7ZLA1 {0}: {1} athlete(s) have no start order.
+q3wzgd- {0}: the start order is not consecutive ({1})
+fV2jHRU {0}: there are several groups. Make the start order either "1–{1} across all groups" or "from 1 in each group".
+k5WV77T Bulk routine registration - Trampoline System
+XgPLiyu Bulk routine registration
+rsoUmR7 Choose targets
+W_wXn7T <span style="color:#43a047;">●</span> name = routine registered / <span style="display:inline-block; width:10px; height:10px; background:#e6f4ea; border:1px solid #66bb6a; border-radius:3px; vertical-align:middle;"></span> registered for that round
+huT800B Athlete
+Zq_CU3e All
+e8RdSJ_ Routine to apply
+TEqVvcI Save to selected
+Yp-BjT1 Erase data of selected
+1FedALY No competition ID specified.
+zIvL7ME Competition not found.
+t1Bw9fg Could not load the page: {0}
+3kUYAA1 Choose targets.
+hfuhHxu Select all 10 skills.
+m6lmJB4 Register {0} routines in bulk?
+uGxc6gv Registering...
+7soGLdw Choose what to delete.
+TuwmUok Permanently delete the routine data of the {0} selected items? This cannot be undone.
+0v36_CM Deleting...
+# ---- 提出履歴・クラス別設定・所属別入力・締め切り ----
+OfJ1ItV Card submission history - Trampoline System
+EdbW3a_ 🎴 Card submission history
+xX45Ita ⟳ Refresh
+C2JGI3A All rounds
+j5UyImu Newest first
+v9HMRz4 Oldest first
+yytZAqD Submitted / revised at
+ZVlfoy0 Category
+f-im6hn Type
+oWg8F2E Status
+d2ul4fM Routine changes
+KqvgJGh Bulk / old
+lcPF47S New
+bNIDFdP Click to show the routine change history
+FaB8heP Revised {0}×
+duUE0U4 ✓ Checked
+6j_r76v Checking
+ommDz45 Not checked
+rEcd3Ms No matching submissions.
+MOfLoYc Resubmitted without changing the content
+GWuTigW Resubmitted, no change
+SlNy3rF Showing {0}
+scE0Eds {0} — timeline of submitted competition cards
+Sp63TLk {0} — Card submission history
+Leh3X9v (unknown)
+OhvxCZ5 Total submissions
+ilHAQTk With revisions
+ps6En5Y {0} — Routine change history
+CS7ykFJ First submission
+QuRphmv Revision {0}
+HzyvfKg Current content
+c6E894v No change history found.
+uUZnWe7 DD total
+CQiLt3u Class settings - Trampoline System
+iL29K7L 📜 Class settings
+A5SAUkv Class rules
+cWNvbgz ⚖️ Tiebreak
+shHNJFb The save button below saves both tabs together.
+P9uwnCF For each class, set which items decide the ranking when the scores (qualifying / final) are tied, and in what order.<br> Items are compared from the top, and the higher value ranks higher. Unchecked items are not used. If all are equal, the rank is shared.<br> The <b>default</b> (classes not set) is the same as before: <b>Total of 2 routines → T → H → D</b>.<br> This applies to the venue display, the standings (print), the live scores and the final start order.
+KBtWJmp Save all classes
+UF7G0qs No classes registered.
+43IMaag to add classes.
+9T6jbpw Individual classes
+AhBjmXs Synchro classes
+pVjlUCr Final only
+49mPlrR 2 qualifying routines, best counts
+L3-MEgw 2 qualifying routines, total counts
+oumEdWZ 1 qualifying routine
+3WXfpzF · with final
+bUlwfAo T, H and D are the values of the final routine.
+PQBAVgj In qualifying, T, H, D of the better routine
+EM2-To6 In qualifying, the sum of T, H, D of both routines
+piEogoo In qualifying, T, H, D of that routine
+Hw31Vwa ; in the final, T, H, D of the final routine are compared.
+dn7pMOf are compared.
+5ZwGT0M ⚖️ Tiebreak{0}
+33JXKam Unsaved {0}
+SWPXcwk (not used: tied athletes share the rank)
+rDPAtjW (default)
+pY_q75n Unsaved
+7m44a69 Not compared in this class, because qualifying is not "2 routines, best counts"
+8OyOjpv Up
+GLCrvbt Down
+X2tZEe3 Reset to default
+NHiTAVo Use this order for all classes
+82jxQ5d When tied:
+MZakg9X Not used
+LfsfNFa Apply the order of "{0}" ({1}) to all classes? (Not applied until saved)
+7NiXnb4 Class rule settings
+PrRtQDF Copy this class's current settings to other classes
+JuGi7lA 📋 Copy to other classes
+-Yt8_1v Online competition cards
+qNAOTue Use
+Yuccf28 Do not use (paper)
+SRJBfgo With "Do not use", D judges enter the total difficulty directly instead of choosing each skill, and the venue display does not show skill codes. The card entry column in the athlete list also shows "Paper".
+iwHrBII Qualifying routines
+x7mUXVz Ranking method
+X37ocVh Best score
+B7WWHmn Total score
+gDCROMv Yes
+xZ_WQS8 "Final only" holds only a final without qualifying (start order = registration order)
+K2TS50x E judges
+amMKLh4 Same for qualifying and final
+dnWg_hc Set separately for qualifying and final
+871LqhV judges
+S-aZMzU ToF input
+ctHkFxp Load (automatic)
+rmw0eGE Manual input
+6t6ibiF HD input
+H5xXtAV Default input method in the technical console
+QbwEm5i Designated difficulty skills
+h_Q9H_Q Not set
+GksuEpD Only with "total of 2 routines". Only the designated number of skills count for DD
+mK_XN7K Difficulty cap per skill
+dcmaOZZ points (choose below what happens to skills over it)
+jFxqca6 Round down (that skill counts as this value)
+EIK6exk Disqualify (changes the label of the D judge's confirm button; the score is not rounded)
+HSEiKOs Difficulty cap per routine
+gh4BM1q points (choose below what happens when total = base + bonus exceeds it)
+y0SmXd0 Round down (the total becomes this value)
+Le2ozky points (if the total difficulty of 10 skills is below this, the label of the D judge's Confirm & Save button changes; saving is still allowed)
+1zeQ6oQ H judges (H5 · H6)
+VtMTvaa Adds H5 and H6 slots to the judge panel
+gSwj8z4 Final score method
+trp_3fa Start from zero
+2op98ai Add to qualifying
+HSjwPeV Whether the final ranking uses the final score alone or qualifying + final
+_-AyUAp Do not use
+R53gSi- With "Do not use", the CJP screen hides the per-skill ToF/HD columns, the landing map and the HDTS button (the ToF and HD totals can be entered by hand)
+iCq8QMV There are no other classes to copy to
+Ubr-Tll {0} classes
+tEPwW6N Copy the settings of "{0}" ({1})
+YSoJ4fG Choosing target classes overwrites them with this class's current settings (including unsaved changes). You can check them on each class's card afterwards, and <b>nothing is saved until you press "Save all classes".</b><br> Items not managed on this screen, such as the number of finalists and reserves, are not copied.
+xekuTT_ Select all of the same event
+s6814dl Select all
+I_peKYo Clear
+V3jNvMT Apply to selected classes
+XJsAyt1 Choosing target classes overwrites them with this class's current settings (including unsaved changes). You can check them on each class's card afterwards, and
+KfNQjXX nothing is saved until you press "Save all classes".
+YE12wel Items not managed on this screen, such as the number of finalists and reserves, are not copied.
+E-G4dFv Apply to {0} classes
+tm40hft Applied the settings to {0} classes (not saved yet)
+zUeoqDc Competition Card - Trampoline Competition System
+P0X3Mz5 If you notice any suspicious change (tampering etc.), please come to the judges' table.
+fN4P-cp No athletes were found for this club.
+K2EIPkV The URL is not correct.
+HWY2YMc This link is no longer valid. Please ask an administrator to issue a new one.
+2figAqK Competition data not found.
+QAJvibg {0} - Competition Card
+PAlB3pB Entry links per club - Trampoline System
+UkdF_3T 🏫 Entry links per club
+Pc7Pzb- For each school / club, you can issue the URL of <b>a card entry page that shows only that club's athletes</b>. The linked page never shows or loads athletes of other clubs.<br> <b>The URL does not change as long as the club name (club1/club2) stays the same.</b> After athletes are added or a club name is corrected, press "Refresh" below to sync the athlete data to the same URL.<br> * This is separate from the team event (selected teams of 3–4).
+7H9pYHF 📋 Clubs
+Fx526fU 🔄 Refresh (add new clubs)
+sbUum_4 📄 Export CSV
+NLvhDg8 ⚠ Links that do not match the athlete data
+zCHthNA The saved club name does not match any club in the current athlete data (the spelling may have changed). Choose the correct club name and the URL keeps working.
+v8QsOMu No athletes registered yet
+BdFSkY8 📋 Copy
+FjWbzBM <span class="badge-new">Not issued — issued with the "Refresh" button below</span>
+xl1pEA9 Not issued — issued with the "Refresh" button below
+0mDWcCH Club
+t3Ffie3 Athletes
+tWRmXeX Actions
+X7skJxo 🔄 Refresh (no changes)
+CDtSkol 🔄 Refresh (apply new clubs / athletes)
+zJ_hzFz (choose the correct club name)
+FjnvqJj Change to this name
+9IJWV7X 🗑 Delete
+J8PKRdA No changes
+AgA5KCp ✅ Issued {0} club URL(s) and synced {1} athlete(s)
+rjBC-2W Could not update: {0}
+axZ7ALp Delete the entry link for "{0}"? The link will stop working.
+rRuqhxE 🗑️ Link deleted
+HTzjNDh Choose the correct club name
+VE_o0uw ✅ Changed to "{0}" (the URL stays the same)
+Q5Njw7d Could not change: {0}
+MGgwHx5 Deadlines - Trampoline System
+Ww8YYn_ Competition card deadlines
+8Yj_INg Submission deadline <span class="label-desc">Deadline for athletes' first entry</span>
+LvnDPKq Clear
+ToVTz-4 Revision deadline <span class="label-desc">Until when cards can be revised after submission</span>
+_5AUTly Same as submission deadline
+ISpakrR Not set
+oWkpvSo Final deadline <span class="label-desc">Deadline for final cards</span>
+40iktq9 Save and return to menu
+# ---- 会場ディスプレイ・大会画面コントロール（旧） ----
+ZIzH5nJ Award Ceremony
+lIJOmwA Warm-up
+2nLgrZt Athlete Introduction
+cJzqCQ7 DID NOT START
+ayLGx7w Team
+e5nAnIr No teams registered in this category
+K7zgFzm Calculating...
+tljDip9 Synchronized
+5ksrIAu FINAL
+H7hx5-D QUALIFYING
+xST0IRa Calculating score
+0TVN5wE Score inquiry under review
+5JqSofz Scores and rankings may change
+M-MoUFl Start No. {0}
+A8GaP0B Time left
+BXcnrp5 No start list registered
+iQ8Z7vC Main
+QSOKBNP 🖥️ Venue screen control
+iJ_HEKx Open the new control screen (beta) →
+Vo_ykbp Open venue display
+wmBewqz Open this URL in the browser of the venue display PC
+Ap_kYt_ ▶ Start
+sKnmUO9 ⏸ Pause
+kK3Xk-9 ↺ Reset
+1mXzoh9 −30 s
+4P-0BqL +30 s
+KewJwxl ⚙ Settings
+EDOXIBJ Presets:
+byS1srp 3 min
+aoZ6Kv8 5 min
+7LEzowT 8 min
+TTB-ThM 10 min
+7zcZGpn 15 min
+9ZDhyL3 Manual:
+baUQpEN Update
+AZOAkzt Repeat (restart automatically at 0)
+FeyytBO 📺 Overlay on venue display
+Jcse0BG Show the time left on top of every screen (all displays)
+TvhWckf Style
+kC865pw Corner badge
+WgCpLs2 Top / bottom bar
+knzfPAy Position
+1Njq8Xl Top left
+CHPs6kr Top right
+3A4G7i3 Bottom left
+_Ju648d Bottom right
+NXxxjNW Size
+oFpMsQa Also overlay on the score screen (including calculating / inquiry)
+Rt182-n · The bar spans the full width at the top (top left / top right) or bottom (bottom left / bottom right).<br> · The label shows classes ① and ② of the "Warm-up" setting ("Time left" if not set).<br> · It is normally not overlaid on the score screen, because it would cover the scores. The "Warm-up" screen already shows the timer full screen, so it is not overlaid there.
+fUGTJ5b ⚙️ Display settings
+P0EIKz4 🎬 Switch screen
+Pw1c_i9 🎨 Colour theme
+cC9bw3a <strong>Venue display colours</strong> <span>Colours of the venue display (all screens) and the live scores. Applied with "Save" below.</span>
+Ii6L-SP 🏁 Final mode
+mPe5OCb <strong>Final mode</strong> <span>When ON, the individual score screen of the final hides the RANK and shows the score large in the centre. The rank is first revealed in the standings that follow, when the confirmed athlete slides into place. Qualifying is unchanged. Applied with "Save".</span>
+uHZTOpX 📊 Individual score display
+_bnYZzX <strong>Animation time</strong> <span>Seconds until the score has fully appeared</span>
+Q_XBqzZ s
+rKJc2Oq <strong>Hold time after animation</strong> <span>Seconds to keep showing after the animation before switching to the standings</span>
+WuZ_0Rf <strong>Athletes per page</strong> <span>Pages turn automatically when there are many athletes</span>
+wtf9pVQ <strong>Page interval</strong> <span>Seconds until the next page is shown automatically</span>
+9iFpdOF 🎬 Current screen
+Ki7ItYP <span class="btn-icon">📊</span>Scores <span class="btn-sub">Normal scores and rankings</span>
+S51cDkM <span class="btn-icon">💠</span>System logo <span class="btn-sub">D&amp;D System logo</span>
+zV9byuQ <span class="btn-icon">🏟️</span>Competition title <span class="btn-sub">Competition name full screen</span>
+wPkrtVx <span class="btn-icon">🏅</span>Award ceremony <span class="btn-sub">Competition name + award ceremony</span>
+Xg6vm5z <span class="btn-icon">🏃</span>Warm-up <span class="btn-sub">Class name + timer</span>
+mJ_fJNB <span class="btn-icon">🔄</span>Standings rotation <span class="btn-sub">Show standings class by class</span>
+PLjIQWb <span class="btn-icon">👤</span>Athlete introduction <span class="btn-sub">Introduce athletes in turn</span>
+Feguqih <span class="btn-icon">📋</span>Final start list <span class="btn-sub">Final start order full screen</span>
+quCT08R Show
+xAOzSbg 📋 Final start list — choose class
+M49jHTk (please select)
+SLQgqNh * Classes confirmed in "Final start order" are listed
+6mk7MeJ 🏟️ Title screen
+d1vvfX9 Line 1
+7e81v4R (competition name if empty)
+vtHdvQS Enter the competition name
+GXkbF70 Line 2
+QsDT4f2 (empty = hidden)
+QP-EWzx Line 3
+C5mJq2t Text size
+8Lp794b 🏅 Award ceremony screen — text size
+ogb4oiI "Award Ceremony"
+s0_QQVN 🏃 Warm-up — classes
+mFm115i Class ①
+DJ8g7Ma (none)
+PNCUR5R Class ②
+r--945n Class name
+-PLUjy9 Timer
+XmI4V0C 🔄 Standings rotation — choose classes
+7wte2GF Insert the system logo screen after all classes
+P8CAjuN 👤 Athlete introduction — settings
+ngq2_L6 Display time
+DEV26bl Show the athlete list page at the end of the loop
+1Im7jYN Insert the class list page after each class's introductions
+mQQxsrr Qualifying start order
+jsdj6tn Select all shown
+SDx3IRj Clear all
+peJxNEQ ■ Stop introduction
+ZCalklE Score display →
+QJiDxJ7 {0} s
+uvSVFV6 to finish the animation → then
+tGrj981 hold → standings (total
+NvYMHJl ✅ Saved
+Y3Z5RVJ ✅ Saved (also applied to the live score colours)
+tzjCtU- 📊 Showing scores
+joNny2l 💠 System logo screen
+sc7bJyV 🏟️ Competition title screen
+LbC3eEO 🏅 Award ceremony screen
+anfvAAb 🏃 Warm-up screen
+Tz5EOjD 🔄 Rotating standings
+1BQ9tOX 👤 Introducing athletes
+bg2uw8Y 📋 Showing final start list
+hFpy5V0 Choose the classes to show
+uRtxpc6 Choose the athletes to show
+1xUUzQW Choose a class
+nta6VUV Could not switch: {0}
+xxIDoYM W
+gyv_LtW M
+y8t6GZm Everyone
+KcqgK-T Showing the "Athlete Introduction" title…
+IGBVBlG Showing the athlete list page…
+DxbBGSG Showing the {0} list page…
+QtoqKrO Introducing: step {0} / {1}
+ksy4Kwa Failed: {0}
+phvCVV_ Could not save the repeat setting: {0}
+jgFgAVV ✓ Auto-saved
+X9uTTYt {0} {1} ({2}) Qualifying
+U1aWwmM {0} {1} ({2}) Final
+5N5XHOM {0} {1} (Team)
+bdCzrZR {0} {1} ({2}) Final start list
+bWKb2JP Blue
+-k9zgmu Standard
+Ymn3nVR Red
+MZbERjY White text
+HZVbcTf Ueyama Cup
+GHbzXV- Ink and gold, competition logo
+_Ze-VJD Dreamers Cup
+CKgCAeN Venue display colours
+# ---- 大会画面コントロール（新） ----
+NfNDCwV athletes
+Usy4MMu Venue screen control (new)
+Bmtw1vm 🖥️ Venue screen control <span class="vc-beta">New · beta</span>
+WeIadmZ ← Back to the previous control screen
+zrEDjRf Target
+dcWTsQu + Add display
+G7xctv2 URL for this display
+xIFL4d_ Open this URL on the venue display PC. Each name can show a different screen.
+h0QW1mh Follow CJP confirm / calculating / inquiry
+mAvwx3z When off, this display keeps the screen chosen here and does not show score announcements (use it to fix a sub display to a timer or notice). While it is off, no scores are announced on this display.
+S0ikS36 Delete this name
+UIIBLzP Competition
+UKVmtYY Programme & ceremonies
+9AoopUl <span class="btn-icon">📢</span>Notice <span class="btn-sub">Free text full screen</span>
+Bn01ClL Breaks & fillers
+m2nTrWk <span class="btn-icon">🏃</span>Warm-up <span class="btn-sub">Class name + timer (full screen)</span>
+Ss2AJnt 📢 Notice (up to 3 lines)
+3MZuW9m e.g. We are on a break
+FGaUzj6 Saved texts (click to load into the field)
+XMbfnhn + Save the current text
+Bw-lR3m 🎞️ Programmes (switch automatically in turn)
+Nx3kFmT Switches screens in turn, each for a set number of seconds. Use it during breaks to rotate logo → title → standings … with the time left overlaid. Shown on the "Target" above.
+-fL7LGS ■ Stop (keep the current screen)
+p82SBdg + New programme
+fxwJrer Programme name (e.g. Lunch break)
+cEAaRJZ Loop
+JcCSUbE + Add item
+DTLlxjI On start, begin the warm-up timer at
+OoWSH5i min and overlay it on screen
+m4AhA2W Standings rotation and athlete introduction use the settings from "Standings rotation" and "Athlete introduction" after you have chosen classes or athletes and shown them at the venue once. Each is shown for the set seconds, then the next item follows.
+B2fLcOL ⚙️ General settings (colours, individual score animation, standings)
+BIWdmII <strong>Venue display colours</strong> <span>Colours of the venue display (all screens) and the live scores. Saved automatically when chosen.</span>
+OJKL8Ca Current venue display
+Ukj3Ydb Preview
+pes-NXD Show at venue
+2heHUHY ↩ Back to previous screen
+WZ9MddH One-tap switching (pressing a tile shows it at the venue immediately)
+fuJB5NF Applies to scores, logo, title, award ceremony, notice and warm-up. For standings rotation, athlete introduction and final start list, choose classes or athletes, then press "Show at venue".
+wBPZwTD 📢 Notice
+qePWv3V Preview: {0} (not shown at the venue yet)
+DPaWN_b Going back to {0}
+_Y_2Esm To go back to the athlete introduction, choose athletes and press "Show at venue"
+6N2oz28 No screen to go back to
+_CIjbch {0} s ago
+iYL7piE {0} min ago
+TqHKLzm {0} h ago
+oFfL1pm ● Connected{0}
+oECzur9 {0}
+zlbQgYF ○ No response ({0})
+Y3I3dRj Not connected
+Ip0sm_6 All
+Uz_T7QJ {0}Connected: {1}
+-OPJhpx Displays are connected with names that are not in the list:
+VNnR7dR Add to list
+ZbWWIYR Could not add: {0}
+xRdBQs3 📌 {0} is set not to follow the CJP. Showing on "All" puts it on the same screen.
+IkwjAuo Not opened with this URL yet.
+r20MZVX ● Connected
+Lv2bq1v ○ No response
+vFtKBkW {0} / {1} / last response {2}
+SfVjgoq Enter a name for the display (e.g. Sub)
+T7w0UCs That name cannot be used. Use 1–20 characters, without ". / [ ] * ~" or backquotes.
+MKlA9bX Remove "{0}" from the list (its screen setting will also be deleted)?
+ThH5oE5 Could not delete: {0}
+N107ehg Copied
+ZguNqBz System logo
+TTi9nAL Competition title
+wR_wUpX Notice
+I8Vcnbg Standings rotation
+hSjdgNZ Warm-up (timer full screen)
+AysIbGz Score screen
+4IheYCd {0} {1} s
+kj4Lw_Q (loop)
+8tQ9c_- / timer {0} min
+uoJY83h No programmes yet. Create one with "+ New programme".
+ktzwXrU (no name)
+Ma3DEkF ▶ Show {0}
+vHQnhaq on all
+RkD0_pH on {0}
+VKuo8_g Edit
+OlEx89Y (choose class)
+8PZEXAf Line 1 (if empty, the text from the notice setting is used)
+o4DXYaK Choose from saved texts…
+os3VOmm Up to 30 items
+5-nSOss Enter a programme name
+5GZUqLh Add at least one item
+OKRFAAJ Enter seconds between 1 and 3600
+ZC9yx4b Choose a class for the final start list item
+4wnMAfD Enter the timer between 1 and 180 minutes
+Kg1V-td Up to 20 programmes
+EfutRcq Could not save: {0}
+Jzec5UA Delete the programme "{0}"?
+J-C0DXQ No items
+im1jPz8 No classes are set for the standings rotation yet. First choose classes in "Standings rotation" and show it at the venue once.
+E6_oUzN No athletes are set for the athlete introduction yet. First choose athletes in "Athlete introduction" and show it at the venue once.
+gtrywFG Could not start: {0}
+-WHE-BN Could not stop: {0}
+vbmLzet {0}: "{1}" has reached the end (staying on the last screen)
+qlMA_JN {0}: running "{1}" — item {2}/{3}: {4} ({5} s left)
+Qa8oYCX ✅ Auto-saved
+mIFOdeM Nothing yet. Enter a text you use often and press "Save the current text" to list it here.
+Gmf34bf Delete this text
+JmlbN21 Delete this saved text?
+O5Cpg8D Enter a text before saving
+H8VeGCL Up to 30 texts can be saved. Please delete ones you no longer need.
+# ---- 動画検証・QIRA接続テスト・審判構成設定 ----
+dVSSvut Trampoline video review system - Trampoline Scoring System
+qyjaseB Trampoline video review system
+HuDfisO Choose video
+3CXmSGT Frame rate
+oscko8s Video size
+N5Jr14H Event type
+VG5LH8f ▲ Load a video file with "Choose video" above
+brWyBOR 00:00:00 <small>(min:sec:frame)</small>
+Tdx2PK0 Position:
+ZijVvfY min
+SERMzct frame
+cxj9Hn8 Jump
+9kCD6N5 Total time of flight
+kvk70MB 🔁 Section loop
+OUisG6d Use the current frame as the start
+-0Q5XLZ Set A (start)
+WddnW_u Use the current frame as the end
+5rSaq_8 Set B (end)
+GnqLCBB Section
+7iKm-jW ▶ Loop play
+X9q04PE Speed
+DM7tN3G Next mark: take-off (skill 1)
+yEHOQgj Back 1 second
+1VvuACz ◀◀ 1 s
+upZpLqD Back 1 frame
+85nmTnu ▶ Play
+KvCzDM6 Forward 1 frame
+gaio_h9 Forward 1 second
+LY3bGLl 1 s ▶▶
+ASKbCuy ● Mark (take-off / landing)
+g_LWjFL Undo the last mark
+2C2Oz4- ↩ Undo
+ZrpePa9 Reset records
+mSKogQr Keys (with focus outside input fields): <span class="kbd">→</span> forward 1 frame · <span class="kbd">←</span> back · <span class="kbd">Space</span> play/stop · <span class="kbd">Enter</span> mark (take-off → landing in turn) · <span class="kbd">I</span> set loop A · <span class="kbd">O</span> set loop B · <span class="kbd">L</span> toggle loop
+hEIufyb Skill
+o_0_mD- Take-off
+HIiDXDP Landing
+d6tRp7x Time of flight (s)
+8Ecq-zR Cumulative (s)
+4dddZqm No measurements yet
+7JKuFR5 (min:sec:frame)
+topvA_n ⏸ Stop
+QNlHbcT ⚠️ The set frame rate
+JZAFYuC and the measured video rate
+YaD8t6y about {0} fps (≈{1} fps)
+kKaAP9C do not match. Set "Frame rate" above to
+uU5PBNB (frame stepping and measurement will be accurate).
+D_EvjDm ⏹ Stop loop
+4wTWssW First set the section with "Set A (start)" and "Set B (end)".
+cM-tTUr B (end) must be after A (start).
+5nns0Sj Reset all measurements?
+RbgcaQg Waiting for landing…
+B18LuvS take-off
+tdIUJWa landing
+HtTBT6P Next mark: {0} (skill {1})
+PC56IHE Flight Timer results
+V53A_lg Date
+Dws74CH Take-off (min:sec:frame)
+WvbmXSX Landing (min:sec:frame)
+2A3IazO Take-off (s)
+kTnu4zn Landing (s)
+YNnz6IK Time of flight (s)
+-4y4ySv Cumulative (s)
+vEsaPx4 Total time of flight (s)
+oAftdwz QIRA connection test
+vYJDbRj 📡 QIRA connection test
+OJHlF6V ⚠️ Connection notes
+EXp4nud 🔄 Fetch the same way as CJP (recommended) — show raw data
+nmz-uc5 📥 Fetch from QIRA (same as CJP)
+51rMIp6 Raw response (RAW)
+vMpga-I (not fetched) Press the button to show exactly what QIRA returned.
+L6Ly0yj 📤 Send athlete info (POST /routinemeta) — test
+Nau6CwG Sends "next athlete" information to QIRA. A test to check whether it appears at the top right of QIRA's result screen (REVIEW), whether it can be used in auto-saved file names, and whether it comes back in <code>meta</code> of the result (/routineresult). Field names are free (QIRA has no fixed fields). <b style="color:#d29922">Do not use during a competition.</b>
+lDnVROM Content to send (JSON, you may edit it directly)
+IGvA3Oi ↺ Rebuild from the fields above
+tQCsT2p Use the romaji example
+a6nWxD2 📤 Send to QIRA
+UZmqmQJ 📥 Fetch result and check meta
+dDomaR- (not sent)
+LLKnuIY ⚙️ CJP link settings (used by the HDTS button on the CJP screen)
+_AeAh2q Where QIRA runs
+0F9IA1D Same PC (localhost:8080)
+4uKVf6N Another PC (LAN)
+y0CJbW0 QIRA PC IP
+lIqaKIV 💾 Save settings for the CJP screen
+mF_d7zL Connection settings (for tests on this page)
+spHySYg Via proxy
+nPMUEYO Direct
+8D_hedX Connection mode
+Lh5-_dk Via proxy (via localhost:3000)
+UxC8Vu6 Direct (straight to QIRA)
+ROhIAcX Status
+NkfkPzK health — not checked
+N2Xkwib state — not checked
+LuVJCoU result — not checked
+2EQltxB 🔍 Check all endpoints
+4nfrryq Fetch
+C_ZsXqh (not fetched)
+i53KFEH 📥 Fetch
+rSLiVDB Parsed result (ToF / HD)
+DWJ1le8 Saved: {0}
+2NvGQgC Not set (the CJP screen uses localhost:8080)
+pVZUO1o + server settings updated too
+T5RIfT1 ✅ Saved{0}
+bFgJ8tC (empty response)
+h9I8COm Fetched at: {0}
+eF-F7aS ❌ Connection failed
+zERjGRe Unknown
+yDoJ49L individualResult / synchronizedResult not found
+PG2XzPf ToF (s):
+rDwKJdY HD (points):
+xLbF_93 Skills:
+moal2RK --- ToF per skill ---
+XaaNQK4 --- meta (athlete info sent) ---
+uaS2xgw meta: (none)
+y6BDOzc Proxy /api/qira/meta (via local server)
+6TXPgUU Saved remote {0}
+lBBmpQj Direct http://localhost:8080
+laNNiZQ ❌ The JSON is not written correctly
+0wJONti (none)
+c4IoBdO [Try] {0} URL: {1} HTTP: {2} {3} ({4} ms) Content-Type: {5}
+CCT0nYr ⚠️ Did not reach QIRA (this route has no destination).
+uh8Bt9K ✅ Sent
+dy7ntLT ❌ QIRA did not accept it
+TIKSDFl Sent: {0} QIRA replied: {1}
+f7WNzmy (empty)
+ERuTqAB Sent at: {0}
+gFBrLuc [Try] {0} URL: {1} ❌ {2}: {3} {4}
+AMpHZ1f ❌ Failed on every route
+gJO_x56 Could not send. Attempt log:
+hH3iz2M This page is open over
+rqHljnr ({0}).
+ndVjRfW QIRA normally runs on
+bzlcygH , but
+EfqDQHh an HTTPS page cannot connect to http://localhost because of the "mixed content" restriction
+5GkGe1l . Also, the
+0LbMMe5 proxy exists only on the
+aBGFguy local server (node server.js)
+Q6T9P7s , not on the hosted version (Firebase).
+kTXgP-B ➡ Open this page via the local server, the same way as CJP
+I5MkXm0 (e.g.
+kea6V1z / the same
+fsz-IcJ http://localhost:port
+NEeua6i ✅ Copied
+NObvccU (empty)
+nPoZvNB Could not copy. Please select it manually.
+Fw5XooP → Cause: mixed content (an HTTPS page cannot fetch http://). Open this page via localhost.
+GxxvCIi → Cause: no response (QIRA not running / wrong IP or port / firewall).
+MyIoYRR → Cause: cannot connect (QIRA not running / CORS / mixed content).
+KtPEa8Q Proxy /api/qira/result (via local server)
+JLXfKZL ⚠️ HTML was returned = it did not reach QIRA (hosted version / not via the proxy). Open it via the local server on localhost.
+kS2U25J ⚠️ Could not parse as JSON (showing the raw data).
+CGdhG2o ✅ Fetched: {0}
+MNH0NDK Could not fetch. Attempt log:
+ASVbK34 Judge configuration - Trampoline System
+-3C_zSH 🧑‍⚖️ Judge configuration
+g6RfYj- 👥 Judge roster
+_aksjkE Press a name to highlight the cells that person is in. You can also drag a name onto a cell of the assignment table.
+94QwPyM Type (invited, accompanying, etc.; may be empty)
+9nngJmS + Add to roster
+8pNpGsP 🗓 Schedule
+qqTCJLt Place slots (class, gender, qualifying/final) on time rows and panels (PANEL A / B). <b>The same row means the same time.</b> If the same person is on another panel at an overlapping time, it is shown in red.<br> When a slot lasts several time rows, extend it with "+". <b>Slots placed in the same cell share the same judges.</b> This order (time → A → B) is the display order of the judge panel screen. Use 👁 to hide a slot from the judge panel screen.<br> How to place: drag a slot. On a tablet, tap the slot, then tap where to put it.
+bqVYp1I Time rows:
+cvwZe2c 📋 Assignment table
+C34riId Press a cell to choose from the roster (people on another panel at the same time are shown in red). Dragging from one cell to another swaps the two people (also across rows).
+NmaAm2G <span><i style="background:var(--red-bg);border:1px solid var(--red)"></i>Another panel at the same time / two roles in the same slot</span> <span><i style="background:var(--yel-bg);border:1px solid var(--yel)"></i>Name not in the roster</span> <span><i style="background:#fff;border:2.5px solid var(--hl)"></i>Person chosen in the roster</span> <span><i style="background:repeating-linear-gradient(45deg,#fafafa,#fafafa 3px,#e0e0e0 3px,#e0e0e0 6px)"></i>Role not used in that slot</span>
+4jW7grS 🏅 Competition staff
+d6JaJjf 📄 Export / import CSV
+LDhWQz- Export the current content as CSV, edit it in Excel etc. and import it again (press "Save" after importing). Names not in the roster are added to it.
+WC24yqf ⬇ Export CSV
+TRycefu ⬆ Import CSV
+A_lMHU3 Superior Jury 1
+_URWbEB Superior Jury 2
+Vco197I ● There are unsaved changes
+IMWX_uG {0} — Judge configuration
+jSUidcr Created the roster from the current judge panel ({0} people). Check it and press "Save" to save the roster too.
+XYHrFm5 Merged names that differ only in spelling into the same person: {0}
+IF24qRm Not placed
+hDKDVCW Matched the judges of "{0}" to the slots in the same cell
+YKDVLtu It overlaps another slot, so it cannot be placed there
+oPuL1Zy Same time on two panels {0}
+3FCtaIc Two roles in one slot {0}
+zP2hW3l Not in roster {0}
+msV1SDA Empty {0}
+yk4O8bp Not in schedule {0}
+b5mrThp No overlaps
+qOiulLA : {0} and {1} are at the same time
+JNay79G : has two roles in {0}
+yIV-Ve5 is not in the roster ({0} places)
+Yq3CLeQ Add to roster
+pVYxWdt Change type
+6jFQinI {0} slots
+h2TToBa Edit name / type
+hmDLjAI Remove from roster
+pZfhzYi Not placed anywhere yet
+PH9OEUU Nobody yet. Enter a name in the field below and add it.
+zhRqQx0 Place here
+fjgXMea Hidden
+dw-Q5pK Drag to move with the cell
+xGXioby Extend to the time row below
+IEFsom7 Shorten
+NFuZ6UQ Hide / show on the judge panel screen
+5CKQxNm Slots not in the schedule ({0}) — slots here are not checked for time overlaps
+kfEaHSe All slots are in the schedule (drag a slot here to remove it from the schedule)
+rGW2Ril Remove from schedule
+Z52i9j8 Time
+pc-j34Z Slot
+EyhjUEj Use the same judges as the row above
+K5JiRuK Same as ↑
+SHagf4w Copy this row
+lGHpMlw Paste the copied row
+UqhlEhG Clear this row
+jE8HfCg (not set)
+3veSMkw {0} (not in roster)
+5ZzneO2 Filter by name / enter a new name
+Sk_SnDJ Clear
+j53HLyx Close
+9SnfLRP {0} in this slot
+usRCb_d Same time: {0} {1} {2}
+3iyCtR3 Here
+TQ5th5y Add "{0}" to the roster and place
+73DGz6G No names in the roster
+_bMUSjM Added {0} people to the roster
+UzdEjh0 No names to add (names already in the roster are not added)
+ErYZYFh Cannot reduce: there is a slot in the last time row
+2Qe8rTP Cannot be shorter
+DQi3wwb Cannot move: it would overlap another slot or leave the schedule
+Q-lhHvW Row copied (paste with 📌)
+zPIIcF4 Edit the name (all cells this person is in are updated too)
+LDIBl8u "{0}" is already in the roster. Merge the two as the same person?
+UURhpqn Type of "{0}" (invited, accompanying, etc.; leave empty to remove)
+VKGk298 "{0}" is in {1} places. Removing them from the roster empties those cells. Remove?
+r3zY25v Role
+7etSiUt Time row
+Uuuvl2l Panel
+Z1y3aUE CSV exported
+X4wdOCa Could not import CSV: {0}
+1ap_lEG The CSV is empty
+JmApyBk CSV imported (judges {0} / staff {1} / added to roster {2}). Check it and press "Save"
+# ---- 大会設定・技マスター・編集履歴・団体戦設定・中継見本 ----
+# （技マスターの日本語の技名・注釈は、データなので訳さない。団体順位表プロトタイプの見本の氏名・大学名も訳さない）
+YxVBGkV Competition settings - Trampoline System
+V1YQuIf e.g. The XXth Trampoline Competition
+dp6SrdV e.g. XX Gymnasium
+Aoq8Wvj Classes
+-xEaMxw <span class="type-badge individual">Individual</span>
+pe5Je09 + Add individual class
+l3H8qBm <span class="type-badge synchro">Synchro</span>
+aVYU1ls + Add synchro class
+9h2Iw6o ⚠️ Danger zone
+V-AMSgj Deleting the competition erases all its data. This cannot be undone.
+4_0W-qy Delete this competition
+5JPCOLm Loaded the existing classes as individual classes
+nof7YyQ Loaded {0} classes from classRules
+6jnAokH Class name (e.g. Aクラス)
+afD3TCt Delete the class "{0}"?
+dgo8hx_ Enter the competition name
+_oUv3mH Enter a class name
+ZkyArJP Saved (class names of {0} athletes were updated automatically)
+nzPoXJf (no name)
+x9HB5OL Delete the competition "{0}"? All data will be lost.
+JDVySnS Really delete? This cannot be undone.
+hUWUr6U Competition deleted
+shVXz0u Skill master edit history - Trampoline System
+PNHisXn ← Skill master
+xImsYF8 Who changed which skill, when, and how. A wrong change can be reverted one by one with "Revert" (reverting is also recorded).
+EbH-VSW Filter by skill (Symbol) or person
+tZ9msiN All actions
+eEw1-PM Add
+qSH2IUa Bulk change
+3AMSbDk Order
+AEA67Sz Reverted
+JmG0Ow6 Load older history
+rXy4nTW Changed the display order of {0} skills
+ctiD0OP Difficulty
+LRlViCn Direction
+42ynbTO (of {0} loaded)
+GumUK0H {0}{1}
+NtFrOxk Revert
+mPwWFGr by
+aERN6g3 Change
+n8CFu4c No history yet (changes are recorded from when this feature was added)
+p3bC0FK Restore the display order of {0} skills to before this change?
+m-xT2ZI Display order of {0} skills
+FjsWUpi Reverted the order
+r9OpulP This skill no longer exists.
+Nk2qYTE Delete the added "{0}" and go back to before it was added?
+1pTXaj8 Undid the addition (deleted)
+O7mvKCh Skill ID {0} already has another skill ({1}). Cannot revert.
+tNG7Hlj Restore the deleted "{0}"?
+UYrNI2w Undid the deletion
+0Me9uRi This skill no longer exists (it has been deleted).
+70u0S6s * {0} was changed again after this. Reverting will also undo that change.
+ffNbQE9 Restore {1} of "{0}" to before this change?{2}
+-QouQBD Reverted {0}
+Cxgv84n Could not revert: {0}
+FYsiSid Display
+k-r-Si5 D judges only
+6gRDfKJ Note
+-jTgMbH Symbol (EN)
+kWOIZSC Note (EN)
+GrnYzRl Display order
+4BRRhsI Skill master - Trampoline Scoring System
+DE-O3Zw 📖 Skill master
+wYXKXff 🕒 Edit history
+3UWpkdc + Add skill
+5DOdnlT Add a new skill
+kvfZ2tE e.g. o, 841<
+muM1LeN Display <span style="color:#aaa; font-weight:normal;">(venue display)</span>
+vHtwfKG e.g. 841<
+a8Z49uh Symbol (EN) <span style="color:#aaa; font-weight:normal;">(Japanese symbols only)</span>
+_liZ6US e.g. Half seat
+5Jb3MYe Triple
+zu84mxc D judges only
+LdSlQTe -- Select --
+FAgT9OH -- None --
+o4zKY9d Memo...
+9lYdm6R e.g. Tuck bounce
+1pQ6NM_ Search by Symbol...
+wT_mlv0 Triples only
+lNqwQTJ Skills that athletes cannot choose on the entry screen; only admin input and D judges can choose them
+lSSep5t Somersaults: all
+yrAFYP9 Assign somersault groups from the leading digits of the Symbol
+A7Dt9k9 🔄 Auto-assign somersaults
+pA23OUL Set "From feet" for all basic skills without a start position
+hEHjup- 🤸 Initialise start positions of basic skills
+uudGkEd Copy the Symbol to empty display fields
+PAQGp-k 📋 Bulk copy to display
+WroMwMU Fill empty Symbol (EN) / Note (EN) with the English defaults for the Japanese (filled fields are not overwritten)
+6iGzlpq 🌐 Fill English names
+kMr5qej Sort by difficulty, lowest first (needs saving)
+kyHlydk 📊 Sort by difficulty
+uKi1uEr Used for the English view of the D calculator. Enter only for skills with a Japanese Symbol (leave empty for alphanumeric Symbols)
+wt_lghQ Cannot be chosen on the athlete entry screen; only admin input and D judges can choose it
+KUBpvrF Note used for the English view of the D calculator
+jA2gXJ3 No matching skills
+ec52wsB ⚠️ The display order has changed
+HBteF3y Save order
+qNVx0y_ Symbol is required.
+w73MAZA Could not add: {0}
+MIHc0yI (same as Symbol)
+0-Qe2T1 (Japanese symbols only)
+ctrAFQs {0} / {1}
+mbC0qzZ {0} skills
+834BhOR ✅ Display order saved
+J5QlJBa Could not save.
+eM77rQx Note: {0}
+clYCHb7 * Not in the defaults, so enter by hand: {0}{1}
+W_eA7yN Nothing to fill (all filled, or Japanese without a default).{0}
+CCClM7X Fill the defaults into empty English fields (filled fields are not overwritten). Symbol (EN): {0} skills, Note (EN): {1} skills. Continue?{2}
+J83Nt8m Fill English defaults
+gmSZRHj Filled (Symbol (EN) {0} skills, Note (EN) {1} skills).
+C-SVwgS Could not fill: {0}
+86Ts_2_ Copy the Symbol to the {0} skills without a display value. Continue?
+24LlF36 Copy Symbol to display
+WZL6IpS Updated {0}
+vnDODDa Sort by difficulty, lowest first (ties by Symbol). * Use "Save order" in the save bar afterwards. Continue?
+FpMC_7R 📊 Sorted by difficulty (please save)
+8eqWiG9 Delete "{0}"? Athletes' declared data is not affected.
+wWgWVrH Update somersault groups automatically from the leading digits of the Symbol. 4… → single, 8… → double, 12… → triple, 16… → quadruple. Continue?
+2ESTpMy Auto-detect somersaults
+1z_sy3- Nothing to change
+6aDwxiS Nothing to do (all basic skills already have a start position)
+EkNV1dp Set "From feet" for the {0} basic skills without a start position. (Skills already set to from seat / front / back etc. are not changed) Continue?
+fhnQ41K Set start positions of basic skills
+C7jmbBP Set "From feet" for {0} basic skills
+I9M-YgX Team standings prototype
+ffh5jKJ Animation OFF
+vPNrzOZ ▶ Play animation
+kz4cdZq Team<span class="cat-disc">TRA</span>
+szFM3qQ Junior high Men · Qualifying
+TGwWDck Total of the top 3 best scores
+DA8deDZ Excluded
+sBfxYV6 Animation ON
+-vj77LE 🏆 Team event settings
+LZBhRXg 🔍 Choose class and gender
+f02XV42 Filter by club
+Fi6iW_7 (show all)
+W0Zyz47 ➕ Create team
+DQAm4Js ✏️ A team is being edited
+OdUu698 e.g. Suzuki Dojo A
+lzEf13w Choose a class and gender
+j1PKyqV Choose 3–4 athletes
+u7EVNRY Save team
+RmKdI6a 📋 Registered teams
+PjAp3I6 (no club)
+L4AsrHE Registered: {0}
+DBiVZcU {0} selected ({1} more needed)
+yV-TzME {0} selected (up to 4)
+zoFlxSb {0} selected ✓
+1gfiIbQ ✅ Team updated
+WzaKFjf ✅ Team saved
+tZ8V7W_ 🗑️ Team deleted
+Ue648d4 No teams registered
+-zl2cMO (no data)
+aO-TfY3 No members
+gxzrsdE {0} {1} ({2} athletes)
+Vy5qhJ_ ✏️ Edit
+OSEc_2G Dummy screens for live broadcast planning
+ZoXG5U6 Venue display samples
+OsueqDT Qualifying / Final
+WR_QAMh Screen
+JoitYXl Auto switch
+SKQovTd Score only
+dspbtK- Standings only
+WVzbizP Replay
+MFgOKAM Full screen
+BzJp_po Until all scores are shown
+xgozFZS Until the standings
+1LuaU_a The screen ratio is 16:9. "Auto switch" follows the real flow: the individual score appears from top to bottom, then after a short pause the standings follow. The seconds can be changed with the sliders above (the same settings as "Animation time" and "Hold time" in the venue screen control; they start at 8 s and 3 s).
+1xBa8I9 In the final, the individual score hides the rank and shows the score large in the centre. In the final standings, the confirmed athlete slides into place.
+oK3FwpY The standings show 8 athletes per page. With more athletes, the real display moves to the next page about every 8 seconds (this sample stops on page 1).
+W8bP2ZV The athletes and scores are samples (from another competition, with part of the performance order swapped). Red text marks skills that differ from the declared card.
+LqKesCJ In qualifying, gold frames mark the triple somersaults counted for the bonus (TRIPLE BONUS). They appear only when the routine has a bonus.
+# ---- 使い方マニュアル（readme） ----
+4IjMvSj Filter the contents (e.g. revise)
+mnLTecp Introduction
+5b0f8M6 Overall flow
+UYupPmm Screens and roles
+7jlSZ8V Glossary
+gbmu5db Create a competition
+DlNf_g2 Competition settings (classes)
+tGCZP-T Class settings & tiebreak
+Z0--Rsn Register athletes
+aDZltrC Set up the team event
+_OTzmMI Set up the judge panel
+rbkg9EN Collect competition cards
+n7Zez68 Check competition cards
+HgMmWdM Rehearsal (test competition)
+sKSYYSN Preparing on the day
+eQu-SoH Equipment and devices
+ogyuEBc Connect HDTS (QIRA)
+-iQR8rT Show the venue display
+UTFXBKu Publish the live scores
+Z9n0t1p Hand out screens to judges
+Hwmder2 During the competition
+1jX5sQM CJP (confirming scores)
+eDUrHMt Flow of one routine
+lYpiADm What the buttons do
+f1-xF1K Valid skills, penalties, etc.
+tkz63Qf Keyboard shortcuts
+R5MCf1J E judges
+Bk8rw_T D judges
+OKYPSPz T and HD judges
+TaeWXnc Switch the venue screens
+HZh9-9j After qualifying
+9Q1XUj6 Create the final start order
+NAgECot Print the standings
+D8goLbg Troubleshooting
+8UoZRUc Troubleshooting (list)
+gzJFBTY Correct a confirmed score
+0_Y_1fG An "under revision" warning appears
+jJ-bLFy Score inquiries
+8r-uGxc DNS
+Rt9qW-i Entered for the wrong athlete
+7hd7TAa HDTS values cannot be fetched
+zeCMXc9 The breakdown stays yellow
+a_edQBV A judge screen does not respond
+PQjmOQv The venue display does not change
+vt92E-s Scores do not appear in the live scores
+RY2Zcit Problems with competition cards
+Br0qsGl The internet connection dropped
+0j3aSVc After the competition
+cCtcZsW When the competition is over
+Hu4Eyqa Administration
+B0tNEr6 Manage access
+quUsqYz ① Add helpers
+f0_C3AT ② Approve requests
+xQQ4bvb ③ Tell them
+nLhrUGW Remove access, legacy admins
+9yPlodh Useful tools
+PwIKhpX <a href="admin_index.html" class="back-link">← To admin screens</a>
+1g3g39W This is the operation manual of the Trampoline Scoring System. It describes each situation from preparing the competition to the end.<br> Type a word in the field above the contents on the left to filter the contents. To search within the page, use <code>Ctrl</code>+<code>F</code> (<code>⌘</code>+<code>F</code> on Mac).
+FrQL2Mz <a href="#create"><b>🆕 Start a new competition</b><span>Create → settings → register athletes</span></a> <a href="#cards"><b>🎴 Collect competition cards</b><span>Deadlines, sharing URLs, checking submissions</span></a> <a href="#devices"><b>🧰 Prepare equipment for the day</b><span>PCs and tablets, HDTS</span></a> <a href="#cjp"><b>✅ Confirm scores (CJP)</b><span>Flow of one routine and the buttons</span></a> <a href="#venue-ops"><b>🖥️ Change the venue screens</b><span>Timer, athlete introduction, standings</span></a> <a href="#final-order"><b>🏆 Prepare the final</b><span>Start order, start list</span></a> <a href="#ranking-print"><b>🖨 Print the standings</b><span>Individual, synchro, team</span></a> <a href="#trouble"><b>🆘 Something went wrong</b><span>Correcting scores, DNS, inquiries, etc.</span></a>
+lhNhghV When
+fB1s0Gp What to do
+K3hNeif Screens
+Txnkybp 1–2 months before
+97aIFrU Create the competition and decide classes and rules
+g1Rpyj5 <a href="#create">Create a competition</a> · <a href="#settings">Competition settings</a> · <a href="#class-rules">Class settings</a>
+JfknQt5 When entries close
+pXot-Wu Register athletes, teams and judges
+vPwcFS8 <a href="#athletes">Athletes</a> · <a href="#teams">Team event</a> · <a href="#judges">Judge configuration</a>
+KU085kS 2–3 weeks before
+vFKgQrK Set the deadlines and hand out the card entry URLs
+1BFilDH <a href="#cards">Deadlines, URL generator, entry links per club</a>
+F_q3qYW After the deadline
+c_iHks6 Check the competition cards one by one
+Nm0bmZ6 <a href="#card-check">Card check</a>
+WvHAv6x A few days before
+ZoEZWsn Do a full run-through with a test competition
+yiVby2a <a href="#rehearsal">Rehearsal</a>
+yuP7Kpn Morning of the day
+cIy3iUe Connect the equipment and open the venue display and judge screens
+oWBKmmF <a href="#devices">Equipment</a> · <a href="#hdts">HDTS</a> · <a href="#venue-display">Venue display</a>
+vOKiHqS The CJP confirms the scores one routine at a time
+lxFbIUm <a href="#cjp">CJP</a> · <a href="#e-judge">E judges</a> · <a href="#d-judge">D judges</a>
+AbN8Qb- Check that no score is under revision, then create the final start order
+YZ98rdk <a href="#after-qual">After qualifying</a> · <a href="#final-order">Final start order</a>
+TDHeoab Final & awards
+G7waPcu Hold the final, print the standings, present the awards
+jdocgDB <a href="#ranking-print">Standings</a> · <a href="#ceremony">Award ceremony</a>
+1XHtPtl Check the results, export the data and keep it
+FvjsIM5 <a href="#after-event">When the competition is over</a>
+s1Cin9j There are two entrances. Organisers (admins) start from the <span class="scr">Admin menu</span>, judges from the <span class="scr">Judge menu</span>.
+Lbn5Jhe Who
+D2VDrfJ Login
+Fgz3tQg Organiser in charge
+1YH3VbJ Required
+14sCiHq All management: competition settings, athlete registration, printing, etc.
+EWYT9ff All judges
+3rKBxS3 Not required
+6qIPqen Entrance to competition info, judge panel, card check, judge input, score check and standings
+LQT4TbD CJP (technical console)
+zA1PCuL CJP (one per panel)
+BDQYFXJ Collects and confirms scores and shows them at the venue
+8PtLlpz E1–E6 (per panel)
+Vw1rh3N Enter deductions per skill and confirm (tablet)
+06ORXNd D judges (judge input)
+wZASBWX Choose the skills performed and confirm the difficulty
+-YhEqdr T · HD
+gEHP2uu Enter ToF and HD values by hand when HDTS is not used
+nJD-Bpd Correct confirmed records of both panels without affecting the venue
+Jm7uAef Venue display PC
+KJ9Ob07 Shows scores, standings, timers etc. at the venue (just keep it open)
+BXTOsGs Screen operator
+G6Bxfqt Switches the screen shown on the venue display
+t-iGkno Spectators & coaches
+1kxmM7w See live scores on a phone (confirmed scores appear automatically)
+-oHm1pc Athlete list & card entry
+uhMrWjm Athletes & coaches
+zrb6mMo Enter and submit competition cards (routines)
+rTsvqup ℹ️ Screens marked "Login required" need a login with a Google account that has access. To add helpers, see <a href="#google-account">Manage access</a>.
+G5yzAlU Term
+PJ9J7vd Meaning
+iWnKMzx Panel (PANEL A / B)
+qy7avXQ A group of judges. When two trampolines compete at the same time, they are split into A and B. CJP, D, T, HD and E judges each open their own panel.
+8ewZ2Dl The chair of the judges panel. Collects E, D, ToF and HD and "confirms" the score.
+sPMRNjH The CJP fixes the score. Only confirmed scores are used for the standings, the venue display ranking and the live scores.
+mkIBeC_ Under revision
+C9UjbVS A score whose confirmation the CJP removed with "Revise" and has not confirmed again. Until it is confirmed again, it counts as "no score" in the standings etc. (<a href="#q-revising">details</a>).
+ZiYVPMn The athlete did not perform that routine. An athlete who withdraws from only one of two qualifying routines is ranked on the other routine (<a href="#q-dns">details</a>).
+lWIDOBb The routine an athlete submits (10 skills). Athletes enter and submit it themselves.
+vApEvwA A class that submits competition cards on paper ("Do not use online competition cards" in the class settings). D judges enter the total difficulty directly.
+591h2ur The device and software that measure ToF (time of flight) and HD (horizontal displacement). The values are imported with the CJP's "HDTS" button.
+ksdfqR6 The number of skills actually counted (fewer than 10 if the routine was interrupted).
+dtd5zeD Designated difficulty
+SCXTm5M A rule in some classes where athletes designate which skills count for difficulty ("Designated difficulty skills" in the class settings).
+-ExA5EA Tiebreak
+nOG1RUj How tied scores are ranked (total of 2 routines, then T, H, D, etc.). Can be set per class.
+rRUb9pv Role: organiser in charge  Screen: admin login → competition select (admin console)
+VU_PE2V Create new
+Ui5f-rn Log in with a Google account at <a href="admin_login.html">admin login</a>.
+BHMNvSu On the competition select screen, press <span class="btn-name">+ Create new competition</span> and enter the competition name.
+NUzaqUs <span class="scr">Competition settings</span> opens; enter the dates, venue and classes (<a href="#settings">next</a>).
+Ui3u-T1 Create from a previous competition (duplicate)
+21u-F21 If the competition has almost the same settings every year, duplicating the previous one is the quickest way to prepare.
+ZUqjFqf On the competition select screen, choose the competition to copy and press <span class="btn-name">⧉ Duplicate selected competition</span>.
+UUB1bAT Enter the new competition name and choose what to copy. <strong>Competition settings</strong> (class settings, judge panel, venue display settings, etc.) are always copied. Athletes, teams, final start order, competition cards and scores are optional.
+73RpFM_ Press <span class="btn-name">Duplicate</span>. The original competition does not change.
+pKHG1qM ℹ️ For a new year's competition, you normally copy only the "competition settings" and register the athletes anew.<br> If you also copy scores, press <span class="btn-name">Regenerate public data</span> in the new competition's <span class="scr">Live Scores</span> to show them in the live scores.
+IrNujST Tick <strong>"Show test competitions"</strong> on the competition select screen to also list competitions with "テスト" in their name.
+GKoB4hh Screen: Admin menu → Competition settings
+TcBi17L <strong>Basic information</strong>: enter the competition name, start date, end date and venue. They appear in the headings of the standings and start lists.
+SELONxY <strong>Classes</strong>: add individual and synchro classes (e.g. Aクラス, Bクラス). Their order is the order in the standings and menus.
+LK8lfWY Press <span class="btn-name">Save</span>.
+yC4uQVe ⚠️ <strong>"Delete this competition"</strong> at the bottom erases all data including athletes and scores, and cannot be undone. Do not press it except to clean up test competitions.
+SbDyLsu Screen: Admin menu → Class settings (two tabs: "Class rules" and "Tiebreak")
+Hl4Wk0e Decide how each class competes. <span class="btn-name">Save all classes</span> at the bottom saves <strong>both tabs together</strong>.
+zOilxqI Class rules tab
+STP2W3Q Item
+zJebudJ What to decide
+ADLKPaY With "Do not use (paper)", D judges enter the total difficulty directly and the venue display does not show skill codes.
+Y6z2R-9 1 or 2 routines.
+k9xvdoz With 2 qualifying routines: the better one (best score) or the total (total score).
+PohgpW6 None / yes / final only (no qualifying; only a final in registration order).
+25sVBWj With a final: decided by the final score alone (start from zero) or by the total with qualifying.
+yUjg4sg Same or separate for qualifying and final. It is the number of E judge rows on the CJP screen.
+gSE3EUn ToF input / HD input
+vUsMWRA Default input method on the CJP screen: load (automatic) or manual input.
+wl6e0Ie Only for 2 qualifying routines with total. The number of skills counted for difficulty.
+-gcbXuW Difficulty caps and minimum
+aIEVXaz Caps per skill and per routine (round down or disqualify when exceeded), and the minimum total difficulty.
+ugCH4N4 Whether to add H5 and H6 slots to the judge panel.
+KQBrQkJ Whether to use HDTS (QIRA). With "Do not use", the CJP screen hides the per-skill ToF and HD columns, the landing map and the "HDTS" button (the <code>H</code> shortcut does not work either).
+sEXxfSx To use the same settings for other classes, the card's <span class="btn-name">📋 Copy to other classes</span> is handy (not applied until saved).
+PUo5vH7 Tiebreak tab
+qsnUfr2 For each class, decide which items are compared, and in what order, when scores are tied. The default is <strong>total of 2 routines → T → H → D</strong>.
+bXvpNFw Unchecked items are not compared. If all are equal, the rank is shared.
+yPKif6U Change the order with ▲▼. <span class="btn-name">Use this order for all classes</span> applies it to every class.
+szG2Yh5 If you change the number of qualifying routines etc. in the class rules tab, the explanation here updates even before saving.
+-s4F4rd Tied teams are compared by the sum of T, H and D of the three athletes counted for the score.
+BoH-QfI ℹ️ The numbers of finalists and reserves are entered per class in the <span class="scr">Standings</span> (when opened from the admin menu). Saving this screen does not erase them.
+5YnDmH5 Screen: Admin menu → Athletes
+wLffcLo Register in bulk with CSV (recommended)
+w87J7pb Choose "Individual" or "Synchro" at the top and press <span class="btn-name">↓ CSV template</span>. A sample with the competition's classes is downloaded.
+Brf_MJX Enter one athlete (one pair for synchro) per row in Excel etc.<br> Individual: <code>クラス, 性別, グループ, 試技順, 氏名, 氏名ふりがな, 所属, 所属よみ</code> (class, gender, group, start order, name, name kana, club, club reading)<br> Synchro: <code>クラス, 性別, グループ, 試技順, 選手1, 選手1ふりがな, 所属1, 所属1よみ, 選手2, …</code>
+c6s5s80 Choose the file with <span class="btn-name">↑ Import CSV</span> and press <span class="btn-name">Import</span> on the confirmation screen.
+fjj8Yiz Finally press <span class="btn-name">Save all changes</span>.
+xlkd3vo Add or fix one at a time
+ysCABGI Add a row with <span class="btn-name">+ Add athlete</span>, edit directly in the table and press <span class="btn-name">Save all changes</span>.
+I0Fvtep <strong>Group and start order</strong>: the qualifying flight and order. Used for the order of the CJP athlete list, the athlete introduction and the venue display.
+G7PkBpW <strong>Kana</strong>: used for athlete calls and the standings (kana version). <span class="btn-name">Convert kana to hiragana</span> unifies katakana.
+zMUXy1T ⚠️ After adding athletes or correcting club names, press <span class="btn-name">🔄 Refresh</span> on the <a href="#cards">entry links per club</a> screen. This updates the per-club pages.
+F8hMvSK Screen: Admin menu → Team event
+21wJ1Dv Choose the class and gender (you can filter by club).
+U2NBQ_h Enter the team name, choose <strong>3–4 athletes</strong> and press <span class="btn-name">Save team</span>.
+q8aVLXW Check it in "Registered teams" below.
+fIdyKs7 The team score depends on the class ranking method. With best score, it is the sum of the top 3 athletes' better routines. With total score, it is the sum of the top 3 in routine 1 and the top 3 in routine 2. The results can be seen in "Team standings" of the standings, "Team" in the live scores, and the CJP's <span class="btn-name">Team standings</span> button (shown at the venue).
+r9QHuWj Screen: Admin menu → Judge configuration
+oTb-hhn One screen has the "Judge roster", "Schedule", "Assignment table" and "Competition staff". Finally save everything with <span class="btn-name">Save</span> at the top.
+PcWZVI3 <strong>Create the roster</strong>: enter the judges' names in the field on the left, one per line (you can paste many at once), and press <span class="btn-name">+ Add to roster</span>. You can also add a type (invited, accompanying, club, etc.).<br> For competitions without a roster yet, it is created automatically from the names already entered. Names that differ only in spacing (e.g. "山本 宜史" and "山本宜史") are treated as the same person.
+ZNvfWWb Place slots on the schedule
+-rwR4RE : place slots (class, gender, qualifying/final) on time rows (①②…) and panels (PANEL A / B). Drag them, or on a tablet tap a slot and then tap where to put it.
+X15_TgV <strong>The same row means the same time.</strong> When a slot lasts several time rows, extend it with <span class="btn-name">+</span> (e.g. panel A has the same slot in ① and ②, panel B has different slots in ① and ②).
+a7U5bOP <strong>Slots placed in the same cell share the same judges</strong> (e.g. run Bクラス men qualifying and Cクラス men qualifying with the same judges).
+BQtElqr This order (time → A → B) is the display order of <span class="scr">Judge panel</span> in the judge menu. Use 👁 to hide finished events from the judge panel screen.
+6xKcTLF <strong>Assign judges in the assignment table</strong>: press a cell to choose from the roster. People already in the same slot, or on another panel at the same time, are shown in red with the reason.<br> Dragging from one cell to another swaps the two people (also across rows). <span class="btn-name">Same as ↑</span>, <span class="btn-name">📋</span> (copy) and <span class="btn-name">📌</span> (paste) also work.
+DMeDlbi Choose the <strong>competition staff</strong> (chair of judges, chief recorder, superior jury) from the roster.
+per-7Ix Check for problems in the bar at the top, then <span class="btn-name">Save</span>.
+HVzbp4I What the top bar shows
+KbQuF88 Same time on two panels (red)
+VGLnkOw The same person is on another panel at an overlapping time
+04iZ9g5 Two roles in one slot (red)
+1eV1nB0 The same person has two roles in one slot
+qBSOmKE Name not in roster (yellow)
+XBMQ2L1 A cell has a name that is not in the roster (add it with <span class="btn-name">Add to roster</span>)
+mmyti9i Empty / not in schedule (grey)
+CdvLb4g The number of empty roles and of slots not placed on the schedule (slots not placed are not checked for time overlaps)
+OXRGDm6 Press a problem row to highlight the cells that person is in with a blue frame. Pressing a name in the roster does the same (and shows that person's assignments). Editing a name with ✎ in the roster also updates every cell that person is in.
+cXy7eFI To enter many at once: <span class="btn-name">⬇ Export CSV</span> → edit in Excel → <span class="btn-name">⬆ Import CSV</span>.
+_cj5RRv Screen: Admin menu → Deadlines / URL generator / Entry links per club
+zX4SotA ① Set the deadlines
+zlpxjc_ Deadline
+KNIEE-f Deadline for athletes' first entry
+VKmMRqB Until when cards can be revised after submission ("Same as submission deadline" and "Not set" are also available)
+WEn2lYk Deadline for final competition cards
+5NtlGFg After the deadline, the athletes' screen is view only. Logged-in administrators can still make changes after the deadline.
+SOKWXMX ② Hand out the entry URL
+S4-Hdph <strong>For everyone</strong>: hand out the URL or QR code of "Skill entry (for athletes)" in the <span class="scr">URL generator</span>. Athletes choose their name from the list of all athletes and enter their card.
+OTSG0y- <strong>Per club</strong>: <span class="scr">Entry links per club</span> issues a URL for each school / club. That URL shows only that club's athletes. You can hand out the list with <span class="btn-name">📄 Export CSV</span>.
+VEogwzL ③ Athletes enter their cards (guide for athletes)
+_ysR7Gh Press <span class="btn-name">Enter</span> next to your name in the list.
+0sp8Egm Enter the kana of your name and your club (used for athlete calls).
+BV04_9Q Choose 10 skills. Typing in "Skill (type to search)" shows suggestions. You can also load your routine from a previous competition.
+Jb6FU7C Press <span class="btn-name">Submit this card</span>. To change it, use <span class="btn-name">Edit card</span>.
+vCGjDdm ④ Check how many have been submitted
+-f276x1 <span class="scr">Athlete entry screen</span>: the list shows whether each card is "Submitted".
+SCQDsHq <span class="scr">Card submission history</span>: a timeline of who submitted or revised when, and how the routine changed.
+2SLXxSY When the organisers enter cards for athletes
+1RuWdkO <span class="scr">Bulk card registration</span>: enter the same routine for many athletes at once (e.g. classes with a set basic routine).
+6uG1_KF <span class="scr">Edit DD card directly</span>: fix one athlete's card directly (for emergencies).
+CxIM8mF Screen: Admin menu (or judge menu) → Card check
+lwGebUX Choose an athlete's round in the list on the left and check the skills and difficulty.
+OfRWSk8 Choose the result from <span class="btn-name">Unchecked</span>, <span class="btn-name">Needs check</span> and <span class="btn-name">Checked</span>. Move on with <span class="btn-name">Next athlete →</span>.
+r5GYDKU Colour
+s1I7KXZ Grey
+V2SzNky Unchecked (submitted but not looked at yet)
+T9YQC1Q Orange
+YsGrGhF Needs check (the athlete must be asked)
+djABH-3 Green
+s9dEKOc If an athlete changes and resubmits the card, it goes back to "Unchecked". Final cards appear after the finalists are decided in <a href="#final-order">Final start order</a>.
+5OCxKRy Practising on the real competition leaves real records. Practise on a <strong>test competition</strong>.
+zaTu9cP Create a test competition with <a href="#create">Duplicate</a>, copying the competition settings and athletes (if its name contains "テスト", it is normally hidden from the list).
+KVAhWHF On the same devices as on the day, open CJP, E judges, D judges and the venue display and confirm a few routines. The CJP's <span class="btn-name">🎲 Dummy input</span> enters plausible values instantly.
+Lzu32Ep When finished, you can delete the test competition at the bottom of <span class="scr">Competition settings</span>.
+I6PtKdc One panel normally uses the following devices. With two panels, there are two sets, A and B.
+1IxoI-p Device
+fCNmiBp Screen to open
+Layxm9- Notes
+Y0i9nuh CJP PC
+KGuBgwe Judge menu → Judge input → <span class="btn-name">CJP</span> of PANEL A/B
+9wyJ_e2 Admin login required. If HDTS is used, a PC that can reach QIRA (<a href="#hdts">next section</a>).
+lCqVXS8 E judge tablets (one per judge)
+yc0RYM8 Judge input → <span class="btn-name">E1</span>–
+03gzfKk When the CJP chooses an athlete, they switch to that athlete automatically.
+mIz7kTr D judge PC / tablet
+kZEGX5D Judge input → <span class="btn-name">D</span>
+WxpCPWD T and HD (when HDTS is not used)
+y3FlFL2 Judge input → <span class="btn-name">T</span> / <span class="btn-name">HD</span>
+xTxHF4p Not needed when HDTS is used.
+FtAhqw_ Venue display PC
+vWAvjqb Connect it to the projector or large monitor.
+caBBeZ3 Screen operator PC / tablet
+0GvLx3U Admin login required.
+HS2UniS Chief recorder PC
+A0r0rXD Admin menu → Chief Recorder
+HyO6Bbu Only when needed.
+hV8eCWK ℹ️ All devices need an internet connection. If the venue Wi-Fi is weak, using a cable or a mobile router at least for the CJP PC is safer.
+vR1mxiw Checklist for the morning
+cVul6IW The CJP screen shows the athlete list on the left (competition name and classes are correct).
+55V3WQc The E judge tablets show "Waiting for the CJP", and the judges' names are correct.
+WbRmgUM If HDTS is used, values can be fetched in the <a href="#hdts">connection test</a>.
+1rDnNcW The venue display shows the competition name etc., and screens switch with the <a href="#venue-ops">venue screen control</a>.
+CEDmSTI Do not use the CJP's <span class="btn-name">🎲 Dummy input</span> for real athletes (practise on a test competition).
+4Yk8lrn When ToF and HD are measured by HDTS, the CJP screen receives the values from QIRA. QIRA normally runs on the same PC as the CJP, or on a PC in the same LAN.
+sw2EoSx Start QIRA.
+codG8N- On the CJP PC, double-click <code>サーバー起動.bat</code> in this system's folder (if QIRA is on another PC, use <code>panelA.bat</code> etc. with its IP). <code>http://localhost:3000/</code> opens in the browser.
+P7qtjQr Open the CJP screen in that browser.<br> A CJP screen opened from the web version (https://travaults-system.web.app) may not reach QIRA because of browser restrictions. A CJP that uses HDTS should be opened from <code>http://localhost:3000/</code>.
+4r1Xiia If in doubt, check that values can be fetched with <span class="btn-name">📥 Fetch from QIRA (same as CJP)</span> in the <span class="scr">HDTS connection test</span> (<code>http://localhost:3000/hdts_test.html</code>). If QIRA is on another PC, you can save "Another PC (LAN)" and its IP there.
+-gQY_lo When connected, choosing an athlete in CJP shows "✓ Sent to Qira" and the athlete's information reaches QIRA.
+PET-Hlx ⚠️ <strong>"Send athlete info"</strong> in the HDTS connection test sends a "next athlete" to QIRA as a test. Do not use it during a competition.
+vxM3RxT On the venue display PC, open the "Open venue display" URL shown in the <span class="scr">Venue screen control</span> (it can also be opened from <span class="scr">Venue display</span> in the admin menu).
+umUrVTg Make the browser full screen (<code>F11</code> on Windows).
+1EnPr7e Then just keep it open. When the CJP confirms a score, the display switches automatically to the score and then the standings. For routines with a difficulty (D) bonus, the frames of the counted triple (or more) somersaults and the bonus (TRIPLE BONUS) number get the same colour.
+IiU04Pa With two or more displays
+n4fEaVw In the new control screen ("Open the new control screen (beta)" in the venue screen control), you can name each display and show different screens.
+XLe4VP0 Create a name (e.g. Sub) with <span class="btn-name">+ Add display</span> and open the URL shown on that display's PC. A URL without a name is "Main".
+zmuB3lH A display with "Follow CJP confirm / calculating / inquiry" turned off does not show score announcements and stays on the chosen screen (timer, notice, etc.).
+sJmaxtR The chips at the top of the control screen show whether each display is "Connected".
+_oN_d_g Screen: Admin menu → Live Scores
+XAn0rm2 A live score page that spectators and coaches can see on their phones. No login needed. Scores appear automatically when the CJP confirms them (there is no on/off switch).
+y4XIKEu Copy the "Public page URL" or use <span class="btn-name">Save QR code as image</span> for notices and handouts.
+U6mzCpa When publishing for the first time in a competition, pressing <span class="btn-name">Regenerate public data</span> once makes sure everything is there.
+VOs-wvH Open a score and press <span class="btn-name">Details ▼</span> to see the breakdown per skill. Routines whose landing positions were imported with HDTS also show a trampoline map (where each landing was). Routines without position data do not. Routines confirmed before this map was supported show it after <span class="btn-name">Regenerate public data</span>.
+P12ncD_ The public page is not listed by search engines. Only people who know the URL can see it.
+29ZEWjz Hand out the URL / QR code of the "Shared judge menu" in the <span class="scr">URL generator</span> so that judges can open the <span class="scr">Judge menu</span> on their own devices.
+xP10P01 Judge menu items
+0wFKAC0 Contents
+ZGjXlyu Competition name, dates, venue, classes
+E0nVNqM Judges assigned to each class
+rBqXPIG <a href="#card-check">Checking competition cards</a>
+jYJSl-s Choose PANEL A/B and the role (CJP, D, HD, T, E1–)
+JLdeKGR View the breakdown of confirmed scores (view only)
+MqTK8pF Standings, venue display, athlete entry screen
+fD8qKXC Open each screen
+eXiEhyw While the warm-up timer is running, the time left is also shown on the judge menu and the E judge screens.
+I-hhJ0S Screen: Judge input → PANEL A/B → CJP (admin login required)
+1mR67DA <strong>Choose the athlete</strong>: in the list on the left, press the circle of the athlete's round (R1, R2, F). Filter at the top by individual/synchro, class, gender and qualifying/final.<br> Choosing switches the E judge screens of the same panel to that athlete and also sends the athlete's information to QIRA.
+VaPAzkz <strong>After the routine</strong>: wait for the E judges' deductions and the D judges' difficulty. Rows of judges who have sent their values get a confirmed mark.
+bWLhjod <strong>Enter ToF and HD</strong>: press <span class="btn-name">HDTS</span> to import from QIRA. If HDTS is not used, wait for the T and HD judges' values, or press <span class="btn-name">Load</span> to switch to "Manual" and enter them as CJP.
+HzrRLss <strong>Check the breakdown</strong>: if the breakdown frame above the buttons (DIFFICULTY, EXECUTION, T, HD, PENALTY, TOTAL) is <strong>green</strong>, everything is in. <strong>Yellow</strong> means some items are still missing.
+1E34Bt2 <strong>Confirm</strong>: pressing <span class="btn-name">Confirm &amp; Show</span> confirms the score, announces it on the venue display and publishes it to the live scores.
+-vM5XE2 Choose the next athlete.
+NBwgnEK On a wide screen (laptop etc.), the score sheet, input, breakdown and buttons are on the left and the landing map on the right. Even when the score sheet is too long, the input, breakdown and buttons stay at the bottom of the screen. For synchro, the landing table has two trampolines, so scroll the screen to see it (the score sheet and buttons on the left stay put). On narrow screens, the landing map is at the very bottom.
+jo3wiiV Colours of the circles in the list: green = confirmed, blue = card submitted, light red = DNS, yellow frame = confirmed with an incomplete breakdown, <strong>orange dotted = under revision</strong> (<a href="#q-revising">details</a>).
+n1Ri_VJ Button
+Loo8_4V <span class="btn-name">Confirm &amp; Show</span>
+hwYy0K7 Confirm the score and announce it on the venue display (the usual one).
+miB7Tr5 <span class="btn-name">Confirm only</span>
+FA4mdmS Confirm the score without showing it on the venue display. For entering records afterwards, etc.
+pUxHYTo <span class="btn-name">Revise</span>
+QXyZJIO Remove the confirmation so it can be corrected. After correcting, confirm again (<a href="#q-fix-score">details</a>).
+hNs8bID <span class="btn-name">Show again</span>
+Zs42Hyu Show a confirmed score on the venue display again.
+iK2NB70 <span class="btn-name">Calculating</span>
+y_CzRtE Show "Calculating score" for this athlete on the venue display. It changes to the score announcement automatically when confirmed.
+om3CGpt <span class="btn-name">🔍 Inquiry</span>
+aQv5dYn Show "Score inquiry under review" for this athlete on the venue display (<a href="#q-inquiry">details</a>).
+dmwQsJl Import ToF and HD from QIRA. If landing positions are included, a map appears on the right (at the very bottom on narrow screens) (numbers = skill order; colour = HD deduction: green 0, yellow 1, orange 2, red 3; two trampolines for synchro). If the map's orientation does not match what you see, press <span class="btn-name">Flip left/right</span> or <span class="btn-name">Flip up/down</span> on the map (remembered on that device only).
+bL8p8GH <span class="btn-name">Team standings</span>
+FqLbPKn Show the team standings for this athlete's class and gender on the venue display (only for classes with a team event).
+xC9Xtqn <span class="btn-name">🏆 Standings</span>
+bx8s4tg Open the standings in another tab.
+cCoGXsx <span class="btn-name">🚫 DNS</span>
+XiHheao Set this athlete's round as DNS (<a href="#q-dns">details</a>).
+iiqmRNg <span class="btn-name">🗑 Delete score</span>
+ENCrPvd Delete all scores of this athlete's round, including E and D inputs (<a href="#q-wrong-athlete">details</a>).
+we94Nmp <span class="btn-name">🎲 Dummy input</span>
+giWFVyR Enter plausible values for practice. Do not use in a real competition.
+jE4sC9I Valid skills, designated difficulty, penalties
+y-MEek1 <strong>Valid skills</strong>: if a routine ends early, choose the number in "VALID SKILLS" or press the S1–S10 headings above the table. The number on the E judges' screens changes too.
+GTYA-f3 <strong>Designated difficulty</strong>: in classes with designated difficulty, you can change which skills count with the "Designated" marks above the D row (initially as designated on the card).
+65qAJ6Q <strong>Penalties</strong>: choose from "+ Add penalty…" (dress violation, time exceeded, talking, missing special requirement, etc.). Anything not in the list goes in the manual penalty field.
+z_o_DlL <strong>CJP enters D directly</strong>: when the D judges' confirmation does not arrive, you can switch the D row to manual and enter it.
+fHsxl7g Turn on <span class="btn-name">⌨️ H/N/S shortcuts</span> at the top (a setting for that PC's browser only) to use the following keys outside input fields.
+7eAjljN Key
+4_q4WNz Import from HDTS
+iYR9CLu Next athlete
+2-u41Lw <span class="btn-name">Confirm &amp; Show</span>, only when the breakdown is green and not confirmed yet
+cxUhb2f Screen: Judge input → PANEL A/B → E1– (no login needed)
+pEL358r Choose your panel and number, open it and leave it there. When the CJP chooses an athlete, it switches to that athlete automatically.
+SB23yUZ Press the deduction key for each skill. Finally enter the landing deduction.
+-RPPUMW When everything is entered, <span class="btn-name">Confirm</span> appears; press it. To correct after pressing, press it again and correct.
+dw-ksPd When the CJP increases the number of valid skills, the confirmation is removed automatically; enter the missing ones and confirm again.
+RgWkINU Once the CJP confirms the score, that athlete's input can no longer be changed (it can after the CJP presses "Revise").
+0eevVgh While the warm-up timer is running, the time left is shown in the centre of the screen (hide it with <span class="btn-name">Warm-up hidden</span>).
+rdyCMxF Screen: Judge input → PANEL A/B → D (no login needed)
+BBAB5O9 Choose the athlete's round from the list on the left (<span class="btn-name">☰ Athletes</span>).
+ojVQ50o The "Declared" row shows the skills on the competition card. Choose the skills actually performed in the "Performed" row (choose again if a different skill was performed).
+vLyyHXF Press <span class="btn-name">Confirm &amp; Save</span> to send the difficulty to the CJP. To change it, use <span class="btn-name">Revise</span>.
+BwoVz6i <strong>Paper classes</strong>: instead of choosing skills, enter the total difficulty and save.
+1M6crCi <strong>Difficulty caps and minimum</strong>: when exceeded or not reached, a warning appears and the label of the confirm button changes.
+jsyFbVH "⚠ Not declared by athlete" means no competition card was submitted. Choose the skills performed and save.
+mveFjgO After the CJP confirms, it cannot be changed (🔒 Confirmed by CJP). Ask the CJP to press "Revise".
+yJqYA3z Screen: Judge input → PANEL A/B → T / HD (only when HDTS is not used)
+duYDkBW When the CJP chooses an athlete, it switches to that athlete.
+AAF7TWO Enter the measured value and press <span class="btn-name">Send</span>. The input is an integer; the actual value is shown on screen so you can check it.
+gBcPsAs After the CJP confirms, it cannot be sent. Once the CJP presses "Revise", you can enter it again.
+qRPvJB9 Screen: Admin menu → Venue screen control (login required)
+jqM8lJ7 Besides the "Scores" screen shown on CJP confirmation, you can show the following screens. Choose a screen and press <span class="btn-name">Show</span> (<span class="btn-name">Show at venue</span> in the new control screen).
+DJgaMU3 When to use
+jTP4kRR Scores
+issggUG During the competition (the usual one; CJP confirmation switches to it automatically)
+N2DEqWc System logo / competition title
+pXMbxtu Before opening and during breaks. The title can have up to 3 lines with adjustable text and size
+wbUhGOt Shows the class name and the time left full screen. Start / stop with the timer bar at the top
+jZ8qseD Shows the standings of the chosen classes in turn
+XZmzqOI Introduces the chosen athletes in turn (choose by qualifying or final start order)
+eIsybil Shows the final start order (classes saved in Final start order)
+uDsvEgR Shows the competition name and "Award Ceremony"
+o7NVmwk Notice (new control screen)
+pXweRcg Shows up to 3 lines of free text. Frequently used texts can be saved
+scqEUbt Timer (warm-up)
+pMzgOQ2 The timer bar at the top has <span class="btn-name">▶ Start</span>, <span class="btn-name">⏸ Pause</span>, <span class="btn-name">↺ Reset</span>, ±30 s and presets (3–15 min).
+jnY8QNr Turn on <strong>"Overlay on venue display"</strong> to show the time left on every screen as a corner badge or a bar.
+DXe1ax5 With "Repeat" on, it restarts automatically when it reaches 0.
+6DnVVb_ General settings
+kxHOPE8 <strong>Colour theme</strong>: the venue display colours (also applied to the live scores).
+2pHQdiy <strong>Final mode</strong>: the final score screen shows the score large without the rank. The rank is revealed in the standings that follow, when the confirmed athlete slides into place. The slide happens every time a score is confirmed (or confirmed again). Just reopening the display screen does not trigger it.
+uOruL1s <strong>Individual score display</strong>: the seconds of the score animation and until switching to the standings.
+NjLuYL_ <strong>Standings</strong>: athletes per page and seconds per page.
+zPGoO6f Programmes (new control screen)
+W9iVIJt During breaks etc., screens can switch automatically every set number of seconds, e.g. "logo → title → standings …". Arrange items and seconds with <span class="btn-name">+ New programme</span>, save, and choose it when you want to show it. You can also start the warm-up timer at the same time.
+aiLY8wL ℹ️ When the CJP presses <span class="btn-name">Confirm &amp; Show</span>, the display switches to the score screen even if another screen is shown (except displays with "Follow CJP" turned off).
+ibEBAPy Screen: Admin menu → Chief Recorder (login required)
+qCTtja4 The same screen as CJP, but it handles athletes of both PANEL A and B. Actions here <strong>have no effect at all on the E judge screens or the venue display</strong>. Use it to review confirmed records while the competition goes on.
+vkbxj0W Confirming does not show anything on the venue display (same as "Confirm only"). It is reflected in the live scores and the standings.
+n2mdNCd There are no "Show again", "Calculating" or "Team standings" buttons.
+ERBv4m- Athlete information is not sent to QIRA.
+Cqc05gS <strong>Check the number confirmed</strong>: open <span class="scr">Standings</span> in the admin menu; each class shows "confirmed / all". Check that all are confirmed. If "⚠Under revision" appears, <a href="#q-revising">confirm them again</a>.
+lGnbR5M <strong>Check DNS</strong>: make sure athletes who did not compete are set as DNS (<a href="#q-dns">DNS</a>).
+5hm6f7x <strong>Enter the number of finalists</strong>: in the same standings menu, enter the numbers of finalists and reserves per class.
+ee0puSc <strong>Print and post the qualifying standings</strong> (<a href="#ranking-print">next</a>).
+1EWhXuP <strong>Create the final start order</strong> (<a href="#final-order">next</a>).
+zJmWB5Q Screen: Admin menu → Final start order
+brgK2oQ Choose individual/synchro, gender and class. The number of finalists comes from the class settings (can be changed).
+11h06ZD Choose how to decide the order.
+JQoWYhQ Lower-ranked qualifiers perform first (top-ranked last)
+xSHrM1G Draw lots for all finalists
+QZuuaBe 5th place and below drawn first, top 4 drawn last
+kmepw_h Qualifying start order
+meDRTPw Press <span class="btn-name">Check &amp; decide</span> to show the qualifying ranks and the final start order (not saved yet).
+3sACnFc If it is right, <span class="btn-name">Save</span>. It appears in the "Final" lists of CJP and D judges.
+1MEW97o Print it from <span class="scr">Start list</span> below. For synchro, you can also print the <span class="btn-name">📢 Announcement script</span>.
+ifaizCc ⚠️ If qualifying has scores <strong>under revision</strong>, a warning appears at "Check &amp; decide". Scores under revision count as "no score", so an athlete who should reach the final may be left out. Confirm them again in CJP first.
+vuNoEqs Classes with "Final only" have no qualifying, so the registration order is the final start order.
+MJpftwj Once the final start order is saved, the venue's <span class="scr">Final start list</span> screen and the check of final competition cards become available. The deadline for final competition cards is the <a href="#cards">final deadline</a>.
+UybkH2L Screen: Admin menu → Standings
+Ase88oS From each class card, choose the qualifying, final or team standings (opens in a new tab). The versions marked "(ふりがな)" add the kana after each name.
+BFtRWZo If needed, change "Print font size" and "Name column width", then press <span class="btn-name">🖨 Print</span>. To print everything at once, use <span class="btn-name">🖨 Print all classes</span>.
+J9mPooQ ⚠️ If an orange <strong>"N scores have not been confirmed again"</strong> appears at the top of the screen, those scores are not in the table. Confirm them again in CJP before printing. A confirmation also appears when you press the print button (this warning is not printed).
+6GAFsTe Only confirmed scores appear in the table.
+We8v66j Ties are ranked by the <a href="#class-rules">tiebreak</a> settings. If all are equal, the rank is shared.
+nSADiBN To save as PDF, choose "Save as PDF" in the print dialog. The file name includes the class and round.
+XxRh6RB Print the final standings and check the ranks (no "under revision" warning).
+5f5wb54 Show the <span class="btn-name">Award Ceremony</span> screen in the <span class="scr">Venue screen control</span>. To show standings, choose classes with <span class="btn-name">Standings rotation</span>.
+GQDXcED In CJP, choose the athlete's round and press <span class="btn-name">Revise</span>. The confirmation is removed, and the E, D, T and HD judges can also make corrections.
+mT5l8jh Correct the items (ask the E or D judges to correct, CJP corrects ToF, HD or penalties, etc.).
+ik5kzEb Press <span class="btn-name">Confirm &amp; Show</span> again (or <span class="btn-name">Confirm only</span> if not showing at the venue).
+STE634F To correct without stopping the competition, do the same in the <a href="#recorder">Chief Recorder</a> screen; it does not affect the venue display or the E judge screens.
+S_bKZ58 ⚠️ If you press "Revise" and do not confirm again, the score becomes "no score" in the standings etc. Always confirm it again.
+wyhXE_T An "under revision" / "not confirmed again" warning appears
+PBj8t49 Some scores were left with "Revise" pressed in CJP and have not been confirmed again. Until they are, they are <strong>"no score" in the standings, the venue display ranking and the final start order</strong> (the live scores keep the previous confirmed value).
+SjbHpe0 A list appears at the top of the CJP screen. Press an item to move to that athlete. Their circle in the athlete list is an orange dotted line.
+6P3I5Iw Check the contents and confirm again with <span class="btn-name">Confirm &amp; Show</span> or <span class="btn-name">Confirm only</span>.
+Fssl1ue If the score was entered by mistake, delete it with <span class="btn-name">🗑 Delete score</span>.
+r9AYiN0 An athlete without a final start order does not compete in the final, so the CJP screen shows no warning for their final (classes with "Final only" do).
+-P3lyVo The same warning appears on the standings and final start order screens. In the admin standings menu, "⚠Under revision N" appears next to the confirmed count.
+yn2Zf8a There was a score inquiry
+KwmRud0 Choose the athlete in CJP and press <span class="btn-name">🔍 Inquiry</span>. The venue display shows "Score inquiry under review".
+cHPRhdr If the score changes after the review, correct and confirm it following <a href="#q-fix-score">Correct a confirmed score</a>.
+2dVeZJk If it does not change, show the score again with <span class="btn-name">Show again</span>.
+xpQwsf3 The inquiry display disappears automatically when the next score is confirmed.
+cPikFo5 An athlete withdrew (DNS)
+vcVuFiX <strong>During the competition</strong>: choose the athlete's round in CJP and press <span class="btn-name">🚫 DNS</span>. To undo, use <span class="btn-name">Undo DNS</span> (the round's score data is also deleted).
+tlHBCfZ <strong>In bulk or in advance</strong>: in <span class="scr">DNS registration</span> in the admin menu, press each round's button to set or clear it. If a routine with a confirmed score is set to DNS and later cleared, the confirmed score comes back.
+sI6Sevc An athlete who withdraws from only one of two qualifying routines is ranked on the other routine's score (in total-score classes, the withdrawn routine counts as 0). If both are DNS, the standings show "DNS" instead of a rank.
+klTKSB8 Entered or confirmed for the wrong athlete (or round)
+uf7MMdm In CJP, choose the round of the athlete entered by mistake.
+6VM10WK Press <span class="btn-name">🗑 Delete score</span>. All data of that round, including E and D inputs, is deleted, and it also disappears from the live scores.
+GD60jOE Choose the correct athlete's round and enter it again (ask the E and D judges to enter it again too).
+5haKkBe ⚠️ Deleting a score cannot be undone. Check the athlete and round carefully before pressing.
+ra5ljdc HDTS values cannot be fetched, or another athlete's values appear
+7r9n68b "Cannot connect to QIRA": check that QIRA is running and that CJP was opened from <code>http://localhost:3000/</code> (<a href="#hdts">Connect HDTS</a>).
+0pzqXnM "No confirmed data in QIRA": the result has not been confirmed on the QIRA side yet. Check QIRA and press again.
+GClpz4v "The Qira data belongs to 〇〇. It differs from the current athlete, so it was not imported": the QIRA result belongs to another athlete. Check that the athlete is correct, and only if you still want to use it, press <span class="btn-name">Import anyway</span>.
+GwyQyR2 If it really cannot be fetched, press <span class="btn-name">Load</span> for ToF and HD to switch to "Manual", and the CJP enters the values from the QIRA screen directly.
+pnNcoA2 The breakdown frame stays yellow (someone's input is missing)
+Ryn6c6v In the E judge table, look for the row of a judge who has not confirmed, and ask that judge to confirm.
+HX01TzG If D is "Not confirmed", ask the D judge to confirm. If ToF or HD is 0, import it again.
+CqW6Kls If you really cannot wait, you can confirm as it is. The circle in the list gets a yellow frame so you can review it later.
+rILmhz8 E or D judge screens do not switch or respond
+tekcDVm First reload the screen on that device (the browser's reload button). Entered values are not lost.
+wH5iciw Check the panel (A/B) and number at the top of the screen.
+ui2JIZb If "The network connection is slow" appears, check the Wi-Fi.
+ACqomYg If an E judge really cannot enter, the CJP can switch that row of the E table to manual and enter it.
+h546BZ7 The venue display does not change or has stopped
+ftmgKj9 Reload on the venue display PC (<code>F5</code>). Return to full screen with <code>F11</code>.
+OHZQCgr In the new control screen, check that the display is "Connected". If "Follow CJP" is off, score announcements are not shown.
+gmBNMGA The score you want to show can be shown again with the CJP's <span class="btn-name">Show again</span>.
+sUCdyGf Scores do not appear in the live scores, or are old
+86b2yrG Press <span class="btn-name">↻ Refresh</span> on the phone screen.
+i_Z-2Xj If they still do not appear, press <span class="btn-name">Regenerate public data</span> in <span class="scr">Live Scores</span> in the admin menu. Press it while the CJP is not confirming (if a confirmation comes in meanwhile, that routine may show old content).
+J3pxza4 Regenerating also applies athlete names and clubs corrected in screens other than Athletes.
+eZVCCwv Problems with competition cards (not submitted, wrong, after the deadline)
+Sr33Sru <strong>Not submitted</strong>: D judges can choose skills in the "Performed" row and confirm ("⚠ Not declared by athlete" is shown).
+pyOcI6U <strong>Correct after the deadline</strong>: when logged in as an admin, you can correct it from the athlete's entry screen. Or use <span class="scr">Edit DD card directly</span>.
+wC-4YVY <strong>Suspicious changes</strong>: <span class="scr">Card submission history</span> shows when and how it changed.
+Qa7LC3W <strong>A skill is missing from the list</strong>: add it in the <span class="scr">Skill master</span>.
+fYy3927 The internet dropped, or the screen shows "Loading error"
+oH0Ym8y When reconnected, press <span class="btn-name">🔄 Reload</span> on the screen or reload the browser. Confirmed scores are on the server and are not lost.
+AvjAHea If it dropped while the CJP was confirming, check after reconnecting that the athlete's circle is green (confirmed); if not, confirm again.
+3O30c4b <strong>No scores left under revision</strong>: check that no list of scores under revision appears at the top of the chief recorder screen (same screen as CJP). If any remain, confirm them again or delete them.
+6PwUmfQ <strong>Keep the final standings</strong>: keep "Print all classes" on paper and as PDF.
+3G4UBJX <strong>Export the data (backup)</strong>: double-click <code>データ書き出し.bat</code> in the system folder to export the production data to the local <code>backups</code> folder (read only; production does not change).
+DIVKzvS <strong>Clean up test competitions</strong>: delete test competitions used for practice at the bottom of the competition settings.
+JXHuANs ⚠️ The <code>backups</code> folder contains athletes' names etc. Do not give it to others or put it in a public place.
+MVKERK4 Manage access (add helpers)
+_JiBDKE Screen: Competition list → 🔐 Access (shown only to the system administrator)
+4qF4ek_ How it works
+iCLHOVM Role
+XJqgAuv What they can do
+bW_-giu System administrator (1 person)
+ii83Oz_ Everything. Decides users and per-competition access. Only this person can delete competitions.
+Dy91PT- Can edit only the competitions they have access to (everything in that competition: CJP, settings, athletes, standings, etc.). Can also create competitions and edit the skill master. Competitions they create are granted automatically.
+uMbZGt3 People registered under the old system. Until the cleanup is done, they can edit all competitions.
+5xK718j Login uses a Google account. Access is granted to that <strong>email address</strong>.
+IirLzy5 Per-competition access can have an <strong>expiry date</strong> (e.g. for helpers on the day only). After the end of that day, the competition can no longer be edited.
+nvdhL1M These rules are also enforced on the server. Even a tampered screen cannot change competitions without access.
+a5kzShA ① Add helpers
+DvCPjt2 There are two ways.
+vVLRd-K <strong>Register their email address first</strong><br> In the "Users" tab of <span class="scr">Access</span>, press <span class="btn-name">+ Add user</span> and enter their Google account email, name, competitions and expiry. It works even if they have never logged in.
+U_GfGex Have them log in (request)
+kLahXfb Send them the following URL and have them log in with Google. When someone without access logs in, you automatically receive a
+7IsuzTw (their screen shows "Your access request has been sent").
+13mdhWc 📋 Copy URL
+4t2Kveg ℹ️ Google login does not work in LINE's in-app browser. Ask them to open it again in Safari or Chrome.
+h8cYdPp ② Approve requests and choose competitions
+fV3eJoL "N requests" appears on <span class="btn-name">🔐 Access</span> in the competition list (no email or other notification is sent).
+teAmTsG In the "Requests" tab, press <span class="btn-name">Approve (choose competitions)</span>, choose the competitions and expiry, and press <span class="btn-name">Approve</span>.
+LKY5DNq Reject unknown requests with <span class="btn-name">Reject</span>. A rejected person who logs in sees "Not approved".
+SmBEu0e To add competitions later, use <span class="btn-name">+ Competition</span> in the "Users" tab; to add people from the competition side, use <span class="btn-name">+ Person</span> in the "Per competition" tab. Change the expiry with ✎ on the competition tag.
+2TWTqO5 Tell them to "log in again". The competition list shows only the competitions they have access to.
+apL1x88 Remove access, clean up legacy admins
+rq6aLGN Remove one competition only: × on the competition tag.
+XK_nM37 Remove everything: <span class="btn-name">Remove user</span> in the "Users" tab (competitions they created and scores they entered are not deleted).
+q5vJLwj Legacy admins: in the "Legacy admins" tab, either <span class="btn-name">Move to users</span> (choose competitions) or <span class="btn-name">Remove legacy access</span>, one at a time. Their email address appears once they have logged in.
+n7s5vzw The skill master is shared by all competitions and any user can edit it, so who changed which skill, when and how is recorded. See it in <span class="scr">Skill master</span> → <span class="btn-name">🕒 Edit history</span>, and undo wrong changes one by one with <span class="btn-name">Undo</span>.
+ypogUer Tool
+xPiTcGE Skill list and difficulty. Add skills and edit the codes and English names shown at the venue and the display order. After editing, regenerate the <a href="#public-board">live scores</a> to update the public page.
+FZatDFl Enter an athlete name and skills to calculate the difficulty and save as CSV (not submitted).
+gzL9k8W Step through a video frame by frame, mark take-off and landing, and measure the time of flight (ToF). Results can be saved as CSV.
+84jZx2R A screen for judges to see the breakdown of confirmed scores (view only).
+UGBnmm4 Check the connection to QIRA (<a href="#hdts">Connect HDTS</a>).
+3sKaHWz URLs and QR codes for the judge menu, venue display and athlete entry screen.
+cEuctz7 ✓ Copied
+Fmyselu Rule unknown (only 0 and 0.1)
+Av6vVeh Old rule
+8gsuzb0 New rule
+xWKezmr . This routine uses the {0}
+4glybyR This competition mixes the old and new horizontal displacement rules (old rule: {0} routines / new rule: {1} routines{2}). Please check the rule setting in Qira.
+MhrYW87 This competition should use the new horizontal displacement rule (from 1 Nov 2026), but this routine's HDTS data uses the old rule. Please check the rule setting in Qira.
+hX1ohQA There are horizontal displacement deductions not in the {0} ({1}). Please check the rule setting in Qira.
+Y0ErS0D HD Ded. ({0})
+_GSBeSc Show the competition logo only
+WQlQIR_ Show the {0} logo only
+d6aURBl 🏵️ Competition logo
+_WyfcPT Competition logo (Ueyama Cup / Dreamers Cup)

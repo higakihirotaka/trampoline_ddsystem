@@ -37,16 +37,19 @@ console.log(`📡 QIRA proxy → http://${qiraConfig.host}:${qiraConfig.port}`);
 const CORS_HEADERS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
 
 // QIRA プロキシ: ブラウザからのリクエストを QIRA HTTP サーバーに中継
-function proxyToQira(qiraPath, res) {
-    const options = { hostname: qiraConfig.host, port: qiraConfig.port, path: qiraPath, method: 'GET' };
+// body を渡すと POST（JSON）で中継する（/routinemeta に選手情報を送るとき）
+function proxyToQira(qiraPath, res, body = null) {
+    const options = { hostname: qiraConfig.host, port: qiraConfig.port, path: qiraPath, method: body == null ? 'GET' : 'POST' };
+    if (body != null) options.headers = { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) };
     const proxyReq = http.request(options, (proxyRes) => {
-        res.writeHead(proxyRes.statusCode, { 'Content-Type': 'application/json', ...CORS_HEADERS });
+        res.writeHead(proxyRes.statusCode, { 'Content-Type': proxyRes.headers['content-type'] || 'application/json', ...CORS_HEADERS });
         proxyRes.pipe(res);
     });
     proxyReq.on('error', (e) => {
         res.writeHead(503, { 'Content-Type': 'application/json', ...CORS_HEADERS });
         res.end(JSON.stringify({ error: 'QIRA unreachable', detail: e.message }));
     });
+    if (body != null) proxyReq.write(body);
     proxyReq.end();
 }
 
@@ -85,6 +88,13 @@ http.createServer((req, res) => {
     if (pathname === '/api/qira/result') { proxyToQira('/routineresult', res); return; }
     if (pathname === '/api/qira/state')  { proxyToQira('/state',         res); return; }
     if (pathname === '/api/qira/health') { proxyToQira('/health',        res); return; }
+    // 選手情報（演技の情報）を QIRA に送る: POST /api/qira/meta → QIRA の POST /routinemeta
+    if (pathname === '/api/qira/meta' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', c => chunks.push(c));
+        req.on('end', () => proxyToQira('/routinemeta', res, Buffer.concat(chunks).toString('utf8')));
+        return;
+    }
 
     // ---- 静的ファイル ----
     let filePath = path.join(PUBLIC, pathname === '/' ? 'index.html' : pathname);
