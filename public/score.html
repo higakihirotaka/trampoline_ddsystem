@@ -1293,7 +1293,7 @@ function personRow(r, g, phase, idx, leader, rule) {
     ${exp ? `<div class="rt-wrap">
       ${rounds.map(([lb, res], i) => routineCard(lb, res, synchro, phase === 'qual' && i === r.adopted, phase === 'qual' && r.adopted >= 0 && i !== r.adopted)).join('')}
     </div>
-    <button class="more" type="button" data-toggle="${esc(key)}">${open ? '▲ detail' : '▼ detail'}</button>
+    <button class="more" type="button" data-toggle="${esc(key)}" aria-expanded="${open}">${open ? 'Hide ▲' : 'Details ▼'}</button>
     ${open ? `<div class="detail-box">${detailHtml(rounds, synchro, paper, numPre)}</div>` : ''}` : ''}
   </div>`;
 }

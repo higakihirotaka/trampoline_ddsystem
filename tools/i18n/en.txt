@@ -2103,7 +2103,7 @@ _oN_d_g Screen: Admin menu → Live Scores
 XAn0rm2 A live score page that spectators and coaches can see on their phones. No login needed. Scores appear automatically when the CJP confirms them (there is no on/off switch).
 y4XIKEu Copy the "Public page URL" or use <span class="btn-name">Save QR code as image</span> for notices and handouts.
 U6mzCpa When publishing for the first time in a competition, pressing <span class="btn-name">Regenerate public data</span> once makes sure everything is there.
-zRn1NCy Open a score and press <span class="btn-name">▼ detail</span> to see the breakdown per skill. Routines whose landing positions were imported with HDTS also show a trampoline map (where each landing was). Routines without position data do not. Routines confirmed before this map was supported show it after <span class="btn-name">Regenerate public data</span>.
+VOs-wvH Open a score and press <span class="btn-name">Details ▼</span> to see the breakdown per skill. Routines whose landing positions were imported with HDTS also show a trampoline map (where each landing was). Routines without position data do not. Routines confirmed before this map was supported show it after <span class="btn-name">Regenerate public data</span>.
 P12ncD_ The public page is not listed by search engines. Only people who know the URL can see it.
 29ZEWjz Hand out the URL / QR code of the "Shared judge menu" in the <span class="scr">URL generator</span> so that judges can open the <span class="scr">Judge menu</span> on their own devices.
 xP10P01 Judge menu items
