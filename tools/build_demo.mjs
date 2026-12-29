@@ -171,30 +171,6 @@ const patch = (html, { params, dataFile, back = [], usesFirestore = true, edits 
   return showBadge ? html.replace('</body>', badge(langButtons) + '\n</body>') : html;
 };
 
-// CJP の見た目の比較（色分けの4案）の切り替え。?look=0〜4（0 は今の見た目）→ このブラウザに覚えた値 → 0
-const LOOK_SWITCH = `<script>
-(function () {
-  var NAMES = { ja: ['今', '1 色の面', '2 左の帯', '3 札', '4 結果だけ色'], en: ['Now', '1 Zones', '2 Left bars', '3 Tags', '4 Results only'] };
-  var lang = 'en';
-  try { var q = new URLSearchParams(location.search).get('lang'); lang = q === 'ja' || q === 'en' ? q : (localStorage.getItem('demoLang2') === 'ja' ? 'ja' : 'en'); } catch (e) {}
-  var v = new URLSearchParams(location.search).get('look');
-  if (v == null) { try { v = localStorage.getItem('cjpLook'); } catch (e) {} }
-  if (!/^[0-4]$/.test(v || '')) v = '0';
-  var bar = document.createElement('div');
-  bar.id = 'look-switch';
-  bar.innerHTML = '<span>' + (lang === 'ja' ? '見た目' : 'Look') + '</span>' + NAMES[lang].map(function (n, i) { return '<button type="button" data-look="' + i + '">' + n + '</button>'; }).join('');
-  document.body.appendChild(bar);
-  function set(x) {
-    if (x === '0') delete document.documentElement.dataset.look; else document.documentElement.dataset.look = x;
-    try { localStorage.setItem('cjpLook', x); } catch (e) {}
-    var u = new URL(location.href); u.searchParams.set('look', x); history.replaceState(null, '', u);
-    bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === x)); });
-  }
-  bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) set(b.dataset.look); });
-  set(v);
-})();
-</script>`;
-
 const read = f => fs.readFileSync(path.join(PUB, f), 'utf8');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -256,9 +232,9 @@ fs.writeFileSync(path.join(OUT, 'judge_cjp.html'), patch(read('judge_cjp.html'),
     // デモ: Qira（HDTS）は無いので、選手情報を送らない（送れなかった表示も出さない）
     ['    async function sendQiraMeta() {', '    async function sendQiraMeta() {\n        return;   // デモ: Qira は無いので送らない'],
     ['warn: hdChk.warnings });', "warn: hdChk.warnings, note: '（デモ用に作った位置）' });"],
-    // 見た目の比較（色分けの4案。public/demo/cjp_looks.css。手で書いたファイルで、この道具では作らない）: ?look=0〜4 と、右下の切り替え
+    // 見た目の比較（public/demo/cjp_looks.css・cjp_layouts.js。手で書いたファイルで、この道具では作らない）: ?look=0|1|a|b|c と、右下の切り替え
     ['<link rel="stylesheet" href="cjp_panel.css">', '<link rel="stylesheet" href="cjp_panel.css">\n    <link rel="stylesheet" href="cjp_looks.css">'],
-    ['</body>', LOOK_SWITCH + '\n</body>'],
+    ['</body>', '<script src="cjp_layouts.js"></script>\n</body>'],
   ],
   back: [['ranking.html?event=${eventId}', 'index.html#ranking-not-in-demo']],
 }));
