@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>大会画面コントロール</title>
     <link rel="stylesheet" href="style.css">
@@ -40,18 +41,21 @@
         .setting-label strong { display:block; font-size:0.93rem; }
         .setting-label span { font-size:0.78rem; color:var(--text-sub); }
         .setting-control { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+        /* 決勝モードの ON/OFF スイッチ */
+        .fm-switch { position:relative; width:52px; height:28px; flex-shrink:0; }
+        .fm-switch input { opacity:0; width:0; height:0; }
+        .fm-switch .slider { position:absolute; inset:0; background:#b0bec5; border-radius:999px; cursor:pointer; transition:.2s; }
+        .fm-switch .slider::before { content:''; position:absolute; width:22px; height:22px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+        .fm-switch input:checked + .slider { background:#2e7d32; }
+        .fm-switch input:checked + .slider::before { transform:translateX(24px); }
+        .fm-state { font-size:0.8rem; font-weight:800; min-width:2.4em; color:var(--text-sub); }
+        .fm-state.on { color:#2e7d32; }
         input[type="range"] { width:120px; accent-color:var(--accent); }
         .val-box { width:50px; text-align:center; font-size:1.05rem; font-weight:700; border:2px solid #e0e0e0; border-radius:8px; padding:4px; background:#f8fbff; }
         .unit { font-size:0.8rem; color:var(--text-sub); width:22px; }
         .timeline { background:#f8fbff; border-radius:10px; padding:12px 16px; font-size:0.83rem; color:var(--text-sub); margin-top:8px; border:1px solid #e3eaf5; }
         .timeline strong { color:var(--text-main); }
 
-        /* 色テーマ選択スウォッチ */
-        .theme-swatches { display:flex; gap:10px; flex-wrap:wrap; }
-        .theme-swatch { display:flex; align-items:center; gap:8px; padding:8px 18px; border:2px solid #e0e0e0; border-radius:10px; background:#fff; cursor:pointer; font-size:0.88rem; font-weight:700; color:var(--text-sub); transition:0.15s; }
-        .theme-swatch:hover { border-color:#ccc; }
-        .theme-swatch.active { border-color:var(--swatch-color); color:var(--text-main); background:#fafafa; }
-        .theme-swatch .swatch-dot { width:16px; height:16px; border-radius:50%; background:var(--swatch-color); box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--swatch-color); flex-shrink:0; }
         .btn-save { display:block; width:100%; padding:15px; background:var(--green); color:white; border:none; border-radius:12px; font-size:1.0rem; font-weight:700; cursor:pointer; transition:0.2s; margin-top:18px; }
         .btn-save:hover { background:#1b5e20; }
         .btn-save:disabled { background:#aaa; cursor:default; }
@@ -69,6 +73,7 @@
         .current-screen-badge { display:inline-block; padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700; margin-bottom:14px; background:#e3f2fd; color:var(--accent); }
         .screen-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
         .screen-btn { padding:16px 10px; border:2px solid #e0e0e0; background:white; border-radius:14px; cursor:pointer; text-align:center; font-size:0.88rem; font-weight:700; color:var(--text-sub); transition:0.2s; }
+        .screen-btn[hidden] { display:none; }
         .screen-btn .btn-icon { font-size:1.8rem; display:block; margin-bottom:5px; }
         .screen-btn:hover { border-color:var(--accent); color:var(--accent); background:#f0f5ff; }
         /* active = 現在会場に表示中、selected = 選択中（未確定） */
@@ -290,18 +295,23 @@
     <div id="tab-display" class="tab-panel active">
         <div class="section-title">🎨 色テーマ</div>
         <div class="card">
+            <div class="setting-label">
+                <strong>会場ディスプレイの配色</strong>
+                <span>会場ディスプレイ（すべての画面）とリアルタイムスコアの配色です。下の「保存する」で反映します。</span>
+            </div>
+            <div id="theme-swatches"></div><!-- 中身は theme_picker.js が作る -->
+        </div>
+
+        <div class="section-title">🏁 決勝モード</div>
+        <div class="card">
             <div class="setting-row">
                 <div class="setting-label">
-                    <strong>会場ディスプレイの配色</strong>
-                    <span>会場ディスプレイ（すべての画面）の配色を切り替えます</span>
+                    <strong>決勝モード</strong>
+                    <span>ONにすると、決勝の個人スコア画面に順位（RANK）を出さず、得点を中央に大きく出します。順位は、そのあとの順位表で、確定した選手が割り込む演出で初めて分かります。予選の表示は変わりません。「保存」で反映します。</span>
                 </div>
-                <div class="setting-control theme-swatches" id="theme-swatches">
-                    <button type="button" class="theme-swatch active" data-theme="blue" style="--swatch-color:#00f2ff;">
-                        <span class="swatch-dot"></span>青パターン
-                    </button>
-                    <button type="button" class="theme-swatch" data-theme="red" style="--swatch-color:#e63a54;">
-                        <span class="swatch-dot"></span>赤パターン
-                    </button>
+                <div class="setting-control">
+                    <span class="fm-state" id="fm-state">OFF</span>
+                    <label class="fm-switch"><input type="checkbox" id="fm-toggle"><span class="slider"></span></label>
                 </div>
             </div>
         </div>
@@ -377,6 +387,10 @@
                 <button class="screen-btn" data-screen="logo">
                     <span class="btn-icon">💠</span>システムロゴ
                     <span class="btn-sub">D&amp;D System ロゴ</span>
+                </button>
+                <button class="screen-btn" data-screen="cuplogo" id="screen-btn-cuplogo" hidden>
+                    <span class="btn-icon">🏵️</span>大会ロゴ
+                    <span class="btn-sub" id="screen-btn-cuplogo-sub">大会ロゴだけを表示</span>
                 </button>
                 <button class="screen-btn" data-screen="title">
                     <span class="btn-icon">🏟️</span>大会タイトル
@@ -554,8 +568,10 @@
 
 <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, setDoc, getDocs, collection, updateDoc as fsUpdateDoc, onSnapshot as fsOnSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, getDoc, setDoc, getDocs, collection, updateDoc as fsUpdateDoc, onSnapshot as fsOnSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { ensureAdmin, logout } from "./auth.js";
+    import { boardSyncTheme } from "./board_client.js";   // 色テーマをリアルタイムスコアの公開データにも書く（失敗しても保存は止めない）
+    import { renderThemePicker, markTheme, themeIdOf } from "./theme_picker.js";   // 色テーマの一覧と選ぶ欄
     import { liveFirestore } from "./live_doc.js";
     // 大会ドキュメントの読み書きを、分割（live_doc.js）に対応させる。既定（dual）では、従来どおり書き、live にも写す
     const liveFs = liveFirestore({ doc, getDoc, setDoc, updateDoc: fsUpdateDoc, onSnapshot: fsOnSnapshot, serverTimestamp }, db);
@@ -591,12 +607,16 @@
 
     // 色テーマ（スライダー類とは別枠。selectedColorThemeを readDispSettings() で拾う）
     let selectedColorTheme = 'blue';
-    document.querySelectorAll('.theme-swatch').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedColorTheme = btn.dataset.theme;
-            document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b === btn));
-        });
-    });
+    const themeBox = document.getElementById('theme-swatches');
+    renderThemePicker(themeBox, id => { selectedColorTheme = id; });
+
+    // 決勝モード（ON/OFF）。readDispSettings() で拾い、「保存」で displaySettings.finalMode に書く
+    function setFinalModeUI(on) {
+        const t = document.getElementById('fm-toggle'), st = document.getElementById('fm-state');
+        if (!t || !st) return;
+        t.checked = on; st.textContent = on ? 'ON' : 'OFF'; st.classList.toggle('on', on);
+    }
+    document.getElementById('fm-toggle')?.addEventListener('change', e => setFinalModeUI(e.target.checked));
 
     function updateTimeline() {
         const a = Number(document.getElementById('val-animTotalSec').value);
@@ -613,6 +633,14 @@
     });
     updateTimeline();
 
+    // 大会ロゴ画面のボタン: 保存した色テーマが上山杯・ドリーマーズカップのときだけ出す（会場ディスプレイは保存した色テーマで描くため）
+    const CUP_LOGO_NAMES = { ueyama: '上山杯', dreamers: 'ドリーマーズカップ' };
+    function setCupLogoButton(theme) {
+        const btn = document.getElementById('screen-btn-cuplogo'), name = CUP_LOGO_NAMES[themeIdOf(theme)];
+        if (!btn) return;
+        btn.hidden = !name;
+        if (name) document.getElementById('screen-btn-cuplogo-sub').textContent = `${name}のロゴだけを表示`;
+    }
     function applyDispToUI(s) {
         DISP_KEYS.forEach(k => {
             const v = s[k] ?? DISP_DEF[k];
@@ -621,11 +649,13 @@
             if (r) r.value = v; if (i) i.value = v;
         });
         updateTimeline();
-        selectedColorTheme = s.colorTheme === 'red' ? 'red' : 'blue';
-        document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === selectedColorTheme));
+        selectedColorTheme = themeIdOf(s.colorTheme);
+        setFinalModeUI(s.finalMode === true);
+        markTheme(themeBox, selectedColorTheme);
+        setCupLogoButton(s.colorTheme);
     }
     function readDispSettings() {
-        const o = { colorTheme: selectedColorTheme };
+        const o = { colorTheme: selectedColorTheme, finalMode: document.getElementById('fm-toggle').checked };
         DISP_KEYS.forEach(k => { o[k] = Number(document.getElementById(`val-${k}`).value); });
         return o;
     }
@@ -633,10 +663,16 @@
     document.getElementById('save-settings-btn').addEventListener('click', async () => {
         const btn = document.getElementById('save-settings-btn');
         const st  = document.getElementById('save-settings-status');
-        btn.disabled = true; st.textContent = '保存中...'; st.style.color = '#888';
+        btn.disabled = true; st.textContent = '保存中...'; st.dataset.saveStamp = ''; st.style.color = '#888';
         try {
-            await updateDoc(doc(db,'tournaments',eventId), { displaySettings: readDispSettings() });
+            const ds = readDispSettings();
+            await updateDoc(doc(db,'tournaments',eventId), { displaySettings: ds });
             st.textContent = '✅ 保存しました'; st.style.color = '#2e7d32';
+            const stamp = st.dataset.saveStamp = String(Date.now());   // 英語表示では画面の文字が英語に変わるので、文字ではなくこの印で、この保存の表示のままか見分ける
+            // リアルタイムスコアの公開データにも色テーマを書く（公開データがまだ無い大会では何もしない）
+            boardSyncTheme({ eventId, colorTheme: ds.colorTheme }).then(ok => {
+                if (ok === true && st.dataset.saveStamp === stamp) st.textContent = '✅ 保存しました（リアルタイムスコアの色テーマにも反映）';
+            });
         } catch(e) { st.textContent = `❌ ${e.message}`; st.style.color = '#c62828'; }
         finally { btn.disabled = false; }
     });
@@ -664,7 +700,7 @@
 
     const SCREEN_LABELS = {
         score:'📊 スコア表示中', logo:'💠 システムロゴ画面',
-        title:'🏟️ 大会タイトル画面',
+        title:'🏟️ 大会タイトル画面', cuplogo:'🏵️ 大会ロゴ画面',
         ceremony:'🏅 表彰式画面', warmup:'🏃 会場練習画面',
         carousel:'🔄 巡回表示中',
         intro:'👤 選手紹介中',

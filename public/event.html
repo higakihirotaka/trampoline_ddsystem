@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>選手一覧 - トランポリン大会システム</title>
     <!-- LINE等のリンクプレビュー用。無いと本文の断片がそのまま表示されてしまうため明示的に指定する -->
@@ -130,7 +131,7 @@
 
 <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, getDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { getSkills } from "./cache.js";
     // auth.js（Firebase Authの重いSDK本体を含む）は、選手が普段見るこのページでは
     // 静的importしない。以前は静的importしており、スマホ等でauth.js側の読み込みが
@@ -475,7 +476,12 @@
         try {
             // 済/未は選手ドキュメントの submissions.{round} フラグを見るので、athletes サブコレクション
             // （選手数分。最大でも submissions コレクションより小さい）だけ再取得すれば済む。
-            const snap = await getDocs(collection(db, "tournaments", eventId, "athletes"));
+            // 大会ドキュメントも読み直し、開いたままの画面の締め切り表示を最新にする。
+            const [tourSnap, snap] = await Promise.all([
+                getDoc(doc(db, "tournaments", eventId)),
+                getDocs(collection(db, "tournaments", eventId, "athletes"))
+            ]);
+            if (tourSnap.exists()) { liveTour = tourSnap.data(); startGlobalTimers(liveTour); }
             const freshAthletes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
             freshAthletes.forEach(ath => {
                 ['pre1','pre2','pre3','final'].forEach(round => {

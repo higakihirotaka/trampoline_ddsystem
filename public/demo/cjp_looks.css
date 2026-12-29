@@ -1,0 +1,61 @@
+/*
+ * CJP 画面の色の比較用（デモだけ。本物の judge_cjp.html は読み込まない）。切り替えは cjp_layouts.js（デモの右下）。
+ * 配置は今のまま。「1 色の面」（まとまりごとに1色: 見出しの帯・列見出し・左端の見出しのセル・セルの地）の系統で、色の組み合わせだけ変える。
+ *   html[data-colors="1"] 水色・紫・青緑 / "2" 水色・紫・灰 / "3" 灰・紫・青緑 / "4" 青緑・藍・灰（E・D・HDTS の順）
+ * 各色は 5 段: 濃（線）/ -dk 濃い文字 / -tint セルの地（ごく薄く）/ -mid 帯の地・左端のセル / -hi 黒地の合計帯のラベル
+ * 3 色は、色覚の違い（1型・2型・3型）の見え方でも、濃の色どうしがある程度離れるように選んだ（OKLab の差を計算。1 の水色と青緑は 3型で近い）。
+ *
+ * すでに意味が決まっている色は、そのまま残す:
+ *   緑 = E の中央値・D の確定・合計・「そろった」、青/赤 = E の外れ値、黄 = D の重複、オレンジ = 手動入力、赤 = ペナルティ・D の食い違い
+ * E の地は白に近い #f5fbff にとどめる（「甘い外れ値」の青 #bfdbfe が埋もれないように）。
+ * D の地は、確定しても紫のまま。確定は「確定」バッジと、左端の見出しのセルの緑で分かるようにする。
+ */
+html[data-colors] {
+    --e: #0284c7; --e-dk: #075985; --e-tint: #f5fbff; --e-mid: #e0f2fe; --e-hi: #7dd3fc;
+    --d: #7c3aed; --d-dk: #5b21b6; --d-tint: #faf7ff; --d-mid: #ede9fe; --d-hi: #c4b5fd;
+    --h: #0d9488; --h-dk: #115e59; --h-tint: #f0fdfa; --h-mid: #ccfbf1; --h-hi: #5eead4;
+}
+/* 2: HDTS を灰（石の色）に。青緑が「緑 = 中央値・確定」と近いのをやめ、機械の値は落ち着いた色に */
+html[data-colors="2"], html[data-colors="4"] {
+    --h: #78716c; --h-dk: #44403c; --h-tint: #fafaf9; --h-mid: #e7e5e4; --h-hi: #d6d3d1;
+}
+/* 3: E を灰（青みの灰）に。E の外れ値の薄い青・薄い赤がいちばん目立つ。色が付くのは D と HDTS だけ */
+html[data-colors="3"] {
+    --e: #475569; --e-dk: #1e293b; --e-tint: #f8fafc; --e-mid: #e2e8f0; --e-hi: #cbd5e1;
+}
+/* 4: E を青緑寄りの水色、D を藍に、HDTS は 2 と同じ灰 */
+html[data-colors="4"] {
+    --e: #0891b2; --e-dk: #155e75; --e-tint: #f3fbfd; --e-mid: #cffafe; --e-hi: #67e8f9;
+    --d: #4f46e5; --d-dk: #3730a3; --d-tint: #f7f7ff; --d-mid: #e0e7ff; --d-hi: #a5b4fc;
+}
+
+/* ================= 1 色の面（Gemini の色分け案1「テーマカラー・ゾーン」） =================
+   見出しの帯を太く・濃くし、列見出しと各行の左端の見出しのセルにも同じ色。E・D のセルの地をうっすら色付け。
+   まとまりの間に白いすき間をあける。下の合計は、ラベルの色と上の線で、表のまとまりと結ぶ */
+html[data-colors] .section-head th { font-size: 0.72rem !important; padding: 6px 14px 5px 16px !important; letter-spacing: 0.14em !important; }
+html[data-colors] .e-section-head th { background: var(--e-mid) !important; color: var(--e-dk) !important; border-bottom: 2px solid var(--e) !important; box-shadow: inset 6px 0 0 0 var(--e) !important; }
+html[data-colors] .d-section-head th { background: var(--d-mid) !important; color: var(--d-dk) !important; border-bottom: 2px solid var(--d) !important; box-shadow: inset 6px 0 0 0 var(--d) !important; border-top: 12px solid var(--card-bg) !important; }
+html[data-colors] .hdts-section-head th { background: var(--h-mid) !important; color: var(--h-dk) !important; border-bottom: 2px solid var(--h) !important; box-shadow: inset 6px 0 0 0 var(--h) !important; border-top: 12px solid var(--card-bg) !important; }
+html[data-colors] .monitor-table thead tr:nth-child(2) th { background: var(--e-dk); border-color: var(--e-dk); color: var(--e-mid); }
+html[data-colors] #judge-rows td.val-filled, html[data-colors] #judge-rows tr:not(.middle-row) td:not([class]) { background: var(--e-tint); }
+html[data-colors] #judge-rows tr:not(.middle-row) > td:first-child { background: var(--e-mid); color: var(--e-dk); font-weight: 800; box-shadow: inset 4px 0 0 var(--e); }
+html[data-colors] .d-info-row th:not(.d-dup):not(.d-mismatch):not(.cell-blank):not(.toggle-col):not(.d-manual-cell):not(.dsg-on) { background: var(--d-tint) !important; color: var(--d-dk); }
+html[data-colors] #skill-symbols-row th.skill-header:not(.d-dup):not(.d-mismatch) { background: var(--d-mid) !important; color: var(--d-dk) !important; }
+html[data-colors] .d-info-row:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { background: var(--d-mid) !important; color: var(--d-dk) !important; font-weight: 800 !important; box-shadow: inset 4px 0 0 var(--d); }
+html[data-colors] .d-info-row.d-confirmed:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { background: #dcfce7 !important; color: #047857 !important; box-shadow: inset 4px 0 0 #059669; }
+html[data-colors] .hdts-row > th:first-child { background: var(--h-mid) !important; box-shadow: inset 4px 0 0 var(--h); font-weight: 800; }
+html[data-colors] .score-box { border-top: 3px solid transparent; padding-top: 6px; }
+html[data-colors] .score-box:nth-child(1) { border-top-color: var(--d); }
+html[data-colors] .score-box:nth-child(2) { border-top-color: var(--e); }
+html[data-colors] .score-box:nth-child(3), html[data-colors] .score-box:nth-child(4) { border-top-color: var(--h); }
+html[data-colors] .score-box:nth-child(1) label { color: var(--d-hi); }
+html[data-colors] .score-box:nth-child(2) label { color: var(--e-hi); }
+html[data-colors] .score-box:nth-child(3) label, html[data-colors] .score-box:nth-child(4) label { color: var(--h-hi); }
+html[data-colors] .input-card:nth-child(2), html[data-colors] .input-card:nth-child(3) { border-top: 3px solid var(--h); }
+
+/* ---- 見た目の切り替え（デモの右下） ---- */
+#look-switch { position: fixed; right: 10px; bottom: 10px; z-index: 2147483000; display: flex; align-items: center; gap: 4px; font: 600 12px/1.2 system-ui, 'Noto Sans JP', sans-serif;
+    background: rgba(17,24,39,.9); color: #fff; border-radius: 999px; padding: 5px 6px 5px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+#look-switch span { margin-right: 4px; color: #cbd5e1; }
+#look-switch button { font: inherit; font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid #64748b; background: transparent; color: #e2e8f0; cursor: pointer; }
+#look-switch button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; }

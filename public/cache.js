@@ -10,7 +10,7 @@
  */
 import { db } from "./firebase-config.js";
 import { doc, getDoc, getDocs, collection }
-    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { liveFirestore } from "./live_doc.js";
 
 // 大会ドキュメントの取得は、分割（live_doc.js）に対応させる。既定（dual）では、従来と同じ（tournaments/{id} だけを読む）
@@ -48,13 +48,16 @@ function ssDel(key) {
 /**
  * tournaments/{eventId} ドキュメントを取得（キャッシュあり）
  * @param {string} eventId
+ * @param {{fresh?: boolean}} [opts]  fresh: true ならキャッシュを使わず読み直す（キャッシュも新しくなる）
  * @returns {Object|null}  data オブジェクト。存在しない場合は null。
  */
-export async function getTournament(eventId) {
+export async function getTournament(eventId, { fresh = false } = {}) {
     const key = `tour:${eventId}`;
-    if (_mem.has(key)) return _mem.get(key);
-    const ss = ssGet(key);
-    if (ss !== undefined) { _mem.set(key, ss); return ss; }
+    if (!fresh) {
+        if (_mem.has(key)) return _mem.get(key);
+        const ss = ssGet(key);
+        if (ss !== undefined) { _mem.set(key, ss); return ss; }
+    }
 
     const data = await _live.getTournamentMerged(eventId);   // 存在しない場合は null
     _mem.set(key, data);

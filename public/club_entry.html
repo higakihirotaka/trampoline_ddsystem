@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>競技カード入力 - トランポリン大会システム</title>
     <!-- LINE等のリンクプレビュー用。無いと本文の断片がそのまま表示されてしまうため明示的に指定する -->
@@ -85,7 +86,7 @@
 
 <script type="module">
     import { db } from "./firebase-config.js";
-    import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
     const params  = new URLSearchParams(location.search);
     const eventId = params.get('event');

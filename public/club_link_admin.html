@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>所属別入力リンク - Trampoline System</title>
     <style>
@@ -106,7 +107,7 @@
     import {
         doc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch,
         collection, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
     import { ensureAdmin, logout } from "./auth.js";
     import { getTournament, getAthletes } from "./cache.js";
 
