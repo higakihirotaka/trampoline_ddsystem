@@ -90,13 +90,7 @@ html[data-colors] .input-card:nth-child(2), html[data-colors] .input-card:nth-ch
 .flow-step[data-s="ready"] :is(.fs-tag, .fs-name, .fs-state) { color: #fff; }
 .flow-step[data-s="ready"] .fs-icon { background: #fff; color: #059669; }
 
-/* ---- 選手一覧を、左から出てくる引き出しにする（A・C）---- */
-:root:is([data-look="a"], [data-look="c"]) .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 1000; width: 320px !important; transform: translateX(-105%); transition: transform 0.2s; box-shadow: 6px 0 28px rgba(0,0,0,0.35); }
-:root.drawer-open .sidebar { transform: none; }
-.drawer-shade { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 999; }
-:root.drawer-open .drawer-shade { display: block; }
-.drawer-btn { flex: none; font: inherit; font-size: 0.85rem; font-weight: 800; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; }
-.drawer-btn:hover { background: #e2e8f0; }
+/* ---- 選手の前・次のボタン（A・B・C）---- */
 .ath-nav { display: flex; gap: 4px; flex: none; }
 .ath-nav-btn { font: inherit; font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; }
 .ath-nav-btn:hover { background: #eff6ff; border-color: var(--accent); }
@@ -137,17 +131,7 @@ html[data-look="b"] .ops-col .action-row::after { display: none; }
 html[data-look="b"] .ops-col .btn-action { grid-column: auto !important; height: auto !important; padding: 8px 4px !important; font-size: 0.85rem !important; margin: 0 !important; }
 html[data-look="b"] .ops-col #btn-confirm { grid-column: 1 / -1 !important; padding: 14px 4px !important; font-size: 1.2rem !important; }
 
-/* ================= C タブ: 上に選手の並び、状態のボタンがタブ ================= */
-.ath-queue { display: flex; gap: 10px; align-items: stretch; padding: 6px 14px; background: #e2e8f0; border-bottom: 1px solid #cbd5e1; flex-shrink: 0; }
-.ath-queue .q-list { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; }
-.q-card { flex: 0 0 150px; padding: 4px 10px; border-radius: 10px; background: #fff; border: 2px solid transparent; cursor: pointer; min-width: 0; }
-.q-card:hover { border-color: #93c5fd; }
-.q-card.q-cur { border-color: var(--accent); background: #eff6ff; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
-.q-card.q-past { opacity: 0.6; }
-.q-name { font-weight: 800; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.q-club { font-size: 0.66rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.q-dots { display: flex; gap: 3px; margin-top: 3px; }
-.q-dots .r-dot { width: auto; min-width: 22px; height: 18px; font-size: 0.6rem; }
+/* ================= C タブ: 状態のボタンがタブ ================= */
 html[data-look="c"] .flow-steps.tabs { gap: 5px; border-bottom: 3px solid #cbd5e1; padding-bottom: 6px; }
 html[data-look="c"] .flow-steps.tabs .flow-step { border-radius: 10px; }
 html[data-look="c"] .flow-steps.tabs .flow-step[aria-selected="true"] { box-shadow: 0 0 0 3px var(--k), 0 4px 10px rgba(0,0,0,0.15); transform: translateY(-1px); }

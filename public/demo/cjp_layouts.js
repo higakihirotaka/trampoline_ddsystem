@@ -157,7 +157,6 @@
       document.querySelectorAll('.sec-state').forEach(function (x) {
         var s = st[x.dataset.stateFor]; x.dataset.s = s.s; x.textContent = (ICON[s.s] || '') + ' ' + s.t;
       });
-      if (look === 'c') updateQueue();
     });
   }
   function watch() {
@@ -188,28 +187,13 @@
     box.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) goRel(+b.dataset.go); });
     return box;
   }
-  // 選手一覧を、左から出てくる引き出しにする（A・C）
-  function makeDrawer() {
-    var btn = el('button', 'drawer-btn', '☰ ' + L('選手一覧', 'Athletes'));
-    btn.type = 'button';
-    var shade = el('div', 'drawer-shade');
-    document.body.appendChild(shade);
-    var toggle = function (on) { root.classList.toggle('drawer-open', on); };
-    btn.addEventListener('click', function () { toggle(!root.classList.contains('drawer-open')); });
-    shade.addEventListener('click', function () { toggle(false); });
-    $('sidebar-list').addEventListener('click', function (e) { if (e.target.closest('.r-dot')) setTimeout(function () { toggle(false); }, 150); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
-    return btn;
-  }
-
   var banner = document.querySelector('.athlete-banner');
   var ops = document.querySelector('.cjp-ops');
   var map = $('landing-map');
   var main = document.querySelector('.main-content');
 
-  // ================= A 流れ: 上に「E → D → HDTS → P → 確定」の順の状態、下に合計と確定ボタン。選手一覧は引き出し =================
+  // ================= A 流れ: 上に「E → D → HDTS → P → 確定」の順の状態、下に合計と確定ボタン =================
   if (look === 'a') {
-    banner.insertBefore(makeDrawer(), banner.firstChild);
     banner.querySelector('.ath-id').after(navButtons());
     banner.after(makeSteps(['e', 'd', 'h', 'p', 'c'], 'big'));
     // 合計の帯と、確定ボタンを横に並べる
@@ -234,36 +218,9 @@
     banner.querySelector('.ath-id').after(navButtons());
   }
 
-  // ================= C タブ: 上に選手の並び（前後の選手）、状態のボタンがそのままタブ。表は1枚ずつ大きく =================
-  var queue;
-  function updateQueue() {
-    if (!queue) return;
-    var rs = rowsOfList(), cur = curDot();
-    var i = cur ? rs.indexOf(cur.closest('.athlete-row')) : 0;
-    if (i < 0) i = 0;
-    var from = Math.max(0, Math.min(i - 2, rs.length - 8)), to = Math.min(rs.length, from + 8);   // 今の選手の前を2人。最後のほうでは、前を多めに
-    var html = '';
-    for (var k = from; k < to; k++) {
-      var r = rs[k];
-      var name = r.querySelector('.ath-name-text'), club = r.querySelector('.ath-club-text'), dots = r.querySelector('.round-box');
-      var dotsHtml = dots ? dots.innerHTML.replace(/ data-aid="[^"]*"| data-rid="[^"]*"/g, '') : '';
-      html += '<div class="q-card' + (k === i ? ' q-cur' : (k < i ? ' q-past' : '')) + '" data-idx="' + k + '">' +
-        '<div class="q-name">' + (name ? name.innerHTML : '') + '</div><div class="q-club">' + (club ? club.textContent : '') + '</div>' +
-        '<div class="q-dots">' + dotsHtml + '</div></div>';
-    }
-    if (queue.dataset.html !== html) { queue.dataset.html = html; queue.querySelector('.q-list').innerHTML = html; }
-  }
+  // ================= C タブ: 状態のボタンがそのままタブ。表は1枚ずつ大きく =================
   if (look === 'c') {
-    queue = el('div', 'ath-queue', '<div class="q-list"></div>');
-    queue.querySelector('.q-list').addEventListener('click', function (e) {
-      if (e.target.closest('.r-dot')) return;   // 印（R1・F など）を押したときは、その印の動き（その選手・ラウンドへ）
-      var c = e.target.closest('.q-card'); if (!c) return;
-      var rs = rowsOfList(), cur = curDot(), r = rs[+c.dataset.idx]; if (!r) return;
-      var dot = (cur && r.querySelector('.r-dot[data-rid="' + cur.dataset.rid + '"]')) || r.querySelector('.r-dot');
-      if (dot) dot.click();
-    });
-    queue.insertBefore(makeDrawer(), queue.firstChild);
-    document.querySelector('.top-bar').after(queue);
+    banner.querySelector('.ath-id').after(navButtons());
     var tabs = makeSteps(['e', 'd', 'h', 'p', 'c'], 'tabs');
     tabs.setAttribute('role', 'tablist');
     left.insertBefore(tabs, left.firstChild);
