@@ -1,0 +1,113 @@
+/*
+ * CJP 画面の見た目の比較用（デモだけ。本物の judge_cjp.html は読み込まない）。
+ * html[data-look="1"〜"4"] のときだけ効く。0（または無し）は今の見た目。切り替えはデモの右下の「見た目」。
+ *
+ * 色の役割（4案で共通）: E = 水色系、D = 紫系、HDTS（T・HD）= 青緑系。
+ * すでに意味が決まっている色は、そのまま残す:
+ *   緑 = E の中央値・D の確定・合計、青/赤 = E の外れ値、黄 = D の重複、オレンジ = 手動入力、赤 = ペナルティ・D の食い違い
+ * E の地色を付ける案では、「甘い外れ値」の青（#bfdbfe）が地の水色に埋もれないよう、地は白に近い #f5fbff にとどめる。
+ * D の地色を付ける案では、確定しても紫のまま。確定は「確定」バッジと、左端の見出しのセルの緑で分かるようにする。
+ */
+html[data-look] {
+    --e: #0284c7; --e-dk: #075985; --e-tint: #f5fbff; --e-mid: #e0f2fe; --e-hi: #7dd3fc;
+    --d: #7c3aed; --d-dk: #5b21b6; --d-tint: #faf7ff; --d-mid: #ede9fe; --d-hi: #c4b5fd;
+    --h: #0d9488; --h-dk: #115e59; --h-tint: #f0fdfa; --h-mid: #ccfbf1; --h-hi: #5eead4;
+}
+
+/* ================= 案1: 色の面で分ける（Gemini 案1「テーマカラー・ゾーン」） =================
+   見出しの帯を太く・濃くし、列見出しと各行の左端の見出しのセルにも同じ色。E・D のセルの地をうっすら色付け。
+   まとまりの間に白いすき間をあける。下の合計は、ラベルの色と上の線で、表のまとまりと結ぶ */
+html[data-look="1"] .section-head th { font-size: 0.72rem !important; padding: 6px 14px 5px 16px !important; letter-spacing: 0.14em !important; }
+html[data-look="1"] .e-section-head th { background: var(--e-mid) !important; color: var(--e-dk) !important; border-bottom: 2px solid var(--e) !important; box-shadow: inset 6px 0 0 0 var(--e) !important; }
+html[data-look="1"] .d-section-head th { background: var(--d-mid) !important; color: var(--d-dk) !important; border-bottom: 2px solid var(--d) !important; box-shadow: inset 6px 0 0 0 var(--d) !important; border-top: 12px solid var(--card-bg) !important; }
+html[data-look="1"] .hdts-section-head th { background: var(--h-mid) !important; color: var(--h-dk) !important; border-bottom: 2px solid var(--h) !important; box-shadow: inset 6px 0 0 0 var(--h) !important; border-top: 12px solid var(--card-bg) !important; }
+html[data-look="1"] .monitor-table thead tr:nth-child(2) th { background: var(--e-dk); border-color: var(--e-dk); color: #e0f2fe; }
+html[data-look="1"] #judge-rows td.val-filled, html[data-look="1"] #judge-rows tr:not(.middle-row) td:not([class]) { background: var(--e-tint); }
+html[data-look="1"] #judge-rows tr:not(.middle-row) > td:first-child { background: var(--e-mid); color: var(--e-dk); font-weight: 800; box-shadow: inset 4px 0 0 var(--e); }
+html[data-look="1"] .d-info-row th:not(.d-dup):not(.d-mismatch):not(.cell-blank):not(.toggle-col):not(.d-manual-cell):not(.dsg-on) { background: var(--d-tint) !important; color: #3b0764; }
+html[data-look="1"] #skill-symbols-row th.skill-header:not(.d-dup):not(.d-mismatch) { background: var(--d-mid) !important; color: var(--d-dk) !important; }
+html[data-look="1"] .d-info-row:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { background: var(--d-mid) !important; color: var(--d-dk) !important; font-weight: 800 !important; box-shadow: inset 4px 0 0 var(--d); }
+html[data-look="1"] .d-info-row.d-confirmed:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { background: #dcfce7 !important; color: #047857 !important; box-shadow: inset 4px 0 0 #059669; }
+html[data-look="1"] .hdts-row > th:first-child { background: var(--h-mid) !important; box-shadow: inset 4px 0 0 var(--h); font-weight: 800; }
+html[data-look="1"] .score-box { border-top: 3px solid transparent; padding-top: 6px; }
+html[data-look="1"] .score-box:nth-child(1) { border-top-color: var(--d); }
+html[data-look="1"] .score-box:nth-child(2) { border-top-color: var(--e); }
+html[data-look="1"] .score-box:nth-child(3), html[data-look="1"] .score-box:nth-child(4) { border-top-color: var(--h); }
+html[data-look="1"] .score-box:nth-child(1) label { color: var(--d-hi); }
+html[data-look="1"] .score-box:nth-child(2) label { color: var(--e-hi); }
+html[data-look="1"] .score-box:nth-child(3) label, html[data-look="1"] .score-box:nth-child(4) label { color: var(--h-hi); }
+html[data-look="1"] .input-card:nth-child(2), html[data-look="1"] .input-card:nth-child(3) { border-top: 3px solid var(--h); }
+
+/* ================= 案2: 左の太い帯で分ける（Gemini 案2「左ボーダー徹底」） =================
+   表の中の色は今のまま。各まとまりの、すべての行の左端に太い色の帯を通す（まとまりの高さぶん続いて見えるよう、行のすき間を詰める）。
+   左端の見出しのセルの文字も同じ色。下の合計は、ラベルの前に色の丸（ランプ） */
+html[data-look="2"] .monitor-table { border-spacing: 2px 1px; }
+html[data-look="2"] .section-head th { font-size: 0.68rem !important; }
+html[data-look="2"] .e-section-head th { box-shadow: inset 10px 0 0 0 var(--e) !important; padding-left: 22px !important; }
+html[data-look="2"] .d-section-head th { box-shadow: inset 10px 0 0 0 var(--d) !important; padding-left: 22px !important; border-top: 10px solid var(--card-bg) !important; }
+html[data-look="2"] .hdts-section-head th { box-shadow: inset 10px 0 0 0 var(--h) !important; padding-left: 22px !important; border-top: 10px solid var(--card-bg) !important; }
+html[data-look="2"] .monitor-table thead tr:nth-child(2) > th:first-child,
+html[data-look="2"] #judge-rows tr > td:first-child { box-shadow: inset 10px 0 0 var(--e); padding-left: 14px; }
+html[data-look="2"] #judge-rows tr:not(.middle-row) > td:first-child { color: var(--e-dk); font-weight: 800; }
+html[data-look="2"] .d-info-row:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { box-shadow: inset 10px 0 0 var(--d) !important; padding-left: 14px; color: var(--d-dk) !important; font-weight: 800 !important; }
+html[data-look="2"] .hdts-row > th:first-child { box-shadow: inset 10px 0 0 var(--h) !important; padding-left: 14px; font-weight: 800; }
+html[data-look="2"] .score-box label::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: transparent; }
+html[data-look="2"] .score-box:nth-child(1) label::before { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+html[data-look="2"] .score-box:nth-child(2) label::before { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+html[data-look="2"] .score-box:nth-child(3) label::before, html[data-look="2"] .score-box:nth-child(4) label::before { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+html[data-look="2"] .score-box:nth-child(n+1) label { color: rgba(255,255,255,0.6); }
+
+/* ================= 案3: タグ（札）で分ける（Gemini 案3「マトリクス・タイポグラフィ」） =================
+   セルはすべて白のまま。見出しの帯を白地＋色の下線＋大きめの文字にし、左に色の札。
+   左端の見出しのセル（E1〜E4・申請・実施・DD・ToF・HD）を、まとまりの色の札（白い文字）にする。下の合計は、色の枠で囲む */
+html[data-look="3"] .section-head th { background: var(--card-bg) !important; font-size: 0.8rem !important; letter-spacing: 0.12em !important; padding: 8px 14px 4px 12px !important; box-shadow: none !important; }
+html[data-look="3"] .section-head th::before { content: ''; display: inline-block; width: 26px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+html[data-look="3"] .e-section-head th { color: var(--e-dk) !important; border-bottom: 3px solid var(--e) !important; }
+html[data-look="3"] .e-section-head th::before { background: var(--e); }
+html[data-look="3"] .d-section-head th { color: var(--d-dk) !important; border-bottom: 3px solid var(--d) !important; border-top: 10px solid var(--card-bg) !important; }
+html[data-look="3"] .d-section-head th::before { background: var(--d); }
+html[data-look="3"] .hdts-section-head th { color: var(--h-dk) !important; border-bottom: 3px solid var(--h) !important; border-top: 10px solid var(--card-bg) !important; }
+html[data-look="3"] .hdts-section-head th::before { background: var(--h); }
+html[data-look="3"] #judge-rows tr:not(.middle-row) > td:first-child { background: var(--e); color: #fff; font-weight: 800; border-radius: 999px; }
+html[data-look="3"] .d-info-row:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child { background: var(--d) !important; color: #fff !important; font-weight: 800 !important; border-radius: 10px; }
+html[data-look="3"] .d-info-row:is(#declared-row, #skill-symbols-row, #dd-row, #designated-row) > th:first-child .d-badge { background: #fff; color: #047857; }
+html[data-look="3"] .hdts-row > th:first-child { background: var(--h) !important; color: #fff !important; font-weight: 800; border-radius: 999px; }
+html[data-look="3"] .score-box { border: 2px solid transparent; border-radius: 12px; padding: 4px 12px 6px; }
+html[data-look="3"] .score-box:nth-child(1) { border-color: #a78bfa; }
+html[data-look="3"] .score-box:nth-child(2) { border-color: #38bdf8; }
+html[data-look="3"] .score-box:nth-child(3), html[data-look="3"] .score-box:nth-child(4) { border-color: #2dd4bf; }
+html[data-look="3"] .score-box:nth-child(1) label { color: #c4b5fd; }
+html[data-look="3"] .score-box:nth-child(2) label { color: #7dd3fc; }
+html[data-look="3"] .score-box:nth-child(3) label, html[data-look="3"] .score-box:nth-child(4) label { color: #5eead4; }
+
+/* ================= 案4: 結果だけ色を付ける（Gemini 案4「モノトーン＋ハイライト」） =================
+   見出しの帯は落ち着いた灰色にそろえ、色は小さな四角だけ。表の中で色を付けるのは「結果」のセルだけ
+   （E の Total の列と中央値の合計、D の Bonus・SUM、HDTS の合計）。下の合計は、数字のうしろに同じ色の光 */
+html[data-look="4"] .section-head th { background: #f1f5f9 !important; color: #334155 !important; border-bottom: 1px solid #cbd5e1 !important; box-shadow: inset 5px 0 0 0 #94a3b8 !important; font-size: 0.66rem !important; }
+html[data-look="4"] .section-head th::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+html[data-look="4"] .e-section-head th::before { background: var(--e); }
+html[data-look="4"] .d-section-head th { border-top: 8px solid var(--card-bg) !important; }
+html[data-look="4"] .d-section-head th::before { background: var(--d); }
+html[data-look="4"] .hdts-section-head th { border-top: 8px solid var(--card-bg) !important; }
+html[data-look="4"] .hdts-section-head th::before { background: var(--h); }
+html[data-look="4"] #judge-rows tr:not(.middle-row) > td:nth-child(13) { background: var(--e-mid); color: var(--e-dk); font-weight: 900; outline: 1px solid var(--e-hi); }
+html[data-look="4"] #judge-rows .middle-row .ded-total { background: var(--e) !important; color: #fff !important; outline: none; }
+html[data-look="4"] #dd-bonus-cell:not(.d-manual-cell), html[data-look="4"] #dd-total-cell:not(.d-manual-cell) { background: var(--d-mid) !important; color: var(--d-dk) !important; font-weight: 900 !important; outline: 1px solid var(--d-hi); }
+html[data-look="4"] #dd-total-cell:not(.d-manual-cell) { background: var(--d) !important; color: #fff !important; }
+html[data-look="4"] #hdts-tof-sum, html[data-look="4"] #hdts-hd-sum { background: var(--h) !important; color: #fff !important; }
+html[data-look="4"] .monitor-table thead tr:nth-child(2) th:nth-child(13) { color: var(--e-hi); }
+html[data-look="4"] #skill-symbols-row > th:nth-child(13) { color: var(--d-dk) !important; font-weight: 800 !important; }
+html[data-look="4"] .score-box div { border-radius: 10px; padding: 2px 12px; }
+html[data-look="4"] .score-box:nth-child(1) div { background: rgba(167,139,250,0.16); box-shadow: 0 0 22px rgba(167,139,250,0.35); }
+html[data-look="4"] .score-box:nth-child(2) div { background: rgba(56,189,248,0.14); box-shadow: 0 0 22px rgba(56,189,248,0.32); }
+html[data-look="4"] .score-box:nth-child(3) div, html[data-look="4"] .score-box:nth-child(4) div { background: rgba(45,212,191,0.12); box-shadow: 0 0 22px rgba(45,212,191,0.28); }
+html[data-look="4"] .score-box:nth-child(1) label { color: #c4b5fd; }
+html[data-look="4"] .score-box:nth-child(2) label { color: #7dd3fc; }
+html[data-look="4"] .score-box:nth-child(3) label, html[data-look="4"] .score-box:nth-child(4) label { color: #5eead4; }
+
+/* ---- 見た目の切り替え（デモの右下） ---- */
+#look-switch { position: fixed; right: 10px; bottom: 10px; z-index: 2147483000; display: flex; align-items: center; gap: 4px; font: 600 12px/1.2 system-ui, 'Noto Sans JP', sans-serif;
+    background: rgba(17,24,39,.9); color: #fff; border-radius: 999px; padding: 5px 6px 5px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+#look-switch span { margin-right: 4px; color: #cbd5e1; }
+#look-switch button { font: inherit; font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid #64748b; background: transparent; color: #e2e8f0; cursor: pointer; }
+#look-switch button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; }
